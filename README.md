@@ -1,0 +1,43 @@
+# Estrada de Notas
+
+Jogo de ritmo para o navegador, com quatro setas e um editor para criar as próprias músicas.
+
+## O que tem
+
+- **Jogo:** acerte as setas no tempo para manter o instrumento tocando. Três dificuldades, treino e recordes.
+- **Editor:** grade estilo piano, acordes, modelos de ritmo, todos os tipos de compasso, tercinas e notas rápidas.
+- **138 instrumentos:** os 128 do padrão General MIDI, mais baterias e percussões.
+- **Importar partitura:** lê MusicXML (.musicxml, .xml, .mxl) e MIDI (.mid).
+- **Aparência:** cores, tamanho, direção, formato das notas e posição da pista.
+
+## Como rodar
+
+Não precisa instalar nem compilar nada. Como o jogo carrega sons, ele precisa de um servidor simples, não basta abrir o arquivo:
+
+```
+python3 -m http.server 8000
+```
+
+Depois abra http://localhost:8000.
+
+## Biblioteca geral
+
+A biblioteca compartilhada usa o banco de dados do Claude e só funciona quando o jogo está aberto lá. Fora dele, as músicas ficam salvas no navegador, e o botão "Copiar código" serve para mandar uma música para outra pessoa.
+
+## Arquivos
+
+| Arquivo | O que faz |
+| --- | --- |
+| `som.js`, `instrumentos.js` | sons, instrumentos e tempo |
+| `musicas.js` | formato das músicas, códigos e músicas de fábrica |
+| `pista.js`, `jogo.js` | desenho da pista e o jogo |
+| `editor.js`, `desenho.js` | editor, ícones e painéis |
+| `importa.js` | leitura de MusicXML e MIDI |
+| `nuvem.js`, `telas.js` | biblioteca, telas e aparência |
+
+## Créditos
+
+- Pianos de cauda, forte e suave: Salamander Grand Piano, de Alexander Holm (CC BY 3.0), adaptado.
+- Baixo e saxofone: tonejs-instruments, de Nicholaus Brosowsky (CC BY 3.0), adaptado.
+- Outros instrumentos e baterias: FluidR3 GM, de Frank Wen (MIT, veja `licencas.txt`).
+- Ícones de piano, guitarra, violão, sintetizador, bateria e outros: Lucide (ISC).

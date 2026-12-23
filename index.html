@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Estrada de Notas</title>
+<meta name="claude:search" content="Jogo de ritmo em português com quatro notas, no estilo dos jogos de setas como Friday Night Funkin', e editor de músicas. A pessoa escolhe uma música e um instrumento e acerta as notas numa pista sem cenário, que pode mudar de cor, tamanho, formato, direção e inclinação. Visual cinza escuro com notas coloridas. Também cria a própria música num editor com várias faixas, qualquer tipo de compasso, piano gravado, modelos prontos e grade de sons, posiciona as setas, testa, publica numa biblioteca geral e troca músicas por código.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header id="topo"><h1>Estrada de Notas</h1><nav aria-label="Telas"><button data-ir="bib">Músicas</button><button data-ir="edi">Criar</button><button data-ir="apa">Aparência</button></nav>
+  <div id="tempo" role="group" aria-label="Velocidade da música"><label title="Ouvir mais devagar ou mais rápido, sem mudar a música">Velocidade<select id="eVel"><option value="0.5">0,5x</option><option value="0.75">0,75x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option></select></label>
+  <div class="bpm" title="Batidas por minuto: muda a música de verdade"><button id="bM" data-ic="menos" aria-label="Diminuir o BPM"></button><label><input id="eBpm" type="number" min="40" max="240" aria-label="Batidas por minuto">BPM</label><button id="bP" data-ic="maisz" aria-label="Aumentar o BPM"></button></div></div></header>
+
+<main id="bib">
+  <section class="lista">
+    <div class="linha"><div class="abas" role="group" aria-label="Qual biblioteca"><button data-aba="geral">Biblioteca geral</button><button data-aba="minhas">Minhas músicas</button></div>
+    <div class="opc"><button id="bImp2">Importar partitura</button><button id="colar">Usar código</button></div></div>
+    <input id="busca" type="search" placeholder="Buscar por música ou autor" aria-label="Buscar por música ou autor">
+    <p id="estado" aria-live="polite"></p>
+    <div id="itens"></div>
+  </section>
+  <section class="ficha">
+    <canvas id="pvBib" role="img" aria-label="Demonstração da pista com a música escolhida"></canvas>
+    <div class="dados"><div class="cab"><div id="fC"></div><div><h2 id="fT"></h2><p id="fA"></p></div></div>
+      <div class="opc" id="fI" role="group" aria-label="Instrumento"></div>
+      <div class="opc" id="fD" role="group" aria-label="Dificuldade"></div>
+      <div class="linha"><button class="go" id="tocar">Tocar</button><button id="ouvir">Ouvir</button></div>
+      <p id="recorde" aria-live="polite"></p>
+      <div class="linha" id="fB"></div></div>
+  </section>
+</main>
+
+<main id="edi" hidden>
+  <div class="barra">
+    <button class="go" id="eP"></button><button id="eR"></button>
+    <button class="ic" id="laco" data-ic="laco" title="Repetir o trecho marcado na régua" aria-label="Repetir o trecho marcado na régua"></button><button class="ic" id="metro" data-ic="metro" title="Metrônomo" aria-label="Metrônomo"></button>
+    <div id="pos" aria-hidden="true"><span class="rel"><b id="posT">0:00</b><small id="posD"></small></span><span class="cps"><small id="posC"></small><span id="posB"></span></span></div>
+    <button id="cmp" title="Tipo de compasso" aria-label="Tipo de compasso"></button>
+    <span class="vao"></span>
+    <button class="ic" id="uZ" data-ic="desf" title="Desfazer (Ctrl Z)" aria-label="Desfazer"></button><button class="ic" id="uY" data-ic="refaz" title="Refazer (Ctrl Y)" aria-label="Refazer"></button>
+    <input id="eT" maxlength="60" aria-label="Nome da música" title="Nome da música">
+    <button class="ic" id="bPv" data-ic="olho" title="Mostrar a pista do jogo ao lado" aria-label="Mostrar a pista do jogo ao lado"></button><button id="eSalva" title="Salvar (Ctrl S)">Salvar</button><button class="go" id="eTest">Testar no jogo</button><button class="ic" data-pn="mais" data-ic="pontos" title="Publicar, código e mais" aria-label="Publicar, código e mais" aria-expanded="false"></button>
+  </div>
+  <div class="barra fer">
+      <div class="grupo" role="group" aria-label="Ferramenta"><button id="f_lapis" data-ic="lapis" title="Pôr notas (tecla 1)"><span>Lápis</span></button><button id="f_sel" data-ic="sel" title="Selecionar notas (tecla 2)"><span>Selecionar</span></button><button id="f_borr" data-ic="borr" title="Apagar notas (tecla 3)"><span>Borracha</span></button></div>
+      <button class="ab" id="bRit" data-pn="ritmo" aria-expanded="false" title="Tamanho das notas, duração e quebrar"><span id="figA"></span><span id="tRit"></span></button>
+      <button class="ab" id="bAco" data-pn="acorde" data-ic="acorde" aria-expanded="false"><span id="tAco"></span></button><button class="ab" data-pn="modelos" data-ic="modelo" aria-expanded="false"><span>Modelos</span></button><button class="ab" id="bTom" data-pn="tom" data-ic="tom" aria-expanded="false" title="Tom e escala"><span id="tTom"></span></button><button class="ab" data-pn="setas" data-ic="setas" aria-expanded="false"><span>Setas</span></button>
+      <button id="bImp" data-ic="importar" title="Importar partitura: MusicXML ou MIDI" aria-label="Importar partitura"><span>Importar</span></button>
+      <span class="vao"></span><div class="grupo" role="group" aria-label="Zoom da grade"><button class="ic" id="vM" data-ic="lupaM" title="Diminuir o zoom (Ctrl e roda do mouse)" aria-label="Diminuir o zoom"></button><b id="vT"></b><button class="ic" id="vP" data-ic="lupaP" title="Aumentar o zoom (Ctrl e roda do mouse)" aria-label="Aumentar o zoom"></button></div>
+  </div>
+  <aside><div id="faixas" role="group" aria-label="Instrumentos da música"></div><button id="mais" data-pn="novo" data-ic="maisz" aria-label="Adicionar instrumento" aria-expanded="false"><span>Instrumento</span></button></aside>
+  <section class="mesa">
+    <div id="grade"><button id="bSet" aria-expanded="true">Setas</button><canvas id="ed" role="img" aria-label="Grade da música: setas em cima, sons embaixo"></canvas><div id="rolV" aria-hidden="true"><i></i></div><div id="recT" hidden></div></div>
+    <div class="nav"><button class="ic" id="nE" data-ic="esq" title="Voltar" aria-label="Voltar"></button>
+      <div id="rola" role="scrollbar" aria-orientation="horizontal" aria-controls="ed" aria-label="Rolar pela música" aria-valuemin="1" tabindex="0"><canvas id="mini" aria-hidden="true"></canvas><i id="rolaP"></i></div>
+      <button class="ic" id="nD" data-ic="dir" title="Avançar" aria-label="Avançar"></button><span class="zoo"><button id="umC" title="Ver um compasso por vez, bem grande">1 compasso</button><button class="ic" id="zM" data-ic="menos" title="Ver mais compassos" aria-label="Afastar e ver mais compassos"></button><button class="ic" id="zP" data-ic="maisz" title="Ver menos compassos" aria-label="Ver menos compassos"></button></span><button id="mBar" title="Pôr mais 4 compassos no fim">+4 compassos</button><button id="mTir" data-ic="lixo" title="Apagar o compasso marcado, em todos os instrumentos" aria-label="Apagar compasso"><span>Apagar compasso</span></button></div>
+    <div class="pe"><div id="acoes" hidden><b id="alvo"></b><button id="cC" title="Copiar (Ctrl C)">Copiar</button><button id="cV" title="Colar (Ctrl V)">Colar</button><button id="cD" title="Duplicar logo depois (Ctrl D)">Duplicar</button><button id="reP" title="Repetir até o fim da música">Repetir</button><button id="queb" title="Quebrar cada nota em duas">Quebrar</button><button id="cL" title="Apagar (Delete)">Apagar</button></div><p id="dica" aria-live="polite"></p></div>
+  </section>
+  <canvas id="pvEdi" hidden role="img" aria-label="Prévia da pista com a música que você está criando"></canvas>
+  <div id="painel" hidden role="dialog" aria-label="Opções"></div>
+</main>
+
+<main id="apa" hidden>
+  <canvas id="pvApa" role="img" aria-label="Prévia da pista com a aparência atual"></canvas>
+  <div id="ctl"></div>
+</main>
+
+<div id="jogo" hidden>
+  <canvas id="cv" role="img" aria-label="Pista de notas"></canvas>
+  <div id="hud"><span>Pontos<b id="hS">0</b></span><span>Sequência<b id="hC">0</b></span><span>Precisão<b id="hP">100%</b></span><div class="barras"><div class="bar" id="vida"><i></i></div><div class="bar" id="prog"><i></i></div></div></div>
+  <button id="pausa" aria-label="Pausar"><svg width="18" height="20" aria-hidden="true"><path d="M2 1h5v18H2zM11 1h5v18h-5z" fill="currentColor"/></svg></button>
+  <section class="cartao" id="pPausa" hidden><h2>Pausado</h2><button class="go" id="volta">Continuar</button><button id="reco">Recomeçar</button><button id="sai1">Sair da música</button></section>
+  <section class="cartao" id="pFim" hidden><h2 id="zT"></h2><p id="zMsg"></p><div class="cab"><div id="zN"></div><div id="zS"></div></div><table><tbody id="zB"></tbody></table><button class="go" id="denovo">Tocar de novo</button><button id="sai2">Sair da música</button></section>
+</div>
+
+<input type="file" id="iF" hidden accept=".musicxml,.mxl,.xml,.mid,.midi,audio/midi,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" aria-label="Arquivo da partitura">
+<dialog id="dlgI" aria-labelledby="iT"><h2 id="iT"></h2><p id="iM"></p><div id="iL"></div><div id="iA"></div><p id="iE" role="alert"></p><div class="linha"><button class="go" id="iOk">Importar</button><button id="iX">Cancelar</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><p id="dM"></p><textarea id="dX" rows="5" spellcheck="false" aria-label="Código"></textarea><p id="dE" role="alert"></p><div class="linha" id="dB"></div></dialog>
+
+<dialog id="dlgC" aria-labelledby="kT"><h2 id="kT">Tipo de compasso</h2><div id="kL"></div>
+<h3>Outro</h3><div class="linha outro"><input id="kN" type="number" min="1" max="64" aria-label="Número de cima"><span>/</span><select id="kD" aria-label="Número de baixo"><option>2</option><option>4</option><option>8</option><option>16</option></select></div>
+<fieldset><legend>Onde usar</legend><label><input type="radio" name="onde" value="tudo" checked>Na música toda</label><label><input type="radio" name="onde" value="frente"><span id="kF"></span></label><label><input type="radio" name="onde" value="marca"><span id="kM"></span></label></fieldset>
+<label class="pr"><input type="checkbox" id="kP"><span>Manter cada nota dentro do seu compasso. O que não couber sai. Desligado, nenhuma nota muda de lugar.</span></label>
+<p id="kE" role="alert"></p><div class="linha"><button class="go" id="kA">Aplicar</button><button id="kX">Cancelar</button></div></dialog>
+
+<script src="som.js"></script><script src="instrumentos.js"></script><script src="musicas.js"></script><script src="pista.js"></script>
+<script src="jogo.js"></script><script src="nuvem.js"></script><script src="desenho.js"></script><script src="editor.js"></script><script src="telas.js"></script><script src="importa.js"></script>
+</body>
+</html>
