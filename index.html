@@ -2,14 +2,14 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Estrada de Notas</title>
+<title>Compasso</title>
 <meta name="claude:search" content="Jogo de ritmo em português com quatro notas, no estilo dos jogos de setas como Friday Night Funkin', e editor de músicas. A pessoa escolhe uma música e um instrumento e acerta as notas numa pista sem cenário, que pode mudar de cor, tamanho, formato, direção e inclinação. Visual cinza escuro com notas coloridas. Também cria a própria música num editor com várias faixas, qualquer tipo de compasso, piano gravado, modelos prontos e grade de sons, posiciona as setas, testa, publica numa biblioteca geral e troca músicas por código.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header id="topo"><h1><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v9M10 9v10M14.500 4v8M19 8v11" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg>Estrada de Notas</h1><nav aria-label="Telas"><button data-ir="bib">Músicas</button><button data-ir="edi">Criar</button><button data-ir="apa">Aparência</button></nav>
+<header id="topo"><h1><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v9M10 9v10M14.500 4v8M19 8v11" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg>Compasso</h1><nav aria-label="Telas"><button data-ir="bib">Músicas</button><button data-ir="edi">Criar</button><button data-ir="apa">Aparência</button></nav>
   <div id="tempo" role="group" aria-label="Velocidade da música"><label title="Ouvir mais devagar ou mais rápido, sem mudar a música">Velocidade<select id="eVel"><option value="0.5">0,5x</option><option value="0.75">0,75x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option></select></label>
   <div class="bpm" title="Batidas por minuto: muda a música de verdade"><button id="bM" data-ic="menos" aria-label="Diminuir o BPM"></button><label><input id="eBpm" type="number" min="40" max="240" aria-label="Batidas por minuto">BPM</label><button id="bP" data-ic="maisz" aria-label="Aumentar o BPM"></button><button id="bVel" data-pn="veloc" data-ic="curva" title="Mudar a velocidade durante a música" aria-label="Mudar a velocidade durante a música" aria-expanded="false"></button></div></div></header>
 

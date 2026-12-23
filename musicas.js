@@ -46,7 +46,7 @@ function partitura(s,i,df){const x=s.tr[i],gap=DIF[df].gap,src=x.ch.length?x.ch:
 const FABRICA=(()=>{
   const N={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11},midi=s=>N[s.slice(0,-1)]+12*(+s.slice(-1)+1);
   const seq=s=>s?s.split(' ').map(x=>{const[a,b,c]=x.split(':');return[+a,midi(b),+c]}):[];
-  const monta=(id,t,bpm,ins,f)=>{const tr=ins.map(([i,v])=>({i,v,ev:[],ch:[]}));let b=0;f((faixa,l)=>l.forEach(([s,n,d])=>[].concat(n).forEach(m=>tr[faixa].ev.push([b*16+s,m,d]))),()=>b++);return limpa({id,t,a:'Estrada de Notas',bpm,bars:b,tr})};
+  const monta=(id,t,bpm,ins,f)=>{const tr=ins.map(([i,v])=>({i,v,ev:[],ch:[]}));let b=0;f((faixa,l)=>l.forEach(([s,n,d])=>[].concat(n).forEach(m=>tr[faixa].ev.push([b*16+s,m,d]))),()=>b++);return limpa({id,t,a:'Compasso',bpm,bars:b,tr})};
   const bate=(add,f,o)=>{for(const k in o)add(f,o[k].map(s=>[s,+k,1]))};
   // 1. Maré Alta
   const mare=monta('marealta','Maré Alta',124,[['gui',92],['bat',85],['bai',88],['tec',80]],(add,prox)=>{

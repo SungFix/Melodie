@@ -1,4 +1,4 @@
-# Estrada de Notas
+# Compasso
 
 Jogo de ritmo para o navegador, com quatro setas e um editor para criar as próprias músicas.
 
@@ -9,7 +9,7 @@ Jogo de ritmo para o navegador, com quatro setas e um editor para criar as próp
 - **138 instrumentos:** os 128 do padrão General MIDI, mais baterias e percussões.
 - **Instrumentos da fase:** quem cria escolhe quais dá para tocar, e o escolhido soa mais alto que os outros.
 - **Importar partitura:** lê MusicXML (.musicxml, .xml, .mxl) e MIDI (.mid), com as mudanças de velocidade da música.
-- **Aparência:** cores, tamanho, direção, formato das notas e posição da pista.
+- **Aparência:** cores, tamanho, direção e formato das notas, posição da pista, e cada informação da partida no lugar que você quiser.
 
 ## Como rodar
 
@@ -32,6 +32,7 @@ A biblioteca compartilhada usa o banco de dados do Claude e só funciona quando 
 | `som.js`, `instrumentos.js` | sons, instrumentos e tempo |
 | `musicas.js` | formato das músicas, códigos e músicas de fábrica |
 | `pista.js`, `jogo.js` | desenho da pista e o jogo |
+| `mexe.js` | informações da partida e o modo de mover cada uma |
 | `editor.js`, `desenho.js` | editor, ícones e painéis |
 | `importa.js` | leitura de MusicXML e MIDI |
 | `nuvem.js`, `telas.js` | biblioteca, telas e aparência |
