@@ -70,7 +70,7 @@ const GRAV={pia:{n:Array.from({length:30},(_,i)=>21+i*3),s:.28,q:14,v:1,sus:0},
   cxm:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[0,2,4,2,2,2,2,2,2,2,2,2,0,2,2,2,2,2,2],l:2.8,s:1.2,q:2.5,v:0.8,sus:0},
   cla:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[-4,8,8,0,0,0,8,6,6,0,6,6,0,0,0,0,0,0,0],l:2.8,s:0.08,q:40,v:0.8,sus:0}};
 const Grav={am:{},pr:{},
-  carrega(i){if(!GRAV[i])return;return this.pr[i]??=(async()=>{const G=GRAV[i],m={},dec=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return Som.ac.decodeAudioData(await r.arrayBuffer())},poe=(b,n,a,z,k)=>{const c=[0,1].slice(0,b.numberOfChannels).map(h=>b.getChannelData(h)),x=c[0];let pk=0;for(let j=a;j<z;j++)pk=Math.max(pk,Math.abs(x[j]));let e=a;while(e<z&&c.every(y=>Math.abs(y[e])<pk*.025))e++;m[n]={c,i:Math.max(a,e-60),z,sr:b.sampleRate,k}};
+  carrega(i){if(!GRAV[i])return;return this.pr[i]??=(async()=>{const G=GRAV[i],m={},dec=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return Som.ac.decodeAudioData(await r.arrayBuffer())},poe=(b,n,a,z,k)=>{const c=[0,1].slice(0,b.numberOfChannels).map(h=>b.getChannelData(h)),x=c[0];let pk=0;for(let j=a;j<z;j++)pk=Math.max(pk,Math.abs(x[j]));let e=a;while(e<z&&c.every(y=>Math.abs(y[e])<pk*.025))e++;const i0=Math.max(a,e-60);m[n]={c,i:i0,z,sr:b.sampleRate,k,at:ataque(x,b.sampleRate,i0,z)}};
       if(G.l){const b=await dec('sons/'+i+'.mp3');G.n.forEach((n,k)=>poe(b,n,Math.round(k*G.l*b.sampleRate),Math.min(b.length,Math.round((k+1)*G.l*b.sampleRate)-200),G.c[k]))}
       else await Promise.all(G.n.map(async n=>{const b=await dec('piano/p'+n+'.mp3');poe(b,n,0,b.length-4,0)}));
       this.am[i]=m;for(const k of[...Som.mem.keys()])if(k.startsWith(i))Som.mem.delete(k)})().catch(()=>{delete this.pr[i]})}, // sem a gravação, toca um som sintetizado parecido
@@ -82,12 +82,14 @@ const Grav={am:{},pr:{},
 const Fita={am:{},pr:{},arq:{},
   abre(f){return this.arq[f]??=(async()=>{const r=await fetch('sons/'+f+'.mp3');if(!r.ok)throw 0;return Som.ac.decodeAudioData(await r.arrayBuffer())})().catch(e=>{delete this.arq[f];throw e})},
   carrega(i){return this.pr[i]??=(async()=>{const G=GMI[i],b=await this.abre(G.f||i),x=b.getChannelData(0),q=G.d||G.n.length,off=[];
-      for(let k=0;k<q;k++){const a=Math.round(k*G.l*b.sampleRate),z=Math.min(b.length,Math.round((k+1)*G.l*b.sampleRate)-200);let pk=0;for(let j=a;j<z;j++)pk=Math.max(pk,Math.abs(x[j]));let e=a;while(e<z&&Math.abs(x[e])<pk*.025)e++;off.push([Math.max(a,e-60)/b.sampleRate,z/b.sampleRate])}
+      for(let k=0;k<q;k++){const a=Math.round(k*G.l*b.sampleRate),z=Math.min(b.length,Math.round((k+1)*G.l*b.sampleRate)-200);let pk=0;for(let j=a;j<z;j++)pk=Math.max(pk,Math.abs(x[j]));let e=a;while(e<z&&Math.abs(x[e])<pk*.025)e++;const i0=Math.max(a,e-60);off.push([i0/b.sampleRate,z/b.sampleRate,G.d?0:ataque(x,b.sampleRate,i0,z)])}
       this.am[i]={b,off}})().catch(()=>{delete this.pr[i]})},
   /* na guitarra pesada, cada nota toca duas vezes, com gravações vizinhas, uma para cada amplificador: é o som de duas guitarras */
   toca(i,m,d,dest,t,v,seg){const G=GMI[i],{b,off}=this.am[i],a=Som.ac,s=a.createBufferSource(),g=a.createGain();let k=m,p=1;if(G.g)v*=G.g[m]??1;if(!G.d){k=0;G.n.forEach((n,j)=>{if(Math.abs(n-m)<Math.abs(G.n[k]-m))k=j});if(seg)k=G.n[k]>=m&&k||k===G.n.length-1?k-1:k+1;p=2**((m-G.n[k])/12)}
-    const[o,z]=off[k],L=G.k&&G.k[k],fim=t+(z-o)/p;s.buffer=b;s.playbackRate.value=p;g.gain.value=v;s.connect(g).connect(dest);if(L){s.loop=true;s.loopStart=o+L[0];s.loopEnd=o+L[1]}s.start(t,o);if(dest.outro&&!seg)this.toca(i,m,d,dest.outro,t+.009,v,true);
+    const[o,z,at]=off[k],L=G.k&&G.k[k],t0=Math.max(a.currentTime,t-at/p),fim=t0+(z-o)/p;s.buffer=b;s.playbackRate.value=p;g.gain.value=v;s.connect(g).connect(dest);if(L){s.loop=true;s.loopStart=o+L[0];s.loopEnd=o+L[1]}s.start(t0,o);if(dest.outro&&!seg)this.toca(i,m,d,dest.outro,t+.009,v,true);
     if(G.d)return s.stop(fim);const e=t+d;if(L||e<fim){g.gain.setValueAtTime(v,e);g.gain.setTargetAtTime(0,e,G.s/3)}s.stop(L?e+G.s*2.2:Math.min(fim,e+G.s*2.2))}};
+/* quanto a gravação demora para abrir: o som começa esse tanto antes, para a nota ser ouvida na hora da seta */
+function ataque(x,sr,a,z){const W=Math.max(1,Math.round(sr*.004)),E=[];let pk=0;for(let j=a;j<Math.min(z,a+sr*.4);j+=W){let e=0;for(let q=0;q<W;q++)e+=(x[j+q]||0)**2;e=Math.sqrt(e/W);E.push(e);pk=Math.max(pk,e)}const k=E.findIndex(v=>v>pk*.5);return Math.min(.12,Math.max(0,k)*.004)}
 /* enquanto a gravação não chega, toca um som sintetizado da mesma família */
 const RESERVA={orgao:'tec',boca:'tec',harpa:'vio',tambor:'mar',voz:'cor',metal:'tec',sino:'mar',onda:'syn',banjo:'vio',efeito:'syn',sax:'tec'};
 /* Ambiente: quanto cada instrumento manda para a reverberação e para o eco, de 0 a 100.
@@ -124,7 +126,7 @@ const tempoEco=st=>{let t=st*3;while(t>.46)t/=1.5;while(t<.16)t*=2;return t};
 const fimPedal=(x,e)=>{const p=x?.pd,f=e[0]+e[2];if(!p?.length)return f;let a=0,z=p.length-1;while(a<z){const h=(a+z+1)>>1;p[h][0]<=f?a=h:z=h-1}return p[a][0]<=f&&p[a][1]>f?p[a][1]:f};
 const Som={ac:null,mem:new Map(),
   falta(i){return GMI[i]?!Fita.am[i]:!!GRAV[i]&&!Grav.am[i]},traz(i){return GMI[i]?Fita.carrega(i):Grav.carrega(i)},
-  toca(i,m,d,dest,t,v){if(Fita.am[i])return Fita.toca(i,m,d,dest,t,v);const s=this.ac.createBufferSource(),g=this.ac.createGain();s.buffer=this.buf(i,m,d);g.gain.value=v;s.connect(g).connect(dest);s.start(t)},
+  toca(i,m,d,dest,t,v){if(Fita.am[i])return Fita.toca(i,m,d,dest,t,v);const s=this.ac.createBufferSource(),g=this.ac.createGain();s.buffer=this.buf(i,m,d);g.gain.value=v;s.connect(g).connect(dest);const M=Grav.am[i],n=M&&GRAV[i].n.reduce((a,b)=>Math.abs(b-m)<Math.abs(a-m)?b:a);s.start(M?Math.max(this.ac.currentTime,t-(M[n]?.at||0)):t)},
   async ligar(){if(!this.ac){const a=this.ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});this.out=a.createGain();const c=a.createDynamicsCompressor();c.threshold.value=-12;c.ratio.value=5;this.out.connect(c).connect(a.destination);this.rev=criaSala(a,this.out)}
     this.out.gain.cancelScheduledValues(0);this.out.gain.value=ap.vol/100;await Promise.race([this.ac.resume(),new Promise(r=>setTimeout(r,800))])},
   buf(i,m,d){if(GMI[i]){const I=INSM[i];if(I.base){m=trocaPeca(i,I.base,m);i=I.base}else if(I.ic)i=RESERVA[I.ic]||I.ic}const kit=INSM[i].kit,q=kit||i==='mar'?0:Math.max(.09,Math.round(d*50)/50),k=i+m+'_'+q;let b=this.mem.get(k);

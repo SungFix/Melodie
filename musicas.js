@@ -54,23 +54,33 @@ function toques(s,g){const C=comp(s),T=[];
     if(q.mel.length){q.a=q.mel.reduce((a,n)=>n[2]>a[2]?n:a);if(v[q.a[1]]!==q.a[2])muda=1;for(const n of q.mel)if(!q.mel.some(z=>z[1]===n[1]&&z[2]>n[2]))v[n[1]]=n[2]}
     q.w=forte+Math.min(2,q.d/4)+Math.min(1.2,q.m*.35)+muda*.6}
   return L.filter(q=>q.mel.length||q.kl.length)}
-/* escolhe os lados depois da peneira, para o desenho seguir as notas que ficaram */
-function lados(s,L){const C=comp(s),ult={},sab=new Map(),porBar=new Map();let l=1,up=-9,uk=-1,rp=0;for(const q of L)(porBar.get(q.b)||porBar.set(q.b,[]).get(q.b)).push(q);
-  for(const[b,Q]of porBar){const I=C.inf[b],ch=I.n+'/'+I.d+'|'+Q.map(q=>Math.round((q.p-C.ini[b])*6)+':'+q.n.map(n=>n[1]+'.'+n[2]).sort().join(',')).join(';'),ja=sab.get(ch);
-    Q.forEach((q,j)=>{
-      if(ja)q.l=ja[j].l;
-      else if(q.mel.length){/* quem manda no toque é a nota mais aguda; a direção é em relação à última nota da mesma faixa */
-        const a=q.a,v=ult[a[1]];if(v===undefined){if(up>-9)l=(l+1)%4}else if(v!==a[2]){const pu=Math.abs(a[2]-v)>6?2:1;l=(l+(a[2]>v?pu:4-pu))%4;rp=0}else if(++rp>3){l=(l+1)%4;rp=0} /* nota repetida muitas vezes anda para o lado */
-        q.l=[l]}
-      else{const ks=[...q.kl];if(ks.length===1&&q.p-up<.99&&ks[0]===uk)ks[0]^=1;q.l=ks;uk=ks[0]}
-      for(const n of q.mel)if(!q.mel.some(z=>z[1]===n[1]&&z[2]>n[2]))ult[n[1]]=n[2];up=q.p});
-    l=Q.at(-1).l[0];if(!ja)sab.set(ch,Q)}return L}
+/* Escolhe os lados depois da peneira. Em cada trecho de quatro compassos, a nota mais grave tende à esquerda e a mais aguda à direita,
+   então a mesma nota cai na mesma seta; entre todas as combinações, fica a que melhor respeita também o sobe e desce de uma nota para a outra. */
+function lados(s,L){if(!L.length)return L;const C=comp(s),faixas=new Map(),bl=q=>q.b>>2;
+  for(const q of L)if(q.mel.length){const c=bl(q)+'_'+q.a[1];(faixas.get(c)||faixas.set(c,new Set()).get(c)).add(q.a[2])}
+  const alt=new Map([...faixas].map(([c,v])=>[c,[...v].sort((a,b)=>a-b)])),ideal=q=>{const v=alt.get(bl(q)+'_'+q.a[1]);return v.length<2?null:v.length===2?1+v.indexOf(q.a[2]):v.indexOf(q.a[2])/(v.length-1)*3};
+  const n=L.length,cus=new Float64Array(n*4),vem=new Int8Array(n*4);let pref=null;
+  for(let volta=0;volta<4;volta++){ // da segunda volta em diante, cada nota puxa para o lado que mais usou no trecho
+  for(let j=0;j<n;j++){const q=L[j],p=L[j-1],id=q.mel.length?ideal(q):null,dt=p?q.t-p.t:9,junto=p&&q.p-p.p<24&&q.mel.length&&p.mel.length&&q.a[1]===p.a[1],dif=junto?q.a[2]-p.a[2]:null;
+    for(let l=0;l<4;l++){let c0=q.mel.length?(id===null?(l===1||l===2?0:.4):Math.abs(l-id)*(pref?.25:.8))+(pref?(pref.get(bl(q)+'_'+q.a[1]+'_'+q.a[2])===l?0:1.5):0):(q.kl.includes(l)?0:4);if(!p){cus[l]=c0;continue}
+      let me=1e9,de=0;for(let k=0;k<4;k++){let c=cus[(j-1)*4+k];if(k===l&&dt<.13)c+=30;
+        if(dif===0)c+=k===l?0:1.5;else if(dif!==null){const v=(l-k)*Math.sign(dif);c+=v>0?(v===3&&Math.abs(dif)<3?.4:0):v===0?2.6:2.2}else if(k===l&&q.mel.length)c+=.2;
+        if(c<me){me=c;de=k}}
+      cus[j*4+l]=me+c0;vem[j*4+l]=de}}
+  let l=0;for(let k=1;k<4;k++)if(cus[(n-1)*4+k]<cus[(n-1)*4+l])l=k;for(let j=n-1;j>=0;j--){L[j].l=[l];l=vem[j*4+l]}
+  const ct=new Map(),tt=new Map();for(const q of L)if(q.mel.length){const k=q.a[1]+'_'+q.a[2],c=bl(q)+'_'+k;(ct.get(c)||ct.set(c,[0,0,0,0]).get(c))[q.l[0]]++;(tt.get(k)||tt.set(k,[0,0,0,0]).get(k))[q.l[0]]++}
+  pref=new Map([...ct].map(([c,v])=>{const g=tt.get(c.slice(c.indexOf('_')+1)),w=v.map((x,k)=>x+g[k]*.35);return[c,w.indexOf(Math.max(...w))]}))}
+  /* compassos iguais, setas iguais; bateria com duas peças juntas usa os dois lados */
+  const porBar=new Map(),sab=new Map();for(const q of L)(porBar.get(q.b)||porBar.set(q.b,[]).get(q.b)).push(q);
+  for(const[b,Q]of porBar){const I=C.inf[b],ch=I.n+'/'+I.d+'|'+Q.map(q=>Math.round((q.p-C.ini[b])*6)+':'+q.n.map(z=>z[1]+'.'+z[2]).sort().join(',')).join(';'),ja=sab.get(ch);if(ja)Q.forEach((q,k)=>q.l=ja[k].l);else sab.set(ch,Q)}
+  let rep=0;L.forEach((q,j)=>{if(!q.mel.length&&q.kl.length>1)q.l=[...q.kl];const p=L[j-1];rep=p&&q.mel.length&&p.mel.length&&q.a[2]===p.a[2]&&q.a[1]===p.a[1]?rep+1:0;if(rep>=8&&rep%8<4&&q.l.length===1)q.l=[q.l[0]<2?q.l[0]+1:q.l[0]-1]}); // a mesma nota por muito tempo troca de lado a cada quatro
+  return L}
 /* escolhe os toques de maior peso, com espaço entre eles */
 function peneira(L,gap){if(!gap)return L;const S=[],ord=L.map((q,i)=>i).sort((a,b)=>L[b].w-L[a].w||a-b);
   for(const i of ord){const t=L[i].t;let a=0,z=S.length;while(a<z){const h=(a+z)>>1;S[h].t<t?a=h+1:z=h}if(a&&t-S[a-1].t<gap-1e-6||a<S.length&&S[a].t-t<gap-1e-6)continue;S.splice(a,0,L[i])}return S}
 /* setas [passo, lado, duração] para uma dificuldade */
 function autoSetas(s,g,df='dificil'){const D=DIF[df],L=lados(s,peneira(toques(s,g),D.som)),out=[];
-  L.forEach((q,i)=>{const nx=L[i+1],d=q.d>=4?Math.min(q.d,nx?nx.p-q.p:q.d):1,longa=d>=4?d:1;let ls=q.l;
+  L.forEach((q,i)=>{const nx=L[i+1],d=Math.min(q.d,nx?nx.p-q.p:q.d),longa=!q.mel.length||d<=1.01||tempoDe(s,q.p+d)-q.t<.38?1:d;let ls=q.l;
     if(ls.length>1&&df==='facil')ls=ls.slice(0,1);
     /* acorde cheio em tempo forte vira seta dupla */
     if(ls.length===1&&(df==='normal'?q.m>2&&q.d>=8&&q.w>=5.5:df!=='facil'&&(q.m>2&&(q.d>=4||q.w>=3.6)||q.m===2&&q.w>=(DIF[df].rx?4.4:4.2))))ls=[ls[0],(ls[0]+2)%4];
@@ -85,7 +95,7 @@ function partitura(s,i,df,g){s=fase(s,i,df);g??=grupo(s,i);const M=g.filter(k=>s
   if(A.length){const usa=new Set(M.flatMap(k=>s.tr[k].ch.map(e=>C.bar(e[0]))));src=src.concat(autoSetas(s,A,df).filter(e=>!usa.has(C.bar(e[0])))).concat(s.rx&&M.length?juntaNovas(s,A,df,src,usa):[]).sort((a,b)=>a[0]-b[0])}
   const out=[],ul=[-9,-9,-9,-9];
   for(let[p,l,d,mao]of src){const t=tempoDe(s,p);if(!mao&&t-ul[l]<.13){const o=[1,2,3].map(k=>(l+k)%4).find(k=>t-ul[k]>=.13);if(o===undefined)continue;l=o} // setas automáticas nunca repetem a mesma tecla rápido demais
-    ul[l]=t;out.push({t,l,len:d>=2?tempoDe(s,p+d)-t-.1:0,st:0,mao})}
+    ul[l]=t;out.push({t,l,len:(mao?d>=2:d>1.01)?tempoDe(s,p+d)-t-(mao?.1:.07):0,st:0,mao})}
   out.forEach((n,k)=>{if(!n.len)return;let nx;for(let j=k+1;j<out.length;j++){const m=out[j];if(m.t>n.t+.001&&(gap||m.l===n.l||!n.mao)){nx=m;break}}if(nx)n.len=Math.min(n.len,nx.t-n.t-.1);if(n.len<.16)n.len=0});
   return out}
 

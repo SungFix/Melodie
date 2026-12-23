@@ -78,9 +78,9 @@ const Importa={
         const q=c+'_'+a,L=ab.get(q)||[];if(L.length){const e=L.shift();e[2]=t/st-e[0];fim=Math.max(fim,t/st)}if(k===9&&b){const e=[t/st,a,1];g.ev.push(e);g.vel+=b;if(rv[c]!==undefined){g.rs=(g.rs||0)+rv[c];g.rn=(g.rn||0)+1}if(ec[c]!==undefined){g.es=(g.es||0)+ec[c];g.en=(g.en||0)+1}L.push(e);fim=Math.max(fim,t/st+1)}ab.set(q,L)}
       p=z;nt++}
     /* encaixa nos tempos musicais mais simples que estiverem perto; quem tocou solto cai na fusa mais próxima */
-    const enc=(x,tol)=>{for(const g of[4,2,1,4/3,.5,2/3,.25,1/3]){const r=Math.round(x/g)*g;if(Math.abs(r-x)<=tol)return r}return Math.round(x*2)/2};let solto=0,tot=0;
+    const enc=(x,tol)=>{for(const g of[4,2,1,4/3,.5,2/3,.25,1/3]){const r=Math.round(x/g)*g;if(Math.abs(r-x)<=tol)return r}return Math.round(x*12)/12};let solto=0,tot=0;
     for(const g of G.values())for(const e of g.ev){const a=enc(e[0],.07),b=enc(e[0]+e[2],Math.max(.12,Math.min(.6,e[2]*.06)));tot++;if(Math.abs(a-e[0])>.07)solto++;e[0]=a;e[2]=Math.max(.25,b-a)}
-    if(solto>tot*.15)av.add('Este MIDI parece gravado ao vivo, fora do tempo exato. As notas foram encaixadas na grade, e algumas podem precisar de ajuste.');
+    if(solto>tot*.15)av.add('Este MIDI parece gravado ao vivo, fora do tempo exato. As notas ficaram no momento em que foram tocadas, então algumas aparecem entre as linhas da grade.');
     tempos.sort((a,b)=>a[0]-b[0]);if(tempos.length&&tempos[0][0]>.01)tempos.unshift([0,120]); // sem marca no começo, o padrão do MIDI é 120
     sigs.sort((a,b)=>a[0]-b[0]);const bars=[];let t=0,s=[4,4],k=0;while(t<fim-1e-6&&bars.length<4000){while(k<sigs.length&&sigs[k][0]<=t+.01){s=sigs[k].slice(1);k++}let l=s[0]*16/s[1];if(k<sigs.length&&sigs[k][0]<t+l-.01)l=Math.max(1,Math.round(sigs[k][0]-t));const q=this.sig(l,s[1]);bars.push(...q);t+=q.reduce((a,[x,y])=>a+x*16/y,0)}
     /* pedal: trechos em que ele ficou apertado, por canal */
