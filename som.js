@@ -81,7 +81,7 @@ const Grav={am:{},pr:{},
     c.forEach((s,h)=>{const o=b.getChannelData(h);for(let j=0;j<o.length;j++){let x=j*p,y;if(G.sus&&x>=Z){x=A+(x-A)%R;y=le(s,a+x);if(x-A<X){const u=(x-A)/X;y=y*Math.sqrt(u)+le(s,a+x+R)*Math.sqrt(1-u)}}else y=le(s,a+x);const t=j/sr-d;if(t>0)y*=Math.exp(-t*G.q)*Math.max(0,1-t/solta);o[j]=y*G.v}for(let j=0;j<96&&j<o.length;j++)o[o.length-1-j]*=j/96});return b}};
 /* instrumentos gravados em um arquivo só: cada nota toca direto do trecho dela, com laço nas que se sustentam. Não gasta memória por nota, então aguenta músicas com muitos instrumentos */
 const Fita={am:{},pr:{},
-  carrega(i){return this.pr[i]??=(async()=>{const G=GMI[i],r=await fetch('sons/'+i+'.mp3');if(!r.ok)throw 0;const b=await Som.ac.decodeAudioData(await r.arrayBuffer()),x=b.getChannelData(0),q=G.d||G.n.length,off=[];
+  carrega(i){return this.pr[i]??=(async()=>{const G=GMI[i],r=await fetch('sons/'+(G.f||i)+'.mp3');if(!r.ok)throw 0;const b=await Som.ac.decodeAudioData(await r.arrayBuffer()),x=b.getChannelData(0),q=G.d||G.n.length,off=[];
       for(let k=0;k<q;k++){const a=Math.round(k*G.l*b.sampleRate),z=Math.min(b.length,Math.round((k+1)*G.l*b.sampleRate)-200);let pk=0;for(let j=a;j<z;j++)pk=Math.max(pk,Math.abs(x[j]));let e=a;while(e<z&&Math.abs(x[e])<pk*.025)e++;off.push([Math.max(a,e-60)/b.sampleRate,z/b.sampleRate])}
       this.am[i]={b,off}})().catch(()=>{delete this.pr[i]})},
   toca(i,m,d,dest,t,v){const G=GMI[i],{b,off}=this.am[i],a=Som.ac,s=a.createBufferSource(),g=a.createGain();let k=m,p=1;if(G.g)v*=G.g[m]??1;if(!G.d){k=0;G.n.forEach((n,j)=>{if(Math.abs(n-m)<Math.abs(G.n[k]-m))k=j});p=2**((m-G.n[k])/12)}
@@ -92,7 +92,7 @@ const RESERVA={orgao:'tec',boca:'tec',harpa:'vio',tambor:'mar',voz:'cor',metal:'
 /* Ambiente: quanto cada instrumento manda para a reverberação e para o eco, de 0 a 100.
    x.rv e x.ec são a escolha da música (ou do MIDI); sem eles vale o costume do instrumento. */
 function ambPadrao(i){const I=INSM[i],n=+(/^g(\d+)$/.exec(i)?.[1]??-1),en=(a,b)=>n>=a&&n<=b;
-  if(I?.kit)return[12,0];if(i==='bai'||en(32,39))return[8,0];if(i==='gui'||en(26,31))return[40,22];if(i==='vio'||en(24,25))return[38,14];
+  if(I?.kit)return[12,0];if(i==='bai'||en(32,39))return[8,0];if(i==='gui'||en(26,31))return[32,12];if(i==='vio'||en(24,25))return[38,14];
   if(i==='syn'||en(80,87))return[32,14];if(i==='cor'||en(40,55)||en(88,103))return[42,0];return[30,0]}
 const ambDe=x=>{const p=ambPadrao(x.i);return[x.rv??p[0],x.ec??p[1]]};
 /* sala: ruído que some aos poucos, com os graves durando mais que os agudos, e alguns reflexos no começo */
