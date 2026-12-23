@@ -4,7 +4,8 @@ Jogo de ritmo para o navegador, com quatro setas e um editor para criar as próp
 
 ## O que tem
 
-- **Jogo:** acerte as setas no tempo para manter o instrumento tocando. Três dificuldades, treino e recordes.
+- **Jogo:** acerte as setas no tempo para manter o instrumento tocando. Quatro dificuldades, treino e recordes.
+- **Extremo:** a quarta dificuldade analisa a música, compõe notas novas dentro do tom e dos acordes, varia os trechos repetidos e acelera.
 - **Editor:** grade estilo piano, acordes, modelos de ritmo, todos os tipos de compasso, tercinas e notas rápidas.
 - **139 instrumentos:** os 128 do padrão General MIDI, mais baterias e percussões.
 - **Setas automáticas:** criadas a partir do som, juntando instrumentos da mesma família (todas as guitarras e violões, por exemplo) em uma escolha só.
@@ -34,6 +35,7 @@ A biblioteca compartilhada usa o banco de dados do Claude e só funciona quando 
 | `musicas.js` | formato das músicas, códigos e músicas de fábrica |
 | `pista.js`, `jogo.js` | desenho da pista e o jogo |
 | `mexe.js` | informações da partida e o modo de mover cada uma |
+| `remix.js` | modo Extremo |
 | `editor.js`, `desenho.js` | editor, ícones e painéis |
 | `importa.js` | leitura de MusicXML e MIDI |
 | `nuvem.js`, `telas.js` | biblioteca, telas e aparência |

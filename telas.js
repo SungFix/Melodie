@@ -29,9 +29,9 @@ const melhor=s=>{const l=Object.entries(recs).filter(([k])=>k.startsWith(s.id+'_
 const menuB=v=>{$('fB').hidden=!v;$('maisB').setAttribute('aria-expanded',v)};
 function ficha(){
   const s=sel.s,fs=naFase(s);if(!fs.includes(iFaixa))iFaixa=fs[0];const marca=(b,v)=>{b.setAttribute('aria-pressed',v);return b},info=(i,t)=>el('span',{},ico(i),t);
-  $('fT').textContent=s.t;$('fC').replaceChildren(capa(s,64));$('fA').replaceChildren(...(sel.tipo==='fab'?[]:[el('span',{textContent:s.a})]),info('tempo',tempo(s)),info('metro',textoBpm(s)+' BPM'),el('span',{textContent:nomeC(s)}));
+  $('fT').textContent=s.t;$('fC').replaceChildren(capa(s,64));$('fA').replaceChildren(...(sel.tipo==='fab'?[]:[el('span',{textContent:s.a})]),info('tempo',tempo(fase(s,iFaixa,df))),info('metro',textoBpm(fase(s,iFaixa,df))+' BPM'),el('span',{textContent:nomeC(s)}));
   $('fI').replaceChildren(...fs.map(i=>{const g=grupo(s,i),b=el('button',{onclick:()=>{iFaixa=i;ficha()}},desIns(s.tr[i].i),el('span',{textContent:nomeFaixa(s,i)}),...(g.length>1?[el('small',{textContent:g.length+' juntos'})]:[]));if(g.length>1)b.title=[...new Set(g.map(k=>INSM[s.tr[k].i].n))].join(', ');return marca(b,i===iFaixa)}));
-  $('fD').replaceChildren(...Object.entries(DIF).map(([k,d])=>{const n=partitura(s,iFaixa,k).length;return marca(el('button',{onclick:()=>{df=k;guarda.set('df',k);ficha()}},el('b',{textContent:d.n}),el('small',{textContent:n+(n===1?' nota':' notas')})),k===df)}));
+  $('fD').replaceChildren(...Object.entries(DIF).map(([k,d])=>{const n=partitura(s,iFaixa,k).length;return marca(el('button',{onclick:()=>{if(ouve)pararOuvir();df=k;guarda.set('df',k);ficha()}},el('b',{textContent:d.n}),el('small',{textContent:n+(n===1?' nota':' notas')})),k===df)}));
   pvB.musica(s,iFaixa,df);const r=recs[[s.id,iFaixa,df].join('_')],n=pvB.e.notas.length;$('tocar').disabled=!n;
   $('recorde').replaceChildren(...(!n?['Este instrumento não tem notas para jogar.']:r?[el('i',{className:'nt',textContent:letra(r.a)}),el('span',{textContent:'Seu recorde'}),el('b',{textContent:r.p.toLocaleString('pt-BR')}),el('span',{textContent:r.a+'% de precisão'})]:['Você ainda não tem recorde aqui.']));
   const B=[],bt=(i,n,f)=>B.push(el('button',{onclick:async()=>{menuB(false);try{await f()}catch(e){avisa('Não deu certo',e.message)}}},ico(i),el('span',{textContent:n})));
@@ -50,7 +50,7 @@ $('colar').onclick=async()=>{const s=await janela({t:'Usar código',m:'Cole aqui
 async function publicar(s){s=limpa(s);if(!await pergunta('Publicar na biblioteca geral?','“'+s.t+'”, assinada como '+s.a+', vai aparecer para todo mundo que abrir este jogo. Publique só músicas suas.','Publicar'))return;await Nuvem.publica(s);await Nuvem.salva(s);avisa('Publicada!','“'+s.t+'” já está na biblioteca geral.')}
 function pararOuvir(){ouve?.parar();ouve=null;pvB.relogio=null;pvB.q=null;rotOuvir('Ouvir')}
 function rotOuvir(t){$('ouvir').replaceChildren(ico(t==='Parar'?'parar':'fone'),el('span',{textContent:t}))}
-$('ouvir').onclick=async()=>{if(ouve){pararOuvir();return ficha()}const s=sel.s,b=$('ouvir');b.disabled=true;try{await Som.ligar();await Som.aquecer(s,p=>rotOuvir(p+'%'))}finally{b.disabled=false}if(sel.s!==s||tela!=='bib'){rotOuvir('Ouvir');return}ouve=new Tocador(s,0,.3);rotOuvir('Parar');pvB.q=null;ficha();const o=ouve;pvB.relogio=()=>{const t=o.agora();if(t>dura(s)+.5&&ouve===o)setTimeout(()=>{if(ouve===o){pararOuvir();ficha()}});return t}};
+$('ouvir').onclick=async()=>{if(ouve){pararOuvir();return ficha()}const s0=sel.s,s=fase(s0,iFaixa,df),b=$('ouvir');b.disabled=true;try{await Som.ligar();await Som.aquecer(s,p=>rotOuvir(p+'%'))}finally{b.disabled=false}if(sel.s!==s0||tela!=='bib'){rotOuvir('Ouvir');return}ouve=new Tocador(s,0,.3);rotOuvir('Parar');pvB.q=null;ficha();const o=ouve;pvB.relogio=()=>{const t=o.agora();if(t>dura(s)+.5&&ouve===o)setTimeout(()=>{if(ouve===o){pararOuvir();ficha()}});return t}};
 $('tocar').onclick=()=>{pararOuvir();ficha();Jogo.comeca(sel.s,iFaixa,df,lista,$('tocar'))};
 
 /* editor */

@@ -27,7 +27,7 @@ function familia(i){const I=INSM[i],n=+(/^g(\d+)$/.exec(i)?.[1]??-1),em=(...l)=>
   if(em('sax','fla',[64,79],109,111))return'sopro';if(em('syn',[80,103]))return'synth';if(n>=120)return'efeito';return'piano'}
 const temNota=x=>x.ev.length||x.ch.length;
 /* faixas que tocam juntas quando a pessoa escolhe a faixa i; s.sj desliga a junção nesta música */
-function grupo(s,i){const x=s.tr[i];if(s.sj||!x)return[i];const f=familia(x.i),g=s.tr.map((_,k)=>k).filter(k=>k===i||temNota(s.tr[k])&&!s.tr[k].nj&&familia(s.tr[k].i)===f);return x.nj?[i]:g}
+function grupo(s,i){const x=s.tr[i];if(!x)return[i];if(s.sj)return[i,...(s.rx?s.tr.map((_,k)=>k).filter(k=>s.tr[k].de===i):[])];const f=familia(x.i),g=s.tr.map((_,k)=>k).filter(k=>k===i||temNota(s.tr[k])&&!s.tr[k].nj&&familia(s.tr[k].i)===f);const q=x.nj?[i]:g;return s.rx?q.concat(s.tr.map((_,k)=>k).filter(k=>s.tr[k].nova&&q.includes(s.tr[k].de)&&!q.includes(k))):q}
 /* o que dá para escolher na fase: uma faixa por família, a que tem mais notas; ou todas, se a junção estiver desligada */
 const naFase=s=>{const t=s.tr.map((_,i)=>i),c=t.filter(i=>temNota(s.tr[i])),l=c.filter(i=>!s.tr[i].nj),q=l.length?l:c.length?c:t;if(s.sj)return q;const m=new Map();
   for(const i of q){const f=familia(s.tr[i].i),u=m.get(f),p=k=>s.tr[k].ev.length+s.tr[k].ch.length;if(u===undefined||p(i)>p(u))m.set(f,i)}return q.filter(i=>m.get(familia(s.tr[i].i))===i)};
@@ -73,14 +73,16 @@ function autoSetas(s,g,df='dificil'){const D=DIF[df],L=lados(s,peneira(toques(s,
   L.forEach((q,i)=>{const nx=L[i+1],d=q.d>=4?Math.min(q.d,nx?nx.p-q.p:q.d):1,longa=d>=4?d:1;let ls=q.l;
     if(ls.length>1&&df==='facil')ls=ls.slice(0,1);
     /* acorde cheio em tempo forte vira seta dupla */
-    if(ls.length===1&&q.m>2&&df!=='facil'&&(df==='dificil'?q.d>=4||q.w>=4.5:q.d>=8&&q.w>=5.5))ls=[ls[0],(ls[0]+2)%4];
+    if(ls.length===1&&(df==='normal'?q.m>2&&q.d>=8&&q.w>=5.5:df!=='facil'&&(q.m>2&&(q.d>=4||q.w>=3.6)||q.m===2&&q.w>=(DIF[df].rx?4.4:4.2))))ls=[ls[0],(ls[0]+2)%4];
     for(const l of ls)out.push([q.p,l,longa])});return out}
-const DIF={facil:{n:'Fácil',gap:.45,som:.45,dano:5,jan:1.25},normal:{n:'Normal',gap:.23,som:.23,dano:7,jan:1},dificil:{n:'Difícil',gap:0,som:.105,dano:8,jan:.85}};
+const DIF={facil:{n:'Fácil',gap:.45,som:.45,dano:5,jan:1.25},normal:{n:'Normal',gap:.23,som:.23,dano:7,jan:1},dificil:{n:'Difícil',gap:0,som:.105,dano:9,jan:.82},extremo:{n:'Extremo',gap:0,som:.085,dano:8,jan:.8,rx:1}};
+/* onde o criador fez as setas à mão, o Extremo põe só as das notas novas, longe das que já existem */
+function juntaNovas(s,A,df,src,usa){const C=comp(s),T=src.map(e=>tempoDe(s,e[0])).sort((a,b)=>a-b),nv=A.filter(k=>s.tr[k].nova);return nv.length?autoSetas(s,nv,df).filter(e=>{if(!usa.has(C.bar(e[0])))return false;const t=tempoDe(s,e[0]);let a=0,z=T.length;while(a<z){const h=(a+z)>>1;T[h]<t?a=h+1:z=h}return!(T[a]-t<.085||t-T[a-1]<.085)}):[]}
 /* setas de uma escolha: as feitas à mão valem; onde nenhuma faixa do grupo tem setas à mão no compasso, entram as do som */
-function partitura(s,i,df,g=grupo(s,i)){const M=g.filter(k=>s.tr[k].ch.length),A=g.filter(k=>!s.tr[k].ch.length),gap=DIF[df].gap,C=comp(s);let src=[];
+function partitura(s,i,df,g){s=fase(s,i,df);g??=grupo(s,i);const M=g.filter(k=>s.tr[k].ch.length),A=g.filter(k=>!s.tr[k].ch.length),gap=DIF[df].gap,C=comp(s);let src=[];
   if(M.length){const v=new Set();for(const k of M)for(const e of s.tr[k].ch){const c=Math.round(e[0]*12)+'_'+e[1];if(!v.has(c)){v.add(c);src.push([...e,1])}}
     src.sort((a,b)=>a[0]-b[0]);if(gap){let ut=-9,us=-1;src=src.filter(([p])=>{const t=tempoDe(s,p);if(t-ut<gap-1e-6||p===us)return false;ut=t;us=p;return true})}}
-  if(A.length){const usa=new Set(M.flatMap(k=>s.tr[k].ch.map(e=>C.bar(e[0]))));src=src.concat(autoSetas(s,A,df).filter(e=>!usa.has(C.bar(e[0])))).sort((a,b)=>a[0]-b[0])}
+  if(A.length){const usa=new Set(M.flatMap(k=>s.tr[k].ch.map(e=>C.bar(e[0]))));src=src.concat(autoSetas(s,A,df).filter(e=>!usa.has(C.bar(e[0])))).concat(s.rx&&M.length?juntaNovas(s,A,df,src,usa):[]).sort((a,b)=>a[0]-b[0])}
   const out=[],ul=[-9,-9,-9,-9];
   for(let[p,l,d,mao]of src){const t=tempoDe(s,p);if(!mao&&t-ul[l]<.13){const o=[1,2,3].map(k=>(l+k)%4).find(k=>t-ul[k]>=.13);if(o===undefined)continue;l=o} // setas automáticas nunca repetem a mesma tecla rápido demais
     ul[l]=t;out.push({t,l,len:d>=2?tempoDe(s,p+d)-t-.1:0,st:0,mao})}

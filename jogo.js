@@ -1,10 +1,11 @@
 /* Partida: julgamento, placar, pausa e resultado */
+/* no Extremo as notas também correm mais na pista */
 const JN=['Perfeito','Ótimo','Bom','Errou'],recs=guarda.get('rec',{});
 const letra=a=>a>=97?'S':a>=90?'A':a>=80?'B':a>=65?'C':'D',minseg=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const Jogo={
   modo:'fora',e:{t:0,st:.12,notas:[],baixo:[0,0,0,0],toque:[0,0,0,0],fx:[],juiz:null,combo:0},espera:0,
   async comeca(s,i,df,volta,bt){
-    if(this.oc)return;this.oc=true;bt=bt?.querySelector('span')||bt;const tx=bt?.textContent;
+    if(this.oc)return;s=fase(s,i,df);this.oc=true;bt=bt?.querySelector('span')||bt;const tx=bt?.textContent;
     try{await Som.ligar();await Som.aquecer(s,p=>{if(bt)bt.textContent='Afinando '+p+'%'})}catch{if(bt)bt.textContent=tx;this.oc=false;return avisa('Sem som','O navegador não liberou o som. Toque no botão outra vez.')}
     if(bt)bt.textContent=tx;this.oc=false;
     this.p?.parar();Object.assign(this,{s,i,df,volta});const ct=this.ct=contagem(s),lead=ct.tam*ct.st;
@@ -25,7 +26,7 @@ const Jogo={
     q.pts+=[350,200,100][j]*(1+Math.min(3,Math.floor(q.combo/20)));q.vida=Math.min(100,q.vida+[2.4,1.6,.8][j]);this.e.juiz={s:JN[j],t:p};this.e.fx.push({l:n.l,t:p,j});this.mudo(false);this.placar()},
   aperta(l){if(this.modo!=='joga'||this.espera||this.q.fim)return;this.e.baixo[l]=1;this.e.toque[l]=performance.now();const t=this.p.agora(),w=.135*DIF[this.df].jan;
     for(const n of this.e.notas){if(n.t>t+w)break;if(!n.st&&n.l===l&&Math.abs(n.t-t)<=w)return this.acerto(n,t-n.t)}
-    if(this.df==='dificil'&&t>0){this.q.vida=Math.max(1,this.q.vida-2);this.placar()}},
+    if((this.df==='dificil'||this.df==='extremo')&&t>0){this.q.vida=Math.max(1,this.q.vida-2);this.placar()}},
   solta(l){this.e.baixo[l]=0},
   anda(t){const q=this.q,w=.135*DIF[this.df].jan;
     for(const n of this.e.notas){if(n.t>t+.2)break;
@@ -45,7 +46,7 @@ const Jogo={
     const p=performance.now();mede(p);if(this.espera&&p>=this.espera){this.espera=0;Som.ac.resume()}
     const t=this.modo==='fim'?this.e.t:this.p.agora();if(this.modo==='joga'&&!this.espera&&!this.q.fim)this.anda(t);
     this.e.t=t;const ct=this.ct,L=ct.tam*ct.st;this.e.conta=this.espera?Math.ceil((this.espera-p)/500):t<0&&t>-L?(k=>k>=ct.n-1?'Já!':String(k+1))(Math.floor((t+L)/(ct.bt*ct.st))):'';
-    const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);this.G=desenha(g,{x:0,y:0,w:W,h:H},this.e)}
+    const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);this.G=desenha(g,{x:0,y:0,w:W,h:H},this.e,this.s.rx?{...ap,vel:ap.vel*RX.rola}:ap)}
 };
 const SETAS={ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3},qual=c=>SETAS[c]??(ap.teclas.indexOf(c)+1?ap.teclas.indexOf(c):undefined);
 addEventListener('keydown',e=>{if(Jogo.modo==='fora'||Jogo.modo==='edita')return;
