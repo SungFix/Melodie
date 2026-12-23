@@ -6,7 +6,7 @@ Jogo de ritmo para o navegador, com quatro setas e um editor para criar as próp
 
 - **Jogo:** acerte as setas no tempo para manter o instrumento tocando. Três dificuldades, treino e recordes.
 - **Editor:** grade estilo piano, acordes, modelos de ritmo, todos os tipos de compasso, tercinas e notas rápidas.
-- **138 instrumentos:** os 128 do padrão General MIDI, mais baterias e percussões.
+- **139 instrumentos:** os 128 do padrão General MIDI, mais baterias e percussões.
 - **Instrumentos da fase:** quem cria escolhe quais dá para tocar, e o escolhido soa mais alto que os outros.
 - **Importar partitura:** lê MusicXML (.musicxml, .xml, .mxl) e MIDI (.mid), com as mudanças de velocidade da música.
 - **Aparência:** cores, tamanho, direção e formato das notas, posição da pista, e cada informação da partida no lugar que você quiser.
@@ -42,7 +42,6 @@ A biblioteca compartilhada usa o banco de dados do Claude e só funciona quando 
 - Pianos de cauda, forte e suave: Salamander Grand Piano, de Alexander Holm (CC BY 3.0), adaptado.
 - Baixo e saxofone: tonejs-instruments, de Nicholaus Brosowsky (CC BY 3.0), adaptado.
 - Elétrico anos 80: MusyngKite (CC BY-SA 3.0), adaptado.
-- Guitarra, guitarra de jazz e com drive: Black And Green Guitars, de Karoryfer Samples (CC0), com amplificador simulado.
-- Guitarra distorcida: Electric Guitar FSBS, do FreePats (CC0).
+- Guitarras: Black And Green Guitars, de Karoryfer Samples (CC0), com amplificador simulado no próprio jogo.
 - Outros instrumentos e baterias: FluidR3 GM, de Frank Wen (MIT, veja `licencas.txt`).
 - Ícones de piano, guitarra, violão, sintetizador, bateria e outros: Lucide (ISC).

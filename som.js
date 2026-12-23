@@ -80,19 +80,21 @@ const Grav={am:{},pr:{},
     const le=(s,x)=>{const q=x|0,f=x-q,y0=s[q-1]||0,y1=s[q]||0,y2=s[q+1]||0,y3=s[q+2]||0;return(((.5*(y3-y0)+1.5*(y1-y2))*f+(y0-2.5*y1+2*y2-.5*y3))*f+.5*(y2-y0))*f+y1};
     c.forEach((s,h)=>{const o=b.getChannelData(h);for(let j=0;j<o.length;j++){let x=j*p,y;if(G.sus&&x>=Z){x=A+(x-A)%R;y=le(s,a+x);if(x-A<X){const u=(x-A)/X;y=y*Math.sqrt(u)+le(s,a+x+R)*Math.sqrt(1-u)}}else y=le(s,a+x);const t=j/sr-d;if(t>0)y*=Math.exp(-t*G.q)*Math.max(0,1-t/solta);o[j]=y*G.v}for(let j=0;j<96&&j<o.length;j++)o[o.length-1-j]*=j/96});return b}};
 /* instrumentos gravados em um arquivo só: cada nota toca direto do trecho dela, com laço nas que se sustentam. Não gasta memória por nota, então aguenta músicas com muitos instrumentos */
-const Fita={am:{},pr:{},
-  carrega(i){return this.pr[i]??=(async()=>{const G=GMI[i],r=await fetch('sons/'+(G.f||i)+'.mp3');if(!r.ok)throw 0;const b=await Som.ac.decodeAudioData(await r.arrayBuffer()),x=b.getChannelData(0),q=G.d||G.n.length,off=[];
+const Fita={am:{},pr:{},arq:{},
+  abre(f){return this.arq[f]??=(async()=>{const r=await fetch('sons/'+f+'.mp3');if(!r.ok)throw 0;return Som.ac.decodeAudioData(await r.arrayBuffer())})().catch(e=>{delete this.arq[f];throw e})},
+  carrega(i){return this.pr[i]??=(async()=>{const G=GMI[i],b=await this.abre(G.f||i),x=b.getChannelData(0),q=G.d||G.n.length,off=[];
       for(let k=0;k<q;k++){const a=Math.round(k*G.l*b.sampleRate),z=Math.min(b.length,Math.round((k+1)*G.l*b.sampleRate)-200);let pk=0;for(let j=a;j<z;j++)pk=Math.max(pk,Math.abs(x[j]));let e=a;while(e<z&&Math.abs(x[e])<pk*.025)e++;off.push([Math.max(a,e-60)/b.sampleRate,z/b.sampleRate])}
       this.am[i]={b,off}})().catch(()=>{delete this.pr[i]})},
-  toca(i,m,d,dest,t,v){const G=GMI[i],{b,off}=this.am[i],a=Som.ac,s=a.createBufferSource(),g=a.createGain();let k=m,p=1;if(G.g)v*=G.g[m]??1;if(!G.d){k=0;G.n.forEach((n,j)=>{if(Math.abs(n-m)<Math.abs(G.n[k]-m))k=j});p=2**((m-G.n[k])/12)}
-    const[o,z]=off[k],L=G.k&&G.k[k],fim=t+(z-o)/p;s.buffer=b;s.playbackRate.value=p;g.gain.value=v;s.connect(g).connect(dest);if(L){s.loop=true;s.loopStart=o+L[0];s.loopEnd=o+L[1]}s.start(t,o);
+  /* na guitarra pesada, cada nota toca duas vezes, com gravações vizinhas, uma para cada amplificador: é o som de duas guitarras */
+  toca(i,m,d,dest,t,v,seg){const G=GMI[i],{b,off}=this.am[i],a=Som.ac,s=a.createBufferSource(),g=a.createGain();let k=m,p=1;if(G.g)v*=G.g[m]??1;if(!G.d){k=0;G.n.forEach((n,j)=>{if(Math.abs(n-m)<Math.abs(G.n[k]-m))k=j});if(seg)k=G.n[k]>=m&&k||k===G.n.length-1?k-1:k+1;p=2**((m-G.n[k])/12)}
+    const[o,z]=off[k],L=G.k&&G.k[k],fim=t+(z-o)/p;s.buffer=b;s.playbackRate.value=p;g.gain.value=v;s.connect(g).connect(dest);if(L){s.loop=true;s.loopStart=o+L[0];s.loopEnd=o+L[1]}s.start(t,o);if(dest.outro&&!seg)this.toca(i,m,d,dest.outro,t+.009,v,true);
     if(G.d)return s.stop(fim);const e=t+d;if(L||e<fim){g.gain.setValueAtTime(v,e);g.gain.setTargetAtTime(0,e,G.s/3)}s.stop(L?e+G.s*2.2:Math.min(fim,e+G.s*2.2))}};
 /* enquanto a gravação não chega, toca um som sintetizado da mesma família */
 const RESERVA={orgao:'tec',boca:'tec',harpa:'vio',tambor:'mar',voz:'cor',metal:'tec',sino:'mar',onda:'syn',banjo:'vio',efeito:'syn',sax:'tec'};
 /* Ambiente: quanto cada instrumento manda para a reverberação e para o eco, de 0 a 100.
    x.rv e x.ec são a escolha da música (ou do MIDI); sem eles vale o costume do instrumento. */
 function ambPadrao(i){const I=INSM[i],n=+(/^g(\d+)$/.exec(i)?.[1]??-1),en=(a,b)=>n>=a&&n<=b;
-  if(I?.kit)return[12,0];if(i==='bai'||en(32,39))return[8,0];if(i==='gui'||en(26,31))return[32,12];if(i==='vio'||en(24,25))return[38,14];
+  if(I?.kit)return[12,0];if(i==='bai'||en(32,39))return[8,0];if(i==='gpm'||en(29,30))return[14,0];if(i==='gui'||en(26,31))return[24,6];if(i==='vio'||en(24,25))return[38,14];
   if(i==='syn'||en(80,87))return[32,14];if(i==='cor'||en(40,55)||en(88,103))return[42,0];return[30,0]}
 const ambDe=x=>{const p=ambPadrao(x.i);return[x.rv??p[0],x.ec??p[1]]};
 /* sala: ruído que some aos poucos, com os graves durando mais que os agudos, e alguns reflexos no começo */
@@ -104,6 +106,16 @@ function sala(ac){const sr=ac.sampleRate,T=Math.floor(sr*2.4),b=ac.createBuffer(
 function criaSala(ac,saida){const e=ac.createGain(),hp=ac.createBiquadFilter(),c=ac.createConvolver(),v=ac.createGain();hp.type='highpass';hp.frequency.value=75;c.buffer=sala(ac);v.gain.value=REVF;e.connect(hp).connect(c).connect(v).connect(saida);return e}
 function criaEco(ac,saida,rev){const e=ac.createGain(),d=ac.createDelay(1.5),lp=ac.createBiquadFilter(),hp=ac.createBiquadFilter(),v=ac.createGain();lp.type='lowpass';lp.frequency.value=3200;hp.type='highpass';hp.frequency.value=110;v.gain.value=.34;e.connect(d).connect(lp).connect(hp);hp.connect(v).connect(d);hp.connect(saida);const q=ac.createGain();q.gain.value=.3;hp.connect(q).connect(rev);return{e,d,hp}}
 const REVF=1.15;
+/* Amplificador de guitarra. Recebe todas as notas da faixa já somadas, então os acordes distorcem juntos, como numa guitarra de verdade.
+   an: filtros antes, g: saturação, de: filtros depois (o alto-falante), n: nível na saída */
+const AMPS={limpa:{an:[['highpass',80],['peaking',300,-2,.8],['peaking',3000,3.5,.6]],g:[1.7],de:[['highpass',80],['peaking',480,-2,.9],['peaking',2700,3,.7],['lowpass',6500]],n:.62},
+  drive:{an:[['highpass',130],['peaking',900,5,.7],['peaking',3000,5,.7]],g:[26],de:[['highpass',95],['peaking',450,-3,.9],['peaking',2500,5,.8],['lowpass',5400],['lowpass',6800]],n:.17},
+  pesada:{an:[['highpass',105],['peaking',850,7,.6],['lowpass',7500]],g:[55,2.2],de:[['highpass',78],['peaking',115,4,1],['peaking',430,-6,.8],['peaking',2700,6,.9],['lowpass',5000],['lowpass',6200]],n:.15,du:1}};
+const _curva={};
+const curva=g=>_curva[g]??=Float32Array.from({length:8193},(_,i)=>{const x=(i-4096)/4096*g;return Math.tanh(x+.18)-Math.tanh(.18)});
+function criaAmp(ac,tipo,saida){const A=AMPS[tipo],lado=pan=>{const e=ac.createGain();let u=e;const poe=n=>{u.connect(n);u=n},fil=l=>l.forEach(([t,f,g=0,q=.707])=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.gain.value=g;b.Q.value=t==='peaking'?q:-3.01;poe(b)});
+    fil(A.an);A.g.forEach((g,k)=>{if(k){const h=ac.createBiquadFilter();h.type='highpass';h.frequency.value=90;poe(h)}const w=ac.createWaveShaper();w.curve=curva(g);w.oversample='4x';poe(w)});fil(A.de);const v=ac.createGain();v.gain.value=A.n;poe(v);if(pan){const p=ac.createStereoPanner();p.pan.value=pan;poe(p)}u.connect(saida);return e};
+  if(!A.du)return lado(0);const e=lado(-.65);e.outro=lado(.65);return e}
 /* eco em colcheia pontuada; em música lenta cai para colcheia, para não virar outra nota */
 const tempoEco=st=>{let t=st*3;while(t>.46)t/=1.5;while(t<.16)t*=2;return t};
 /* pedal do MIDI: a nota que termina com ele apertado soa até ele subir */
@@ -118,7 +130,7 @@ const Som={ac:null,mem:new Map(),
   async aquecer(s,diz){const f=[...new Set(s.tr.map(x=>x.i))].filter(i=>this.falta(i));if(f.length){let ja=0;diz?.(0);await Promise.race([Promise.all(f.map(i=>this.traz(i).then(()=>diz?.(Math.round(++ja/f.length*100))))),new Promise(r=>setTimeout(r,25000))])}let t=performance.now(),n=0,tot=s.tr.reduce((a,x)=>a+x.ev.length,0);
     for(const x of s.tr)if(!Fita.am[x.i])for(const e of x.ev){n++;this.buf(x.i,e[1],duraNota(s,e,x));if(performance.now()-t>40){diz?.(Math.round(n/tot*100));await new Promise(r=>setTimeout(r));t=performance.now()}}},
   /* nota solta do editor, já com o ambiente da faixa */
-  nota(i,m,d=.3,v=.8,em=0){if(!this.mao){const g=this.ac.createGain(),r=this.ac.createGain();g.connect(this.out);g.connect(r).connect(this.rev);this.mao={g,r}}const x=tela==='edi'&&Ed.x()?.i===i?Ed.x():{i};this.mao.r.gain.value=ambDe(x)[0]/100*ap.amb/100;this.toca(i,m,d,this.mao.g,Math.max(em,this.ac.currentTime),v)},
+  nota(i,m,d=.3,v=.8,em=0){if(!this.mao){const g=this.ac.createGain(),r=this.ac.createGain();g.connect(this.out);g.connect(r).connect(this.rev);this.mao={g,r}}const x=tela==='edi'&&Ed.x()?.i===i?Ed.x():{i};this.mao.r.gain.value=ambDe(x)[0]/100*ap.amb/100;const am=GMI[i]?.a,de=am?(this.mao[am]??=criaAmp(this.ac,am,this.mao.g)):this.mao.g;this.toca(i,m,d,de,Math.max(em,this.ac.currentTime),v)},
   bip(f,em,v=.2,d=.06,tipo='triangle'){const o=this.ac.createOscillator(),q=this.ac.createGain();o.type=tipo;o.frequency.value=f;q.gain.setValueAtTime(v,em);q.gain.exponentialRampToValueAtTime(.001,em+d);o.connect(q).connect(this.out);o.start(em);o.stop(em+d)}
 };
 let LENTO=1; // velocidade de escuta no editor; no jogo é sempre 1
@@ -153,11 +165,11 @@ function contaBips(c,st,t){for(let k=0;k<c.n;k++)Som.bip(k===c.n-1?1320:880,t+k*
 /* Toca uma música nota a nota, agendando um pouco à frente; edições entram na hora */
 class Tocador{
   constructor(s,de=0,espera=0,o={}){this.s=s;this.o=o;this.tb=this.t0=Som.ac.currentTime+.12+espera-de;this.ate=de-1e-4;this.g=[];this.raw=0;this.rawAt=0;this.tm=setInterval(()=>this.agenda(),40);this.agenda()}
-  faixa(i){return this.g[i]??=(()=>{const a=Som.ac,v=a.createGain(),m=a.createGain();v.connect(m).connect(Som.out);const r=a.createGain(),e=a.createGain();r.gain.value=e.gain.value=0;m.connect(r).connect(Som.rev);m.connect(e).connect((this.eco??=criaEco(a,Som.out,Som.rev)).e);return{v,m,r,e}})()}
+  faixa(i){return this.g[i]??=(()=>{const a=Som.ac,v=a.createGain(),m=a.createGain();v.connect(m).connect(Som.out);const r=a.createGain(),e=a.createGain();r.gain.value=e.gain.value=0;m.connect(r).connect(Som.rev);const am=GMI[this.s.tr[i]?.i]?.a;m.connect(e).connect((this.eco??=criaEco(a,Som.out,Som.rev)).e);return{v,m,r,e,am,en:am?criaAmp(a,am,v):v}})()}
   /* na fase, o instrumento da pessoa sobe e os outros descem; com muitos instrumentos, o fundo desce mais para não encobrir */
   nivel(v,i){if(this.o.foco===undefined)return v;const f=ap.foco/100;if(i===this.o.foco)return Math.max(v,.8*f)*(1+.5*f);const n=this.nt??=this.s.tr.filter(x=>x.ev.length).length;return v*(1-.75*f)/Math.max(1,n/6)**(f/2)}
   agenda(){const a=Som.ac,s=this.s,tot=comp(this.s).tot,L=this.o.laco;let fim=a.currentTime-this.tb+.35;if(fim<=this.ate)return;const vira=L&&fim>=L[1];if(vira)fim=L[1];if(this.eco||s.tr.length){this.faixa(0);const te=tempoEco((tempoDe(s,passoDe(s,Math.max(0,fim))+1)-Math.max(0,fim)));if(!(Math.abs((this.te??0)-te)<.004)){this.te===undefined?this.eco.d.delayTime.value=te:this.eco.d.delayTime.setTargetAtTime(te,a.currentTime,.08);this.te=te}}const p0=passoDe(s,this.ate)-.05,p1=passoDe(s,fim)+.05;
-    this.s.tr.forEach((x,i)=>{const f=this.faixa(i);f.v.gain.value=x.mudo||x.calado?0:this.nivel(x.v/100,i);const[rv,ec]=ambDe(x),am=ap.amb/100;f.r.gain.value=rv/100*am;f.e.gain.value=ec/100*am;for(const e of x.ev){if(e[0]<p0||e[0]>p1||e[0]>=tot)continue;const t=tempoDe(s,e[0]);if(t>=this.ate&&t<fim)Som.toca(x.i,e[1],duraNota(s,e,x),f.v,Math.max(a.currentTime,this.tb+t),1)}});
+    this.s.tr.forEach((x,i)=>{const f=this.faixa(i);f.v.gain.value=x.mudo||x.calado?0:this.nivel(x.v/100,i);const[rv,ec]=ambDe(x),am=ap.amb/100,q=GMI[x.i]?.a;if(q!==f.am){f.am=q;f.en=q?criaAmp(a,q,f.v):f.v}f.r.gain.value=rv/100*am;f.e.gain.value=ec/100*am;for(const e of x.ev){if(e[0]<p0||e[0]>p1||e[0]>=tot)continue;const t=tempoDe(s,e[0]);if(t>=this.ate&&t<fim)Som.toca(x.i,e[1],duraNota(s,e,x),f.en,Math.max(a.currentTime,this.tb+t),1)}});
     if(this.o.metro?.())for(const[p,f]of comp(s).lin){const t=tempoDe(s,p);if(t>=fim||p>=tot)break;if(t>=this.ate)Som.bip(f?1500:1000,Math.max(a.currentTime,this.tb+t),.13,.04)}
     this.ate=fim;if(vira){this.tb+=L[1]-L[0];this.ate=L[0]-1e-6}}
   agora(){const a=Som.ac,c=a.currentTime,p=performance.now()/1000;if(c!==this.raw){this.raw=c;this.rawAt=p}
