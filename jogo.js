@@ -1,9 +1,10 @@
 /* Partida: julgamento, placar, pausa e resultado */
 const JN=['Perfeito','Ótimo','Bom','Errou'],recs=guarda.get('rec',{});
+const letra=a=>a>=97?'S':a>=90?'A':a>=80?'B':a>=65?'C':'D',minseg=t=>{t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')};
 const Jogo={
   modo:'fora',e:{t:0,st:.12,notas:[],baixo:[0,0,0,0],toque:[0,0,0,0],fx:[],juiz:null,combo:0},espera:0,
   async comeca(s,i,df,volta,bt){
-    if(this.oc)return;this.oc=true;const tx=bt?.textContent;
+    if(this.oc)return;this.oc=true;bt=bt?.querySelector('span')||bt;const tx=bt?.textContent;
     try{await Som.ligar();await Som.aquecer(s,p=>{if(bt)bt.textContent='Afinando '+p+'%'})}catch{if(bt)bt.textContent=tx;this.oc=false;return avisa('Sem som','O navegador não liberou o som. Toque no botão outra vez.')}
     if(bt)bt.textContent=tx;this.oc=false;
     this.p?.parar();Object.assign(this,{s,i,df,volta});const ct=this.ct=contagem(s),lead=ct.tam*ct.st;
@@ -11,14 +12,14 @@ const Jogo={
     Object.assign(this.e,{lin:linhas(s),notas:partitura(s,i,df),combo:0,juiz:null,conta:''});this.e.baixo.fill(0);this.e.fx.length=0;this.dur=dura(s);
     contaBips(ct,ct.st,this.p.t0-lead);
     document.activeElement?.blur();document.body.style.overflow='hidden';
-    const h=$('hud');h.className=ap.placar;h.hidden=ap.placar==='off';$('jogo').style.setProperty('--letra',ap.letra);$('jogo').style.setProperty('--contra',ap.fundo===ap.letra?ap.contorno:ap.fundo);
+    const h=$('hud');h.className=ap.placar;h.hidden=$('prog').hidden=ap.placar==='off';this.nome=INSM[s.tr[i].i].n+', '+DIF[df].n;$('hT').textContent=$('uT').textContent=s.t;$('hI').textContent=$('uI').textContent=this.nome;$('uC').replaceChildren(capa(s,64));$('jogo').style.setProperty('--letra',ap.letra);$('jogo').style.setProperty('--contra',ap.fundo===ap.letra?ap.contorno:ap.fundo);
     this.mostra('joga');this.placar()},
   mostra(m){this.modo=m;$('jogo').hidden=m==='fora';$('pPausa').hidden=m!=='pausa';$('pFim').hidden=m!=='fim';$('pausa').hidden=m!=='joga';if(m==='pausa')$('volta').focus();if(m==='fim')$('denovo').focus()},
-  pausar(){if(this.modo!=='joga'||this.q.fim)return;this.espera=0;Som.ac.suspend();this.mostra('pausa')},
+  pausar(){if(this.modo!=='joga'||this.q.fim)return;this.espera=0;Som.ac.suspend();const t=Math.max(0,this.e.t);$('uP').style.width=Math.min(100,t/this.dur*100)+'%';$('uA').textContent=minseg(t)+' de '+minseg(this.dur);this.mostra('pausa')},
   voltar(){this.mostra('joga');document.activeElement?.blur();this.e.baixo.fill(0);this.espera=performance.now()+1500},
   sair(){this.p?.parar();this.p=null;Som.ligar();this.espera=0;this.mostra('fora');document.body.style.overflow='';this.volta?.()},
   mudo(m){if(this.q.mudo===m)return;this.q.mudo=m;this.p.faixa(this.i).m.gain.setTargetAtTime(m?0:1,Som.ac.currentTime,m?.015:.004)},
-  placar(){const q=this.q,n=q.hit.reduce((a,b)=>a+b);$('hS').textContent=q.pts.toLocaleString('pt-BR');$('hC').textContent=q.combo;$('hP').textContent=(n?Math.round(q.acc/n*100):100)+'%';const v=$('vida').firstElementChild.style;v.width=q.vida+'%';v.background=q.vida<25?ap.cores[1]:'';this.e.combo=q.combo},
+  placar(){const q=this.q,n=q.hit.reduce((a,b)=>a+b);$('hS').textContent=q.pts.toLocaleString('pt-BR');$('hC').textContent=q.combo;{const m=1+Math.min(3,Math.floor(q.combo/20)),x=$('hX');x.textContent='×'+m;x.style.setProperty('--p',m===4?1:q.combo%20/20);x.classList.toggle('sobe',m>1)}$('hP').textContent=(n?Math.round(q.acc/n*100):100)+'%';const v=$('vida').firstElementChild.style;v.width=q.vida+'%';v.background=q.vida<25?ap.cores[1]:'';this.e.combo=q.combo},
   erro(conta=true){const q=this.q;if(conta)q.hit[3]++;q.combo=0;q.vida=Math.max(0,q.vida-DIF[this.df].dano);this.e.juiz={s:JN[3],t:performance.now()};this.mudo(true);Som.bip(110,Som.ac.currentTime,.14,.09,'square');this.placar();if(q.vida<=0&&!ap.treino)this.acaba(false)},
   acerto(n,dt){const q=this.q,w=DIF[this.df].jan,a=Math.abs(dt),j=a<.045*w?0:a<.09*w?1:2,p=performance.now();n.st=n.len?2:1;q.hit[j]++;q.acc+=[1,.75,.4][j];q.combo++;q.max=Math.max(q.max,q.combo);
     q.pts+=[350,200,100][j]*(1+Math.min(3,Math.floor(q.combo/20)));q.vida=Math.min(100,q.vida+[2.4,1.6,.8][j]);this.e.juiz={s:JN[j],t:p};this.e.fx.push({l:n.l,t:p,j});this.mudo(false);this.placar()},
@@ -33,9 +34,13 @@ const Jogo={
     $('prog').firstElementChild.style.width=Math.max(0,Math.min(100,t/this.dur*100))+'%';if(t>this.dur+.6)this.acaba(true)},
   acaba(bom){const q=this.q;if(q.fim)return;q.fim=true;if(!bom)Som.out.gain.setTargetAtTime(0,Som.ac.currentTime,.3);
     setTimeout(()=>{if(this.q!==q||this.modo==='fora')return;this.p.parar();const n=q.hit.reduce((a,b)=>a+b)||1,a=Math.round(q.acc/n*100),k=[this.s.id,this.i,this.df].join('_'),v=recs[k],novo=bom&&!ap.treino&&(!v||q.pts>v.p);if(novo){recs[k]={p:q.pts,a};guarda.set('rec',recs)}
+      const foi=Math.min(100,Math.max(0,Math.round(this.e.t/this.dur*100)));$('zO').textContent=this.s.t+' · '+this.nome;
       $('zT').textContent=!bom?'A energia acabou':q.hit[3]===0?'Sem nenhum erro!':a>=90?'Que show!':a>=70?'Mandou bem':'Chegou ao fim';
-      $('zMsg').textContent=!bom?'Tente uma dificuldade menor ou ligue o treino em Aparência.':novo?'Novo recorde nesta música, instrumento e dificuldade.':ap.treino?'No treino o recorde não é salvo.':v?'Seu recorde continua '+v.p.toLocaleString('pt-BR')+'.':'';
-      $('zN').textContent=!bom?'–':a>=97?'S':a>=90?'A':a>=80?'B':a>=65?'C':'D';$('zS').textContent=q.pts.toLocaleString('pt-BR');$('zB').innerHTML=[['Precisão',a+'%'],['Maior sequência',q.max],...JN.map((x,i)=>[i===3?'Erros':x,q.hit[i]])].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');this.mostra('fim')},bom?200:1000)},
+      $('zMsg').textContent=!bom?'Você chegou a '+foi+'% da música. Tente uma dificuldade menor ou ligue o treino em Aparência.':novo?'':ap.treino?'No treino o recorde não é salvo.':v?'Seu recorde é '+v.p.toLocaleString('pt-BR')+'.':'';$('zMsg').hidden=!$('zMsg').textContent;
+      $('zN').textContent=bom?letra(a):foi+'%';$('zA').textContent=bom?a+'%':'da música';$('zR').style.setProperty('--p',(bom?a:foi)/100);$('zR').classList.toggle('mal',!bom);
+      $('zS').replaceChildren(q.pts.toLocaleString('pt-BR'),...(novo?[el('span',{textContent:'Novo recorde'})]:[]));
+      const cor=['#f2f2f2','#a6a6a6','#636363','#ff7b72'],nm=['Perfeito','Ótimo','Bom','Erros'];$('zF').replaceChildren(...q.hit.map((h,k)=>el('i',{style:'flex:'+h+';background:'+cor[k],hidden:!h})));$('zF').setAttribute('aria-label',nm.map((x,k)=>x+' '+q.hit[k]).join(', '));
+      $('zB').replaceChildren(...q.hit.map((h,k)=>el('div',{},el('b',{textContent:h}),el('span',{},el('i',{style:'background:'+cor[k]}),nm[k]))),el('div',{},el('b',{textContent:q.max}),el('span',{textContent:'Sequência'})),el('div',{},el('b',{textContent:a+'%'}),el('span',{textContent:'Precisão'})));this.mostra('fim')},bom?200:1000)},
   quadro(){if(this.modo==='fora')return;const cv=$('cv'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
     const p=performance.now();if(this.espera&&p>=this.espera){this.espera=0;Som.ac.resume()}
     const t=this.modo==='fim'?this.e.t:this.p.agora();if(this.modo==='joga'&&!this.espera&&!this.q.fim)this.anda(t);

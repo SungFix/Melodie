@@ -76,8 +76,12 @@ function desenha(g,r,e,a=ap){
 /* Ícones e capa */
 const ICO={tocar:'M7 4l13 8-13 8z',parar:'M6 6h12v12H6z',gravar:'M12 6a6 6 0 100 12 6 6 0 000-12z',laco:'~M4 11V9a3 3 0 013-3h12M16 3l3 3-3 3M20 13v2a3 3 0 01-3 3H5M8 21l-3-3 3-3',metro:'~M9 3h6l4 18H5zM12 15l6-9M7 15h10',desf:'~M9 7L4 12l5 5M4 12h10a6 6 0 016 6',refaz:'~M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6',lapis:'~M4 20l1-5L16 4l4 4L9 19zM13 7l4 4',sel:'~M4 8V4h4M12 4h2M18 4h2v4M20 12v2M20 18v2h-4M12 20h-2M6 20H4v-4M4 12v-1',borr:'~M8 20l-5-5L14 4l6 6-10 10zM9 9l6 6M8 20h12',baixo:'~M12 5v14M6 13l6 6 6-6',cima:'~M12 19V5M6 11l6-6 6 6',esq:'~M15 5l-7 7 7 7',dir:'~M9 5l7 7-7 7',menos:'~M5 12h14',maisz:'~M5 12h14M12 5v14'};
 function ico(n){const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg'),p=document.createElementNS(N,'path'),t=ICO[n][0]==='~';s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');p.setAttribute('d',ICO[n].slice(t?1:0));for(const[k,v]of Object.entries(t?{fill:'none',stroke:'currentColor','stroke-width':2,'stroke-linecap':'round','stroke-linejoin':'round'}:{fill:'currentColor'}))p.setAttribute(k,v);s.append(p);return s}
-function capa(s,z){const c=document.createElement('canvas'),d=2;c.width=c.height=z*d;c.style.cssText=`width:${z}px;height:${z}px`;c.className='capa';c.setAttribute('aria-hidden','true');const g=c.getContext('2d');g.scale(d,d);g.fillStyle='#101010';g.fillRect(0,0,z,z);
-  const q=s.tr.flatMap((x,i)=>(x.ch.length?x.ch:autoSetas(x)).slice(0,60).map(e=>[e[0],e[1],e[2],i])).filter(e=>e[0]<32),l=z/8;for(const[p,k,t,i]of q){const li=Math.floor(p/4),co=(k*2+i)%8;g.fillStyle=ap.cores[k];g.globalAlpha=p%4===0?1:.5;g.beginPath();g.roundRect(co*l+1,li*l+1,(t>1?2:1)*l-2,l-2,2);g.fill()}return c}
+/* capa: a altura das barras vem de quantas notas a música tem em cada pedaço, e a cor é sempre a mesma para a mesma música */
+const _capa=new WeakMap();
+function capa(s,z){const c=document.createElement('canvas'),d=2;c.width=c.height=z*d;c.style.cssText=`width:${z}px;height:${z}px`;c.className='capa';c.setAttribute('aria-hidden','true');const g=c.getContext('2d');g.scale(d,d);
+  let B=_capa.get(s);if(!B){const n=7,t=comp(s).tot,q=Array(n).fill(0);let k=7;for(const h of s.t)k=(k*31+h.charCodeAt(0))>>>0;for(const x of s.tr)for(const e of x.ev)q[Math.min(n-1,Math.floor(e[0]/t*n))]++;const mx=Math.max(1,...q),mn=Math.min(...q);B={k,h:q.map((v,i)=>.26+.34*(mx>mn?(v-mn)/(mx-mn):.5)+.3*((k>>i*3&7)/7))};_capa.set(s,B)}
+  const cor=ap.cores[(B.k>>>3)%4],f=g.createLinearGradient(0,0,z,z);f.addColorStop(0,mistura('#262626',cor,.26));f.addColorStop(1,mistura('#161616',cor,.08));g.fillStyle=f;g.fillRect(0,0,z,z);
+  const l=z*.72/7;g.fillStyle=cor;B.h.forEach((h,i)=>{const a=h*z*.74;g.beginPath();g.roundRect(z*.14+i*l+l*.17,(z-a)/2,l*.66,a,l*.33);g.fill()});return c}
 
 /* Prévia que se joga sozinha */
 class Previa{
