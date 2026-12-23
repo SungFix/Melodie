@@ -156,3 +156,4 @@ fieldset{border:0;padding:0;margin:14px 0 0}legend{font-size:14px;color:var(--so
 @media(pointer:coarse){#recT{display:grid}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #painel .vol{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:10px;align-items:center}#painel .vol output{text-align:right}
+#painel .junta{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;background:#2c2c2c;border-radius:12px;padding:12px;margin:8px 0}#painel .junta input{width:22px;height:22px}#painel .junta b,#painel .junta small{display:block}#painel .junta small{color:var(--soft);font-size:13px;margin-top:2px}#fI small{font-size:12px;opacity:.75}

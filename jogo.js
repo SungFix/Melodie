@@ -8,17 +8,17 @@ const Jogo={
     try{await Som.ligar();await Som.aquecer(s,p=>{if(bt)bt.textContent='Afinando '+p+'%'})}catch{if(bt)bt.textContent=tx;this.oc=false;return avisa('Sem som','O navegador não liberou o som. Toque no botão outra vez.')}
     if(bt)bt.textContent=tx;this.oc=false;
     this.p?.parar();Object.assign(this,{s,i,df,volta});const ct=this.ct=contagem(s),lead=ct.tam*ct.st;
-    this.p=new Tocador(s,0,lead,{foco:i});this.q={pts:0,combo:0,max:0,hit:[0,0,0,0],acc:0,vida:50,mudo:false,fim:false};
+    this.p=new Tocador(s,0,lead,{foco:this.g=grupo(s,i)});this.q={pts:0,combo:0,max:0,hit:[0,0,0,0],acc:0,vida:50,mudo:false,fim:false};
     Object.assign(this.e,{lin:linhas(s),notas:partitura(s,i,df),combo:0,juiz:null,conta:''});this.e.baixo.fill(0);this.e.fx.length=0;this.dur=dura(s);
     contaBips(ct,ct.st,this.p.t0-lead);
     document.activeElement?.blur();document.body.style.overflow='hidden';
-    this.seg='';$('hZ').textContent='de '+minseg(this.dur);this.nome=INSM[s.tr[i].i].n+', '+DIF[df].n;$('hT').textContent=$('uT').textContent=s.t;$('hI').textContent=$('uI').textContent=this.nome;$('uC').replaceChildren(capa(s,64));
+    this.seg='';$('hZ').textContent='de '+minseg(this.dur);this.nome=nomeFaixa(s,i)+', '+DIF[df].n;$('hT').textContent=$('uT').textContent=s.t;$('hI').textContent=$('uI').textContent=this.nome;$('uC').replaceChildren(capa(s,64));
     this.mostra('joga');this.placar();Hud.lugar()},
   mostra(m){this.modo=m;$('jogo').hidden=m==='fora';$('pPausa').hidden=m!=='pausa';$('pFim').hidden=m!=='fim';$('mexe').hidden=m!=='edita';$('jogo').classList.toggle('edita',m==='edita');$('pausa').hidden=m!=='joga'&&m!=='edita';if(m==='pausa')$('volta').focus();if(m==='fim')$('denovo').focus()},
   pausar(){if(this.modo!=='joga'||this.q.fim)return;this.espera=0;Som.ac.suspend();const t=Math.max(0,this.e.t);$('uP').style.width=Math.min(100,t/this.dur*100)+'%';$('uA').textContent=minseg(t)+' de '+minseg(this.dur)+' · '+$('hP').textContent+' de precisão · '+this.q.hit[3]+(this.q.hit[3]===1?' erro':' erros');this.mostra('pausa')},
   voltar(){this.mostra('joga');document.activeElement?.blur();this.e.baixo.fill(0);this.espera=performance.now()+1500},
   sair(){this.p?.parar();this.p=null;Som.ligar();this.espera=0;this.mostra('fora');document.body.style.overflow='';this.volta?.()},
-  mudo(m){if(this.q.mudo===m)return;this.q.mudo=m;this.p.faixa(this.i).m.gain.setTargetAtTime(m?0:1,Som.ac.currentTime,m?.015:.004)},
+  mudo(m){if(this.q.mudo===m)return;this.q.mudo=m;for(const k of this.g)this.p.faixa(k).m.gain.setTargetAtTime(m?0:1,Som.ac.currentTime,m?.015:.004)},
   placar(){const q=this.q,n=q.hit.reduce((a,b)=>a+b);$('hS').textContent=q.pts.toLocaleString('pt-BR');$('hC').textContent=q.combo;{const m=1+Math.min(3,Math.floor(q.combo/20)),x=$('hX');x.textContent='×'+m;x.style.setProperty('--p',m===4?1:q.combo%20/20);x.classList.toggle('sobe',m>1)}const pr=n?Math.round(q.acc/n*100):100;$('hP').textContent=pr+'%';$('hL').textContent=letra(pr);$('hE').textContent=q.hit[3];const v=$('vida').firstElementChild.style;v.width=q.vida+'%';v.background=q.vida<25?ap.cores[1]:'';this.e.combo=q.combo},
   erro(conta=true){const q=this.q;if(conta){q.hit[3]++;$('hE').getAnimations().forEach(a=>a.cancel());$('hE').animate([{background:'#ff7b72',color:'#1d0503',textShadow:'none'},{background:'#ff7b72',color:'#1d0503',textShadow:'none',offset:.6},{}],650)}q.combo=0;q.vida=Math.max(0,q.vida-DIF[this.df].dano);this.e.juiz={s:JN[3],t:performance.now()};this.mudo(true);Som.bip(110,Som.ac.currentTime,.14,.09,'square');this.placar();if(q.vida<=0&&!ap.treino)this.acaba(false)},
   acerto(n,dt){const q=this.q,w=DIF[this.df].jan,a=Math.abs(dt),j=a<.045*w?0:a<.09*w?1:2,p=performance.now();n.st=n.len?2:1;q.hit[j]++;q.acc+=[1,.75,.4][j];q.combo++;q.max=Math.max(q.max,q.combo);

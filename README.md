@@ -7,6 +7,7 @@ Jogo de ritmo para o navegador, com quatro setas e um editor para criar as próp
 - **Jogo:** acerte as setas no tempo para manter o instrumento tocando. Três dificuldades, treino e recordes.
 - **Editor:** grade estilo piano, acordes, modelos de ritmo, todos os tipos de compasso, tercinas e notas rápidas.
 - **139 instrumentos:** os 128 do padrão General MIDI, mais baterias e percussões.
+- **Setas automáticas:** criadas a partir do som, juntando instrumentos da mesma família (todas as guitarras e violões, por exemplo) em uma escolha só.
 - **Instrumentos da fase:** quem cria escolhe quais dá para tocar, e o escolhido soa mais alto que os outros.
 - **Importar partitura:** lê MusicXML (.musicxml, .xml, .mxl) e MIDI (.mid), com as mudanças de velocidade da música.
 - **Aparência:** cores, tamanho, direção e formato das notas, posição da pista, e cada informação da partida no lugar que você quiser.

@@ -123,7 +123,7 @@ function mede(p){const d=p-_q.t;_q.t=p;if(_q.baixa||d>120||d<=0)return;_q.s+=d;i
 /* Prévia que se joga sozinha */
 class Previa{
   constructor(cv){this.cv=cv;this.e={t:0,st:.12,notas:[],baixo:[0,0,0,0],toque:[0,0,0,0],fx:[],juiz:null,combo:0};this.relogio=null}
-  musica(s,i,df){const q=s.id+i+df+s.tr[i].ch.length;if(q===this.q)return;this.q=q;this.e.notas=partitura(s,i,df);this.e.lin=linhas(s);this.dur=dura(s);this.t0=performance.now()/1000;this.ult=-1;this.e.combo=0;this.e.juiz=null}
+  musica(s,i,df){const q=s.id+i+df+(s.sj||0)+grupo(s,i).map(k=>s.tr[k].ch.length+'.'+s.tr[k].ev.length).join();if(q===this.q)return;this.q=q;this.e.notas=partitura(s,i,df);this.e.lin=linhas(s);this.dur=dura(s);this.t0=performance.now()/1000;this.ult=-1;this.e.combo=0;this.e.juiz=null}
   quadro(){const c=this.cv,w=c.clientWidth,h=c.clientHeight;if(!w||!h||!this.dur)return;const d=nitidez();if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
     const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const e=this.e;e.quieta=this.quieta;let t=this.relogio?this.relogio():CALMO?6:(performance.now()/1000-this.t0)%(this.dur+1.5)-1;
     if(t<this.ult-.2){e.notas.forEach(n=>n.st=0);e.combo=0}this.ult=t;e.t=t;
