@@ -84,7 +84,7 @@ const Fita={am:{},pr:{},
   carrega(i){return this.pr[i]??=(async()=>{const G=GMI[i],r=await fetch('sons/'+i+'.mp3');if(!r.ok)throw 0;const b=await Som.ac.decodeAudioData(await r.arrayBuffer()),x=b.getChannelData(0),q=G.d||G.n.length,off=[];
       for(let k=0;k<q;k++){const a=Math.round(k*G.l*b.sampleRate),z=Math.min(b.length,Math.round((k+1)*G.l*b.sampleRate)-200);let pk=0;for(let j=a;j<z;j++)pk=Math.max(pk,Math.abs(x[j]));let e=a;while(e<z&&Math.abs(x[e])<pk*.025)e++;off.push([Math.max(a,e-60)/b.sampleRate,z/b.sampleRate])}
       this.am[i]={b,off}})().catch(()=>{delete this.pr[i]})},
-  toca(i,m,d,dest,t,v){const G=GMI[i],{b,off}=this.am[i],a=Som.ac,s=a.createBufferSource(),g=a.createGain();let k=m,p=1;if(!G.d){k=0;G.n.forEach((n,j)=>{if(Math.abs(n-m)<Math.abs(G.n[k]-m))k=j});p=2**((m-G.n[k])/12)}
+  toca(i,m,d,dest,t,v){const G=GMI[i],{b,off}=this.am[i],a=Som.ac,s=a.createBufferSource(),g=a.createGain();let k=m,p=1;if(G.g)v*=G.g[m]??1;if(!G.d){k=0;G.n.forEach((n,j)=>{if(Math.abs(n-m)<Math.abs(G.n[k]-m))k=j});p=2**((m-G.n[k])/12)}
     const[o,z]=off[k],L=G.k&&G.k[k],fim=t+(z-o)/p;s.buffer=b;s.playbackRate.value=p;g.gain.value=v;s.connect(g).connect(dest);if(L){s.loop=true;s.loopStart=o+L[0];s.loopEnd=o+L[1]}s.start(t,o);
     if(G.d)return s.stop(fim);const e=t+d;if(L||e<fim){g.gain.setValueAtTime(v,e);g.gain.setTargetAtTime(0,e,G.s/3)}s.stop(L?e+G.s*2.2:Math.min(fim,e+G.s*2.2))}};
 /* enquanto a gravação não chega, toca um som sintetizado da mesma família */
