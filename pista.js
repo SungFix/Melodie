@@ -43,7 +43,7 @@ function geo(r,a){const v=a.ori==='baixo'||a.ori==='cima',Lm=v?r.h:r.w,C=v?r.w:r
   const P=(u,d)=>{const f=1/(1+k*Math.max(d/L,-.12)),A=k?L*(1-f)/(1-1/(1+k)):d,c=cc+u*f;return a.ori==='baixo'?[c,r.y+r.h-mg-A,f]:a.ori==='cima'?[c,r.y+mg+A,f]:a.ori==='esq'?[r.x+mg+A,c,f]:[r.x+r.w-mg-A,c,f]};
   return{v,lw,s,mg,L,k,cc,w,P,vel:L/(1.55/a.vel),atras:k?-.12*L:-mg-2,seta:(x,y)=>Math.max(0,Math.min(3,Math.floor(((v?x:y)-cc)/lw+2)))}}
 
-/* e = {t, st (passo em s), notas, baixo[4], toque[4], fx[], juiz, combo, conta} */
+/* e = {t, lin (linhas do compasso, em segundos), notas, baixo[4], toque[4], fx[], juiz, combo, conta} */
 function desenha(g,r,e,a=ap){
   const G=geo(r,a),{P,lw,s,L,v}=G,pn=performance.now(),pol=(cor,u1,u2,d1,d2)=>{const p=[P(u1,d1),P(u2,d1),P(u2,d2),P(u1,d2)];g.fillStyle=cor;g.beginPath();p.forEach(q=>g.lineTo(q[0],q[1]));g.closePath();g.fill()};
   g.save();g.beginPath();g.rect(r.x,r.y,r.w,r.h);g.clip();
@@ -53,7 +53,7 @@ function desenha(g,r,e,a=ap){
   const on=l=>e.baixo[l]||pn-e.toque[l]<90;
   if(a.brilho)for(let l=0;l<4;l++){const k=e.baixo[l]?1:Math.max(0,1-(pn-e.toque[l])/220);if(!k)continue;const p=P((l-1.5)*lw,0),q=P((l-1.5)*lw,L*.75),b=g.createLinearGradient(p[0],p[1],q[0],q[1]);b.addColorStop(0,a.cores[l]+'88');b.addColorStop(1,a.cores[l]+'00');g.globalAlpha=k;pol(b,LX(l)+m,LX(l+1)-m,G.atras,L*.75);g.globalAlpha=1}
   const lin=(u1,d1,u2,d2,w)=>{const p=P(u1,d1),q=P(u2,d2);g.strokeStyle=a.linha;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
-  let bat=0;if(e.lin){let u=null;for(const[p,fo]of e.lin){const t=p*e.st,d=(t-e.t)*G.vel;if(t<=e.t)u=t;else if(u!==null&&!bat)bat=Math.min(1,(e.t-u)/(t-u));if(d>L)break;if(a.grade&&d>=G.atras)lin(-2*lw+m,d,2*lw-m,d,(fo?4:1.5)*P(0,d)[2])}if(u===null)bat=1}
+  let bat=0;if(e.lin){let u=null;for(const[p,fo]of e.lin){const t=p,d=(t-e.t)*G.vel;if(t<=e.t)u=t;else if(u!==null&&!bat)bat=Math.min(1,(e.t-u)/(t-u));if(d>L)break;if(a.grade&&d>=G.atras)lin(-2*lw+m,d,2*lw-m,d,(fo?4:1.5)*P(0,d)[2])}if(u===null)bat=1}
   if(a.borda){lin(-2*lw+m,G.atras,-2*lw+m,L*1.02,a.borda);lin(2*lw-m,G.atras,2*lw-m,L*1.02,a.borda)}
   for(let l=0;l<4;l++){const q=P((l-1.5)*lw,0);const pu=a.pulso&&!CALMO?1+.07*(1-bat)**3:1;forma(g,a.forma,l,q[0],q[1],s*(on(l)?.9:pu),on(l)?mistura(a.cores[l],'#ffffff',.25):mistura(a.pista,a.fundo,.35),on(l)?a.letra:a.alvo,.08,v)}
   const N=e.notas;for(let i=N.length-1;i>=0;i--){const n=N[i],d=(n.t-e.t)*G.vel;if(d>L*1.15||n.t+n.len-e.t<-.45||n.st===1)continue;const u=(n.l-1.5)*lw;
@@ -82,7 +82,7 @@ function capa(s,z){const c=document.createElement('canvas'),d=2;c.width=c.height
 /* Prévia que se joga sozinha */
 class Previa{
   constructor(cv){this.cv=cv;this.e={t:0,st:.12,notas:[],baixo:[0,0,0,0],toque:[0,0,0,0],fx:[],juiz:null,combo:0};this.relogio=null}
-  musica(s,i,df){const q=s.id+i+df+s.tr[i].ch.length;if(q===this.q)return;this.q=q;this.e.notas=partitura(s,i,df);this.e.st=passo(s);this.e.lin=comp(s).lin;this.dur=dura(s);this.t0=performance.now()/1000;this.ult=-1;this.e.combo=0;this.e.juiz=null}
+  musica(s,i,df){const q=s.id+i+df+s.tr[i].ch.length;if(q===this.q)return;this.q=q;this.e.notas=partitura(s,i,df);this.e.lin=linhas(s);this.dur=dura(s);this.t0=performance.now()/1000;this.ult=-1;this.e.combo=0;this.e.juiz=null}
   quadro(){const c=this.cv,w=c.clientWidth,h=c.clientHeight;if(!w||!h||!this.dur)return;const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
     const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const e=this.e;e.quieta=this.quieta;let t=this.relogio?this.relogio():CALMO?6:(performance.now()/1000-this.t0)%(this.dur+1.5)-1;
     if(t<this.ult-.2){e.notas.forEach(n=>n.st=0);e.combo=0}this.ult=t;e.t=t;

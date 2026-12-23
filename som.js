@@ -96,13 +96,25 @@ const Som={ac:null,mem:new Map(),
     this.out.gain.cancelScheduledValues(0);this.out.gain.value=ap.vol/100;await Promise.race([this.ac.resume(),new Promise(r=>setTimeout(r,800))])},
   buf(i,m,d){if(GMI[i]){const I=INSM[i];if(I.base){m=trocaPeca(i,I.base,m);i=I.base}else if(I.ic)i=RESERVA[I.ic]||I.ic}const kit=INSM[i].kit,q=kit||i==='mar'?0:Math.max(.09,Math.round(d*50)/50),k=i+m+'_'+q;let b=this.mem.get(k);
     if(!b){if(Grav.am[i])b=Grav.buf(i,m,Math.max(.12,q));else{const a=sintese(GRAV[i]?i==='bai'?'bai':i==='sax'?'tec':i==='cel'||i==='cxm'?'mar':'pia':i,m,q);b=this.ac.createBuffer(1,a.length,SR);b.copyToChannel(a,0)}if(this.mem.size>900)this.mem.delete(this.mem.keys().next().value);this.mem.set(k,b)}return b},
-  async aquecer(s,diz){const f=[...new Set(s.tr.map(x=>x.i))].filter(i=>this.falta(i));if(f.length){let ja=0;diz?.(0);await Promise.race([Promise.all(f.map(i=>this.traz(i).then(()=>diz?.(Math.round(++ja/f.length*100))))),new Promise(r=>setTimeout(r,25000))])}const st=passo(s);let t=performance.now(),n=0,tot=s.tr.reduce((a,x)=>a+x.ev.length,0);
-    for(const x of s.tr)if(!Fita.am[x.i])for(const e of x.ev){n++;this.buf(x.i,e[1],e[2]*st*.95);if(performance.now()-t>40){diz?.(Math.round(n/tot*100));await new Promise(r=>setTimeout(r));t=performance.now()}}},
+  async aquecer(s,diz){const f=[...new Set(s.tr.map(x=>x.i))].filter(i=>this.falta(i));if(f.length){let ja=0;diz?.(0);await Promise.race([Promise.all(f.map(i=>this.traz(i).then(()=>diz?.(Math.round(++ja/f.length*100))))),new Promise(r=>setTimeout(r,25000))])}let t=performance.now(),n=0,tot=s.tr.reduce((a,x)=>a+x.ev.length,0);
+    for(const x of s.tr)if(!Fita.am[x.i])for(const e of x.ev){n++;this.buf(x.i,e[1],duraNota(s,e));if(performance.now()-t>40){diz?.(Math.round(n/tot*100));await new Promise(r=>setTimeout(r));t=performance.now()}}},
   nota(i,m,d=.3,v=.8,em=0){this.toca(i,m,d,this.out,Math.max(em,this.ac.currentTime),v)},
   bip(f,em,v=.2,d=.06,tipo='triangle'){const o=this.ac.createOscillator(),q=this.ac.createGain();o.type=tipo;o.frequency.value=f;q.gain.setValueAtTime(v,em);q.gain.exponentialRampToValueAtTime(.001,em+d);o.connect(q).connect(this.out);o.start(em);o.stop(em+d)}
 };
 let LENTO=1; // velocidade de escuta no editor; no jogo é sempre 1
-const passo=s=>60/s.bpm/4/LENTO,dura=s=>comp(s).tot*passo(s);
+const passo=s=>60/s.bpm/4/LENTO,dura=s=>tempoDe(s,comp(s).tot);
+/* Mapa de velocidades. s.tp = [[passo, fator], ...]: daquele passo em diante a música anda a bpm × fator. passo(s) é só o do começo; quem precisa de tempo usa tempoDe e passoDe */
+const _mapa=new WeakMap();
+function mapa(s){let m=_mapa.get(s);if(m&&m.v===s.tp&&m.b===s.bpm&&m.l===LENTO)return m;const p=[0],t=[0],st=[passo(s)],f=[1];
+  for(const[a,x]of s.tp||[]){const u=p.length-1,k=60/Math.min(600,Math.max(8,s.bpm*x))/4/LENTO;if(a<=p[u]){st[u]=k;f[u]=x;continue}t.push(t[u]+(a-p[u])*st[u]);p.push(a);st.push(k);f.push(x)}
+  m={v:s.tp,b:s.bpm,l:LENTO,p,t,st,f};_mapa.set(s,m);return m}
+const _acha=(l,v)=>{let a=0,z=l.length-1;while(a<z){const h=(a+z+1)>>1;l[h]<=v?a=h:z=h-1}return a};
+const tempoDe=(s,p)=>{const m=mapa(s),i=_acha(m.p,p);return m.t[i]+(p-m.p[i])*m.st[i]},passoDe=(s,t)=>{const m=mapa(s),i=_acha(m.t,t);return m.p[i]+(t-m.t[i])/m.st[i]};
+const fatorEm=(s,p)=>{const m=mapa(s);return m.f[_acha(m.p,p+1e-6)]},bpmEm=(s,p)=>s.bpm*fatorEm(s,p);
+const linhas=s=>comp(s).lin.map(([p,f])=>[tempoDe(s,p),f]);
+/* quanto dura uma nota; com velocidade variável, arredonda de leve para reaproveitar os sons já preparados */
+const duraNota=(s,e)=>{const d=(tempoDe(s,e[0]+e[2])-tempoDe(s,e[0]))*.95;return s.tp?.length&&d>.2?1.06**Math.round(Math.log(d)/Math.log(1.06)):d};
+const textoBpm=s=>{const l=mapa(s).f.map(f=>Math.round(s.bpm*f)),a=Math.min(...l),b=Math.max(...l);return a===b?String(a):'de '+a+' a '+b};
 /* Compassos. s.c = [[compasso inicial, em cima, embaixo], ...]; a grade é sempre em semicolcheias, então 4/4 = 16 passos, 3/4 = 12, 6/8 = 12, 7/8 = 14 */
 /* posições e durações podem ser quebradas: a menor unidade é 1/12 de semicolcheia, que cabe fusa, semifusa e tercina sem erro de arredondamento */
 const Q=x=>Math.round(Math.round(x*12)/12*1000)/1000;
@@ -116,7 +128,7 @@ function comp(s){const ch=s.bars+JSON.stringify(s.c||0);let m=_comp.get(s);if(m?
   const lin=[];for(let b=0;b<s.bars;b++)for(let q=0;q<inf[b].tam;q+=inf[b].bt)lin.push([ini[b]+q,q===0]);lin.push([t,true]);
   m={ch,ini,inf,tot:t,lin,bar(p){let a=0,z=s.bars-1;while(a<z){const h=(a+z+1)>>1;ini[h]<=p?a=h:z=h-1}return a}};_comp.set(s,m);return m}
 /* contagem antes de começar: pelo menos três batidas e pelo menos 1,2 s */
-function contagem(s,b=0){const I=comp(s).inf[b],q=I.tam/I.bt,st=passo(s);let n=q;while(n<3||n*I.bt*st<1.2)n+=q;return{n,bt:I.bt,tam:n*I.bt}}
+function contagem(s,b=0){const I=comp(s).inf[b],q=I.tam/I.bt,st=60/bpmEm(s,comp(s).ini[b])/4/LENTO;let n=q;while(n<3||n*I.bt*st<1.2)n+=q;return{n,bt:I.bt,tam:n*I.bt,st}}
 function contaBips(c,st,t){for(let k=0;k<c.n;k++)Som.bip(k===c.n-1?1320:880,t+k*c.bt*st,.25)}
 /* Toca uma música nota a nota, agendando um pouco à frente; edições entram na hora */
 class Tocador{
@@ -124,9 +136,9 @@ class Tocador{
   faixa(i){return this.g[i]??=(()=>{const a=Som.ac,v=a.createGain(),m=a.createGain();v.connect(m).connect(Som.out);return{v,m}})()}
   /* na fase, o instrumento da pessoa sobe e os outros descem; com muitos instrumentos, o fundo desce mais para não encobrir */
   nivel(v,i){if(this.o.foco===undefined)return v;const f=ap.foco/100;if(i===this.o.foco)return Math.max(v,.8*f)*(1+.5*f);const n=this.nt??=this.s.tr.filter(x=>x.ev.length).length;return v*(1-.75*f)/Math.max(1,n/6)**(f/2)}
-  agenda(){const a=Som.ac,st=passo(this.s),tot=comp(this.s).tot,L=this.o.laco;let fim=a.currentTime-this.tb+.35;if(fim<=this.ate)return;const vira=L&&fim>=L[1];if(vira)fim=L[1];
-    this.s.tr.forEach((x,i)=>{const f=this.faixa(i);f.v.gain.value=x.mudo||x.calado?0:this.nivel(x.v/100,i);for(const e of x.ev){const t=e[0]*st;if(t>=this.ate&&t<fim&&e[0]<tot)Som.toca(x.i,e[1],e[2]*st*.95,f.v,Math.max(a.currentTime,this.tb+t),1)}});
-    if(this.o.metro?.())for(const[p,f]of comp(this.s).lin){const t=p*st;if(t>=fim||p>=tot)break;if(t>=this.ate)Som.bip(f?1500:1000,Math.max(a.currentTime,this.tb+t),.13,.04)}
+  agenda(){const a=Som.ac,s=this.s,tot=comp(this.s).tot,L=this.o.laco;let fim=a.currentTime-this.tb+.35;if(fim<=this.ate)return;const vira=L&&fim>=L[1];if(vira)fim=L[1];const p0=passoDe(s,this.ate)-.05,p1=passoDe(s,fim)+.05;
+    this.s.tr.forEach((x,i)=>{const f=this.faixa(i);f.v.gain.value=x.mudo||x.calado?0:this.nivel(x.v/100,i);for(const e of x.ev){if(e[0]<p0||e[0]>p1||e[0]>=tot)continue;const t=tempoDe(s,e[0]);if(t>=this.ate&&t<fim)Som.toca(x.i,e[1],duraNota(s,e),f.v,Math.max(a.currentTime,this.tb+t),1)}});
+    if(this.o.metro?.())for(const[p,f]of comp(s).lin){const t=tempoDe(s,p);if(t>=fim||p>=tot)break;if(t>=this.ate)Som.bip(f?1500:1000,Math.max(a.currentTime,this.tb+t),.13,.04)}
     this.ate=fim;if(vira){this.tb+=L[1]-L[0];this.ate=L[0]-1e-6}}
   agora(){const a=Som.ac,c=a.currentTime,p=performance.now()/1000;if(c!==this.raw){this.raw=c;this.rawAt=p}
     let t=this.raw+(a.state==='running'?Math.min(.05,p-this.rawAt):0)-this.t0-Math.min(.3,a.outputLatency||a.baseLatency||0)-ap.sinc/1000;const L=this.o.laco;if(L&&t>=L[1]){this.t0+=L[1]-L[0];t-=L[1]-L[0]}return t}

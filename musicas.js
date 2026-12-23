@@ -1,5 +1,6 @@
 /* Músicas: formato, validação, código para compartilhar, setas automáticas e as três músicas de fábrica
-   música = {id,t:título,a:autor,bpm,bars,c:[[compasso,em cima,embaixo]],tr:[{i:instrumento,v:volume,ev:[[passo,nota,duração]],ch:[[passo,seta,duração]],nj:1 se não dá para escolher na fase}]}  (passo = semicolcheia) */
+   música = {id,t:título,a:autor,bpm,bars,c:[[compasso,em cima,embaixo]],tr:[{i:instrumento,v:volume,ev:[[passo,nota,duração]],ch:[[passo,seta,duração]],nj:1 se não dá para escolher na fase}]}  (passo = semicolcheia)
+   tp:[[passo, fator]], se houver, são as mudanças de velocidade: dali em diante vale bpm × fator */
 const el=(t,p={},...f)=>{const{style,...r}=p,e=Object.assign(document.createElement(t),r);if(style)e.style.cssText=style;e.append(...f);return e};
 const novoId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]||'z').join('');
 function limpa(o){ // aceita só o que é uma música válida
@@ -10,8 +11,13 @@ function limpa(o){ // aceita só o que é uma música válida
   const lista=(l,a,b)=>{const visto=new Set();return(Array.isArray(l)?l:[]).slice(0,3000).filter(e=>Array.isArray(e)&&e.every(Number.isFinite)&&e[0]>=0&&e[0]<mx&&e[1]>=a&&e[1]<=b).map(e=>[Q(e[0]),e[1]|0,Q(Math.min(64,Math.max(1/12,Number.isFinite(e[2])?e[2]:1)))]).filter(e=>e[0]<mx).filter(e=>{const k=e[0]+'_'+e[1];return!visto.has(k)&&visto.add(k)}).sort((x,y)=>x[0]-y[0]||x[1]-y[1])};
   const tr=o.tr.slice(0,MAXTR).filter(x=>x&&Object.hasOwn(INSM,x.i)).map(x=>({i:x.i,v:num(x.v,0,100,80),ev:lista(x.ev,INSM[x.i].kit?0:21,INSM[x.i].kit?INSM[x.i].kit.length-1:108),ch:lista(x.ch,0,3),...(x.nj?{nj:1}:{})}));
   if(!tr.length)throw Error('A música não tem nenhum instrumento.');
-  return{id:typeof o.id==='string'&&/^[a-z0-9]{4,20}$/.test(o.id)&&o.id!=='undefined'?o.id:novoId(),t:txt(o.t,'Sem nome',60),a:txt(o.a,'Anônimo',40),bpm:num(o.bpm,40,240,120),bars,c,tr}}
+  const tp=(Array.isArray(o.tp)?o.tp:[]).slice(0,2000).filter(k=>Array.isArray(k)&&k.length===2&&k.every(Number.isFinite)&&k[0]>=0&&k[0]<mx&&k[1]>=.05&&k[1]<=20);
+  return acertaTempo({id:typeof o.id==='string'&&/^[a-z0-9]{4,20}$/.test(o.id)&&o.id!=='undefined'?o.id:novoId(),t:txt(o.t,'Sem nome',60),a:txt(o.a,'Anônimo',40),bpm:num(o.bpm,40,240,120),bars,c,tr,...(tp.length?{tp}:{})})}
 /* instrumentos que a pessoa pode escolher na fase: os liberados que têm notas; se nenhum sobrar, todos */
+/* arruma as mudanças de velocidade: em ordem, sem repetição, e a do começo vira o bpm da música */
+function acertaTempo(s){let l=(s.tp||[]).map(k=>[Math.max(0,Math.round(k[0]*1000)/1000),k[1]]).sort((a,b)=>a[0]-b[0]).filter((k,i,L)=>L[i+1]?.[0]!==k[0]);
+  if(l[0]?.[0]===0){const v=s.bpm*l[0][1],b=Math.max(40,Math.min(240,Math.round(v))),q=s.bpm/b;s.bpm=b;l=l.slice(1).map(k=>[k[0],k[1]*q]);if(Math.abs(v/b-1)>.03)l.unshift([.001,v/b])}
+  let u=1;l=l.map(k=>[k[0],Math.round(k[1]*1e4)/1e4]).filter(k=>Math.abs(k[1]-u)>.0008&&(u=k[1]));if(l.length)s.tp=l;else delete s.tp;return s}
 const naFase=s=>{const t=s.tr.map((_,i)=>i),c=t.filter(i=>s.tr[i].ev.length||s.tr[i].ch.length),l=c.filter(i=>!s.tr[i].nj);return l.length?l:c.length?c:t};
 const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function empacota(pre,o){const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return pre+'.'+b64(new Uint8Array(await new Response(st).arrayBuffer()))}
@@ -30,9 +36,9 @@ function autoSetas(x){ // cria setas seguindo o ritmo e o sobe e desce das notas
     out.push([s,l,L]);if(d>=4&&ev.length>2)out.push([s,(l+2)%4,L])}
   return out}
 const DIF={facil:{n:'Fácil',gap:.45,dano:5,jan:1.25},normal:{n:'Normal',gap:.23,dano:7,jan:1},dificil:{n:'Difícil',gap:0,dano:8,jan:.85}};
-function partitura(s,i,df){const x=s.tr[i],st=passo(s),gap=DIF[df].gap,src=x.ch.length?x.ch:autoSetas(x),out=[],ul=[-9,-9,-9,-9];let ut=-9,us=-1;
-  for(let[p,l,d]of src){const t=p*st;if(gap){if(t-ut<gap-1e-6||p===us)continue}if(!gap&&!x.ch.length&&t-ul[l]<.13){const o=[1,2,3].map(k=>(l+k)%4).find(k=>t-ul[k]>=.13);if(o===undefined)continue;l=o} // setas automáticas nunca repetem a mesma tecla rápido demais
-    ul[l]=t;ut=t;us=p;out.push({t,l,len:d>=2?d*st-.1:0,st:0})}
+function partitura(s,i,df){const x=s.tr[i],gap=DIF[df].gap,src=x.ch.length?x.ch:autoSetas(x),out=[],ul=[-9,-9,-9,-9];let ut=-9,us=-1;
+  for(let[p,l,d]of src){const t=tempoDe(s,p);if(gap){if(t-ut<gap-1e-6||p===us)continue}if(!gap&&!x.ch.length&&t-ul[l]<.13){const o=[1,2,3].map(k=>(l+k)%4).find(k=>t-ul[k]>=.13);if(o===undefined)continue;l=o} // setas automáticas nunca repetem a mesma tecla rápido demais
+    ul[l]=t;ut=t;us=p;out.push({t,l,len:d>=2?tempoDe(s,p+d)-t-.1:0,st:0})}
   out.forEach((n,k)=>{if(!n.len)return;const nx=out.find((m,j)=>j>k&&m.t>n.t+.001&&(gap||m.l===n.l||!x.ch.length));if(nx)n.len=Math.min(n.len,nx.t-n.t-.1);if(n.len<.16)n.len=0});
   return out}
 

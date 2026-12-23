@@ -48,7 +48,7 @@ const Ed={
   marca(){this.undo.push(JSON.stringify(this.s));if(this.undo.length>100)this.undo.shift();this.redo=[]},
   ordena(){for(const k of['ev','ch'])this.x()[k].sort((a,b)=>a[0]-b[0]||a[1]-b[1])},
   mudou(){this.ordena();this.rasc();this.botoes();this.previa()},
-  previa(){const P=pvE;P.e.notas=partitura(this.s,this.f,'dificil');P.e.st=passo(this.s);P.e.lin=this.C().lin;P.dur=dura(this.s);P.ult=1e9;P.e.combo=0;P.relogio=()=>this.p?this.p.agora():this.C().ini[this.bar]*passo(this.s)-.001},
+  previa(){const P=pvE;P.e.notas=partitura(this.s,this.f,'dificil');P.e.lin=linhas(this.s);P.dur=dura(this.s);P.ult=1e9;P.e.combo=0;P.relogio=()=>this.p?this.p.agora():tempoDe(this.s,this.C().ini[this.bar])-.001},
   rasc(){clearTimeout(this.tr);this.tr=setTimeout(()=>guarda.set('rascunho',this.s),500)},
   volta(a,b){if(!a.length)return;b.push(JSON.stringify(this.s));this.s=JSON.parse(a.pop());if(this.p)this.p.s=this.s;this.sel.clear();this.f=Math.min(this.f,this.s.tr.length-1);this.bar=Math.min(this.bar,this.s.bars-1);this.ate=Math.max(this.bar,Math.min(this.ate,this.s.bars-1));this.ajusta();this.campos();this.rasc()},
   campos(){$('eT').value=this.s.t;$('eBpm').value=this.s.bpm;this.faixas();this.botoes();this.previa()},
@@ -73,11 +73,11 @@ const Ed={
   criaSetas(){this.verSetas(true);this.marca();const x=this.x();x.ch=limpa({bars:this.s.bars,c:this.s.c,tr:[{...x,ch:autoSetas(x)}]}).tr[0].ch;this.sel.clear();this.mudou();this.diz(x.ch.length?'Setas criadas a partir dos sons. Agora ajuste do seu jeito.':'Ponha sons nesta faixa primeiro.')},
   async toca(rec=false){if(this.p){const m=this.rec===rec;this.para();if(m)return}await Som.ligar();await Som.aquecer(this.s,p=>this.diz('Afinando os instrumentos: '+p+'%'));if(this.p||tela!=='edi')return;
     this.diz(rec?'Aperte as setas (ou '+ap.teclas.map(nomeTecla).join(', ')+') no ritmo. Cada uma encaixa sozinha no quadrado mais perto.':this.laco?'Repetindo o trecho marcado. Você pode mudar as notas enquanto ouve.':'Tocando. Você pode mudar as notas enquanto ouve.');
-    if(rec)this.verSetas(true);LENTO=this.vel;const st=passo(this.s),J=this.C().ini,de=J[this.bar]*st,ct=this.ct=contagem(this.s,this.bar);if(rec){this.marca();contaBips(ct,st,Som.ac.currentTime+.12)}
-    this.recDe=J[this.bar];this.livre=false;this.mostra();this.onde=[this.bar,this.ate];this.rec=rec;this.p=new Tocador(this.s,de,rec?ct.tam*st:0,{metro:()=>this.metro,laco:this.laco&&!rec?this.ate>this.bar?[de,J[this.ate+1]*st]:[0,dura(this.s)]:null});this.sel.clear();this.previa();this.botoes()},
+    if(rec)this.verSetas(true);LENTO=this.vel;const J=this.C().ini,de=tempoDe(this.s,J[this.bar]),ct=this.ct=contagem(this.s,this.bar);if(rec){this.marca();contaBips(ct,ct.st,Som.ac.currentTime+.12)}
+    this.recDe=J[this.bar];this.livre=false;this.mostra();this.onde=[this.bar,this.ate];this.rec=rec;this.p=new Tocador(this.s,de,rec?ct.tam*ct.st:0,{metro:()=>this.metro,laco:this.laco&&!rec?this.ate>this.bar?[de,tempoDe(this.s,J[this.ate+1])]:[0,dura(this.s)]:null});this.sel.clear();this.previa();this.botoes()},
   para(){if(!this.p)return;[this.bar,this.ate]=this.onde.map(b=>Math.min(b,this.s.bars-1));if(this.rec)for(let l=0;l<4;l++)this.gravaFim(l);this.p.parar();this.p=null;this.rec=false;LENTO=1;this.previa();this.botoes();this.diz(DICA[this.fer])},
-  gravaIni(l){if(!this.rec||this.grava[l])return;const st=this.snap(this.p.agora()/passo(this.s),Math.round);if(st<this.recDe||st>=this.C().tot)return;const c=this.x().ch;let e=c.find(n=>n[0]===st&&n[1]===l);if(!e){e=[st,l,this.curta()];c.push(e)}this.grava[l]=e},
-  gravaFim(l){const e=this.grava[l];this.grava[l]=null;if(!e)return;const d=this.p.agora()/passo(this.s)-e[0];e[2]=d>=2.6?Math.min(64,Math.round(d)):this.curta();this.mudou()},
+  gravaIni(l){if(!this.rec||this.grava[l])return;const st=this.snap(passoDe(this.s,this.p.agora()),Math.round);if(st<this.recDe||st>=this.C().tot)return;const c=this.x().ch;let e=c.find(n=>n[0]===st&&n[1]===l);if(!e){e=[st,l,this.curta()];c.push(e)}this.grava[l]=e},
+  gravaFim(l){const e=this.grava[l];this.grava[l]=null;if(!e)return;const d=passoDe(this.s,this.p.agora())-e[0];e[2]=d>=2.6?Math.min(64,Math.round(d)):this.curta();this.mudou()},
   /* medidas da grade */
   /* a janela da grade começa em v0 (em passos) e mostra span passos; rolar muda v0, o zoom muda o tamanho do passo */
   med(){const c=$('ed'),w=c.clientWidth||300,cel=innerWidth<821,LB=cel?78:PELE.lb||114,L=this.linhas(),C=this.C(),T=C.tot,cw=Math.max(this.um?(w-LB)/Math.max(...C.inf.map(I=>I.tam)):ZOOM[this.zoom],(w-LB)/T),lh=cel?36:28,R=34,Y=R+(this.setas?lh*4+10:0),cabe=$('grade').clientHeight-Y-38,rh=cel?Math.round(this.alt*(L.length>17?.85:1.04)):this.kit()?Math.max(Math.min(36,cabe/L.length),this.alt):Math.max(12,Math.min(this.alt*1.35,cabe/L.length));
@@ -159,13 +159,13 @@ const Ed={
   modelo(nome){const C=this.C(),kit=this.kit(),b0=this.bar,q=this.ate>b0?this.ate-b0+1:Math.min(4,this.s.bars-b0);this.marca();const x=this.x(),a=C.ini[b0],b=C.ini[b0+q];x.ev=x.ev.filter(n=>n[0]<a||n[0]>=b);this.poeModelo(x,nome,q);
     this.sel.clear();this.ate=b0+q-1;this.diz('“'+nome+'” colocado em '+q+(q>1?' compassos':' compasso')+'.');this.mudou()},
   /* tira da música os compassos marcados, em todos os instrumentos; o que vem depois anda para trás */
-  tiraCompasso(){if(this.rec)return;const s=this.s,q=this.ate-this.bar+1;if(q>=s.bars)return this.diz('A música precisa ter pelo menos um compasso. Para limpar as notas, marque o compasso e use Apagar.');this.para();const A=comp(s),n=this.bar,a=A.ini[n],b=A.ini[n+q],L=A.inf.map(I=>[I.n,I.d]);this.marca();L.splice(n,q);
+  tiraCompasso(){if(this.rec)return;const s=this.s,q=this.ate-this.bar+1;if(q>=s.bars)return this.diz('A música precisa ter pelo menos um compasso. Para limpar as notas, marque o compasso e use Apagar.');this.para();const A=comp(s),n=this.bar,a=A.ini[n],b=A.ini[n+q],L=A.inf.map(I=>[I.n,I.d]);this.marca();L.splice(n,q);if(s.tp){const fb=fatorEm(s,b);s.tp=[...s.tp.filter(k=>k[0]<a),...(b<A.tot?[[a,fb]]:[]),...s.tp.filter(k=>k[0]>b).map(k=>[k[0]-(b-a),k[1]])];acertaTempo(s)}
     for(const x of s.tr)for(const k of['ev','ch'])x[k]=x[k].filter(v=>v[0]<a||v[0]>=b).map(v=>v[0]>=b?[Q(v[0]-(b-a)),v[1],v[2]]:[v[0],v[1],Q(Math.min(v[2],a-v[0]))]);
     s.c=[];L.forEach((k,i)=>{if(!i||String(k)!==String(L[i-1]))s.c.push([i,...k])});s.bars=L.length;this.sel.clear();this.ult=null;this.marc=false;this.bar=this.ate=Math.min(n,s.bars-1);this.mostra();this.campos();this.rasc();this.diz((q>1?'Compassos '+(n+1)+' a '+(n+q)+' apagados':'Compasso '+(n+1)+' apagado')+' em todos os instrumentos. Desfazer traz de volta.')},
   /* troca o compasso. onde: tudo, frente (daqui em diante) ou marca (só os marcados). prende: cada nota fica no seu compasso; senão nenhuma nota sai do lugar */
   compasso(n,d,onde,prende){this.para();const s=this.s,A=comp(s),de=onde==='tudo'?0:this.bar,ate=onde==='marca'?this.ate:s.bars-1;this.marca();
     const L=A.inf.map((I,b)=>b>=de&&b<=ate?[n,d]:[I.n,I.d]),mont=()=>{s.c=[];L.forEach((k,b)=>{if(!b||String(k)!==String(L[b-1]))s.c.push([b,...k])});s.bars=L.length;return comp(s)};let B=mont(),cort=0;
-    if(prende){for(const x of s.tr)for(const k of['ev','ch'])x[k]=x[k].filter(v=>{const b=A.bar(v[0]),o=v[0]-A.ini[b];if(o>=B.inf[b].tam){cort++;return false}v[0]=Q(B.ini[b]+o);return true})}
+    if(prende){if(s.tp){s.tp=s.tp.map(k=>{const b=A.bar(k[0]);return[B.ini[b]+Math.min(k[0]-A.ini[b],B.inf[b].tam-.01),k[1]]});acertaTempo(s)}for(const x of s.tr)for(const k of['ev','ch'])x[k]=x[k].filter(v=>{const b=A.bar(v[0]),o=v[0]-A.ini[b];if(o>=B.inf[b].tam){cort++;return false}v[0]=Q(B.ini[b]+o);return true})}
     else{const f=Math.max(0,...s.tr.flatMap(x=>[...x.ev,...x.ch].map(v=>v[0]+1)));while(B.tot<f&&L.length<128){L.push([...L.at(-1)]);B=mont()}for(const x of s.tr)for(const k of['ev','ch'])x[k]=x[k].filter(v=>v[0]<B.tot||!++cort)}
     for(const x of s.tr)for(const k of['ev','ch'])for(const v of x[k])v[2]=Q(Math.min(v[2],B.tot-v[0]));
     this.sel.clear();this.bar=Math.min(this.bar,s.bars-1);this.ate=Math.max(this.bar,Math.min(this.ate,s.bars-1));this.mostra();this.campos();this.rasc();this.diz('Compasso '+n+'/'+d+' aplicado.'+(cort?' '+cort+(cort>1?' notas não couberam e saíram.':' nota não coube e saiu.')+' Desfazer traz de volta.':''))},
@@ -174,7 +174,7 @@ const Ed={
   nomeN(m){return TONS[m%12]+' '+(Math.floor(m/12)-1)},
   quadro(){
     if(this.cen&&$('grade').clientHeight)this.centra();
-    const s=this.s,st0=passo(s);let tp=null;if(this.p){tp=this.p.agora()/st0;if(tp>this.C().tot+1){this.para();tp=null}else if(tp>=this.recDe&&!this.arr){if(tp>=this.v0&&tp<this.v0+this.span)this.livre=false;else if(!this.livre)this.v0=this.C().ini[this.C().bar(tp)]>tp-this.span?this.C().ini[this.C().bar(tp)]:tp}}
+    const s=this.s;let tp=null;if(this.p){tp=passoDe(s,this.p.agora());if(tp>this.C().tot+1){this.para();tp=null}else if(tp>=this.recDe&&!this.arr){if(tp>=this.v0&&tp<this.v0+this.span)this.livre=false;else if(!this.livre)this.v0=this.C().ini[this.C().bar(tp)]>tp-this.span?this.C().ini[this.C().bar(tp)]:tp}}
     if(this.arr?.mex&&this.arr.m!=='caixa'&&this.ue){const r=$('ed').getBoundingClientRect(),px=this.ue.clientX-r.left,q=px>r.width-14?1:px<(innerWidth<821?78:114)-4?-1:0;if(q){this.v0+=q*this.span/70;this.med();this.move(this.ue)}
       const py=this.ue.clientY-r.top,H=this.med(),v=this.arr.h?.z!=='ev'||this.arr.m!=='move'?0:py<H.Y+3?1:py>H.h-6?-1:0;if(v&&performance.now()-(this.rv||0)>90){this.rv=performance.now();this.rolaV(v);this.move(this.ue)}} // arrastar até a borda rola a grade
     const C=this.C(),J=C.ini,M=this.med();
@@ -209,8 +209,8 @@ const Ed={
       M.L.forEach((m,r)=>{const y=M.Y+r*M.rh,ac=soa.has(m),pr=eP(m);g.fillStyle=!pr&&ac?cN:!pr&&hv===m?'#f4f4f4':PELE.branca;g.fillRect(0,y,LK,M.rh-1);nome(m,LK-8,y+M.rh/2,ac&&!pr?'#161616':PELE.brancaT,fz,500,'right')});
       const pt=(m,y,h,w)=>{const ac=soa.has(m);g.fillStyle=ac?'#6d6d6d':hv===m?'#4d4d4d':PELE.preto;g.beginPath();g.roundRect(-4,y,w+4,h,[0,4,4,0]);g.fill()};
 M.L.forEach((m,r)=>{const y=M.Y+r*M.rh;if(eP(m))pt(m,y+(M.rh-1-hp)/2,hp,lp);else if(r&&M.L[r-1]===m+2)pt(m+1,y-hp/2-.5,hp,lp)});g.restore()}
-    if(this.rec&&tp<this.recDe){const k=Math.ceil((this.recDe-tp)/this.ct.bt);if(k<=this.ct.n){g.textAlign='center';g.font=F(72,700);g.lineWidth=10;g.strokeStyle='#161616';const t=k===1?'Já!':String(this.ct.n+1-k);g.strokeText(t,M.w/2,M.h/2);g.fillStyle='#fff';g.fillText(t,M.w/2,M.h/2)}}
-    const pos=Math.min(C.tot-1,Math.max(0,tp??J[this.bar])),pb=C.bar(pos),sg=pos*st0;this.relogio(sg*LENTO,C.tot*st0*LENTO,pb,Math.floor((pos-J[pb])/C.inf[pb].bt),Math.round(C.inf[pb].tam/C.inf[pb].bt),!!this.p);
+    if(this.rec&&tp<this.recDe){const k=Math.ceil((tempoDe(s,this.recDe)-this.p.agora())/(this.ct.bt*this.ct.st));if(k<=this.ct.n){g.textAlign='center';g.font=F(72,700);g.lineWidth=10;g.strokeStyle='#161616';const t=k===1?'Já!':String(this.ct.n+1-k);g.strokeText(t,M.w/2,M.h/2);g.fillStyle='#fff';g.fillText(t,M.w/2,M.h/2)}}
+    const pos=Math.min(C.tot-1,Math.max(0,tp??J[this.bar])),pb=C.bar(pos);{const q=$('eBpm'),b=Math.round(bpmEm(s,pos));if(document.activeElement!==q&&+q.value!==b)q.value=b}this.relogio(tempoDe(s,pos)*LENTO,dura(s)*LENTO,pb,Math.floor((pos-J[pb])/C.inf[pb].bt),Math.round(C.inf[pb].tam/C.inf[pb].bt),!!this.p);
     const po=$('rolaP').style,cb=$('rola').clientWidth,tm=Math.max(36,cb*Math.min(1,this.span/C.tot)),mv=C.tot-this.span;po.width=tm+'px';po.transform='translateX('+(mv>.01?(cb-tm)*M.s0/mv:0)+'px)';$('rola').classList.toggle('cheia',mv<.01);if(this.ra!==this.ini){this.ra=this.ini;$('rola').setAttribute('aria-valuemax',s.bars);$('rola').setAttribute('aria-valuenow',this.ini+1)}
     {const V=$('rolV'),t=innerWidth<821?null:this.todas(),n=M.L.length;V.hidden=!t||n>=t.length;if(!V.hidden){const h=n*M.rh-1;V.style.top=16+M.Y+'px';V.style.height=h+'px';const i=V.firstElementChild.style,q=Math.max(28,h*n/t.length);i.height=q+'px';i.transform='translateY('+(h-q)*t.indexOf(M.L[0])/(t.length-n)+'px)'}}
     // mapa da música
@@ -244,8 +244,11 @@ $('laco').onclick=()=>{Ed.laco=!Ed.laco;Ed.botoes();if(Ed.p&&!Ed.rec){Ed.para();
 $('eP').onclick=()=>Ed.p&&!Ed.rec?Ed.para():Ed.toca();$('eR').onclick=()=>Ed.toca(true);$('uZ').onclick=()=>Ed.volta(Ed.undo,Ed.redo);$('uY').onclick=()=>Ed.volta(Ed.redo,Ed.undo);
 $('cC').onclick=()=>Ed.copiar();$('cV').onclick=()=>Ed.colar();$('cD').onclick=()=>Ed.duplicar();$('reP').onclick=()=>Ed.repetir();$('cL').onclick=()=>Ed.apagar();$('queb').onclick=()=>Ed.quebrar(2);
 $('eT').oninput=e=>{Ed.s.t=e.target.value;Ed.rasc()};
-const ritmo=(f)=>{const r=Ed.p&&!Ed.rec,o=Ed.p&&Ed.C().bar(Math.max(0,Ed.p.agora()/passo(Ed.s)));Ed.para();f();if(r){const v=[Ed.bar,Ed.ate];if(!Ed.laco)Ed.bar=Ed.ate=Math.min(o,Ed.s.bars-1);Ed.toca().then(()=>Ed.onde=v)}}; // continua tocando do mesmo compasso
-const poeBpm=v=>ritmo(()=>{Ed.marca();Ed.s.bpm=Math.max(40,Math.min(240,Math.round(v)||120));Ed.campos();Ed.rasc()});$('eBpm').onchange=e=>poeBpm(+e.target.value);$('bM').onclick=()=>poeBpm(Ed.s.bpm-1);$('bP').onclick=()=>poeBpm(Ed.s.bpm+1);
+const ritmo=(f)=>{const r=Ed.p&&!Ed.rec,o=Ed.p&&Ed.C().bar(Math.max(0,passoDe(Ed.s,Ed.p.agora())));Ed.para();f();if(r){const v=[Ed.bar,Ed.ate];if(!Ed.laco)Ed.bar=Ed.ate=Math.min(o,Ed.s.bars-1);Ed.toca().then(()=>Ed.onde=v)}}; // continua tocando do mesmo compasso
+const poeBpm=v=>ritmo(()=>{Ed.marca();Ed.s.bpm=Math.max(40,Math.min(240,Math.round(v)||120));Ed.campos();Ed.rasc()}); // com velocidade variável, a música inteira acompanha na mesma proporção
+$('eBpm').onchange=e=>poeBpm((+e.target.value||120)/fatorEm(Ed.s,Ed.p?Math.max(0,passoDe(Ed.s,Ed.p.agora())):Ed.C().ini[Ed.bar]));$('bVel').onclick=()=>Painel.abre($('bVel'),'veloc');
+Ed.mudaTempo=f=>ritmo(()=>{Ed.marca();f(Ed.s);acertaTempo(Ed.s);Ed.campos();Ed.rasc();Painel.refaz()});
+$('bM').onclick=()=>poeBpm(Ed.s.bpm-1);$('bP').onclick=()=>poeBpm(Ed.s.bpm+1);
 $('eVel').onchange=e=>ritmo(()=>{Ed.vel=+e.target.value;Ed.diz(Ed.vel===1?'Velocidade normal.':'Você está ouvindo em '+e.target.selectedOptions[0].text+'. A música em si não muda, e no jogo ela toca normal.')});
 $('vM').onclick=()=>Ed.zoomV(-1);$('vP').onclick=()=>Ed.zoomV(1);$('mTir').onclick=()=>Ed.tiraCompasso();$('bSet').onclick=()=>Ed.verSetas(!Ed.setas);
 ['Esquerda','Baixo','Cima','Direita'].forEach((n,l)=>{const b=document.createElement('button');b.textContent=n;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);Ed.gravaIni(l)};b.onpointerup=b.onpointercancel=()=>Ed.gravaFim(l);b.style.background=['#ff8fb0','#7cc4ff','#7fe0a8','#ffc46b'][l];$('recT').append(b)});

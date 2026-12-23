@@ -25,7 +25,7 @@ function lista(){
   ficha()}
 function ficha(){
   const s=sel.s,op=(d,l,v,f)=>d.replaceChildren(...l.map(([k,n])=>{const b=el('button',{textContent:n,onclick:()=>f(k)});b.setAttribute('aria-pressed',k===v);return b}));const fs=naFase(s);if(!fs.includes(iFaixa))iFaixa=fs[0];
-  $('fT').textContent=s.t;$('fC').replaceChildren(capa(s,72));$('fA').textContent=(sel.tipo==='fab'?'Música do jogo':'Por '+s.a)+', '+s.bpm+' batidas por minuto, compasso '+nomeC(s)+', '+tempo(s);
+  $('fT').textContent=s.t;$('fC').replaceChildren(capa(s,72));$('fA').textContent=(sel.tipo==='fab'?'Música do jogo':'Por '+s.a)+', '+textoBpm(s)+' batidas por minuto, compasso '+nomeC(s)+', '+tempo(s);
   op($('fI'),fs.map(i=>{const g=fs.filter(k=>s.tr[k].i===s.tr[i].i);return[i,INSM[s.tr[i].i].n+(g.length>1?' '+(g.indexOf(i)+1):'')]}),iFaixa,k=>{iFaixa=k;ficha()});op($('fD'),Object.entries(DIF).map(([k,d])=>[k,d.n]),df,k=>{df=k;guarda.set('df',k);ficha()});
   pvB.musica(s,iFaixa,df);const r=recs[[s.id,iFaixa,df].join('_')],n=pvB.e.notas.length;$('tocar').disabled=!n;
   $('recorde').textContent=!n?'Este instrumento não tem notas para jogar.':n+' notas. '+(r?'Seu recorde: '+r.p.toLocaleString('pt-BR')+' pontos, '+r.a+'%.':'Ainda sem recorde aqui.');
