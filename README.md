@@ -41,8 +41,8 @@ A biblioteca compartilhada usa o banco de dados do Claude e só funciona quando 
 ## Créditos
 
 - Pianos de cauda, forte e suave: Salamander Grand Piano, de Alexander Holm (CC BY 3.0), adaptado.
-- Baixo e saxofone: tonejs-instruments, de Nicholaus Brosowsky (CC BY 3.0), adaptado.
+- Saxofone: tonejs-instruments, de Nicholaus Brosowsky (CC BY 3.0), adaptado.
 - Elétrico anos 80: MusyngKite (CC BY-SA 3.0), adaptado.
-- Guitarras: Black And Green Guitars, de Karoryfer Samples (CC0), com amplificador simulado no próprio jogo.
+- Guitarras e baixo: Black And Green Guitars e Black And Blue Basses, de Karoryfer Samples (CC0), com amplificador simulado no próprio jogo.
 - Outros instrumentos e baterias: FluidR3 GM, de Frank Wen (MIT, veja `licencas.txt`).
 - Ícones de piano, guitarra, violão, sintetizador, bateria e outros: Lucide (ISC).
