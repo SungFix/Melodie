@@ -3,7 +3,7 @@ const guarda={get(k,d){try{return JSON.parse(localStorage.getItem('estrada_'+k))
 const CALMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PADRAO={ori:'baixo',larg:440,tam:100,forma:'seta',vel:1,incl:0,pos:0,dist:11,vao:0,opac:100,borda:2,texto:100,alt:48,
   cores:['#ff8fb0','#7cc4ff','#7fe0a8','#ffc46b'],fundo:'#1c1c1c',fundo2:'#101010',pista:'#262626',faixa:'#2b2b2b',linha:'#454545',alvo:'#8c8c8c',contorno:'#0d0d0d',letra:'#f2f2f2',estilo:'relevo',nevoa:true,pulso:true,
-  grade:true,fx:true,brilho:true,julga:true,placar:'cima',teclas:['KeyD','KeyF','KeyJ','KeyK'],sinc:0,vol:80,foco:60,treino:false};
+  grade:true,fx:true,brilho:true,julga:true,hud:{l:{},p:{}},teclas:['KeyD','KeyF','KeyJ','KeyK'],sinc:0,vol:80,foco:60,treino:false};
 const TEMAS={
   'Cinza':{},
   'Cinza total':{cores:['#f2f2f2','#b8b8b8','#b8b8b8','#f2f2f2']},
@@ -14,11 +14,14 @@ const TEMAS={
   'Sorvete':{cores:['#f0527f','#7b5bd6','#1b9e8c','#ef8b1d'],fundo:'#ffd9e4',fundo2:'#d5efe8',pista:'#fff8f2',faixa:'#fdeef1',linha:'#f0c9d4',alvo:'#c48fa3',contorno:'#5a2440',letra:'#5a2440'},
   'Preto e branco':{cores:['#ffffff','#bdbdbd','#bdbdbd','#ffffff'],fundo:'#000000',fundo2:'#000000',pista:'#0e0e0e',faixa:'#171717',linha:'#333333',alvo:'#777777',contorno:'#000000',letra:'#ffffff'}};
 const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,100],dist:[3,40],vao:[0,40],opac:[0,100],borda:[0,12],texto:[50,180],alt:[10,90],sinc:[-200,300],vol:[0,100],foco:[0,100]};
-const OPC={ori:['baixo','cima','esq','dir'],forma:['seta','circulo','losango','quadrado','barra','estrela'],estilo:['relevo','lisa','vazada'],placar:['cima','baixo','esq','dir','off']};
+const OPC={ori:['baixo','cima','esq','dir'],forma:['seta','circulo','losango','quadrado','barra','estrela'],estilo:['relevo','lisa','vazada']};
+const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Energia',sequencia:'Sequência',tempo:'Tempo',andamento:'Andamento',precisao:'Precisão',erros:'Erros'};
 function limpaAp(o){const r=structuredClone(PADRAO),hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);if(!o||typeof o!=='object')return r;
   for(const k in r){const v=o[k],d=PADRAO[k];if(FAIXAS[k]){if(Number.isFinite(v))r[k]=Math.min(FAIXAS[k][1],Math.max(FAIXAS[k][0],v))}
     else if(OPC[k]){if(OPC[k].includes(v))r[k]=v}else if(typeof d==='boolean'){if(typeof v==='boolean')r[k]=v}
     else if(k==='cores'){if(Array.isArray(v)&&v.length===4&&v.every(hex))r[k]=[...v]}
+    else if(k==='hud'){for(const t of['l','p'])for(const p in INFOS){const c=v?.[t]?.[p];if(Array.isArray(c)&&c.length===4&&c.every(Number.isFinite))r.hud[t][p]=[Math.min(1,Math.max(0,c[0])),Math.min(1,Math.max(0,c[1])),Math.min(2.5,Math.max(.5,c[2])),c[3]?1:0]}
+      if(!v&&o.placar==='off')for(const t of['l','p'])for(const p in INFOS)r.hud[t][p]=[.5,.5,1,0]}
     else if(k==='teclas'){if(Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==='string'&&x.length<20))r[k]=[...v]}
     else if(hex(v))r[k]=v}
   return r}

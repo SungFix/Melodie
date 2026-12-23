@@ -12,13 +12,9 @@ const Jogo={
     Object.assign(this.e,{lin:linhas(s),notas:partitura(s,i,df),combo:0,juiz:null,conta:''});this.e.baixo.fill(0);this.e.fx.length=0;this.dur=dura(s);
     contaBips(ct,ct.st,this.p.t0-lead);
     document.activeElement?.blur();document.body.style.overflow='hidden';
-    const h=$('hud');h.className=ap.placar;h.hidden=$('lido').hidden=ap.placar==='off';this.lugar();this.seg='';$('hZ').textContent='de '+minseg(this.dur);this.nome=INSM[s.tr[i].i].n+', '+DIF[df].n;$('hT').textContent=$('uT').textContent=s.t;$('hI').textContent=$('uI').textContent=this.nome;$('uC').replaceChildren(capa(s,64));$('jogo').style.setProperty('--letra',ap.letra);$('jogo').style.setProperty('--contra',ap.fundo===ap.letra?ap.contorno:ap.fundo);
-    this.mostra('joga');this.placar()},
-  /* tempo, precisão e erros ficam colados na pista, do lado oposto ao placar; sem espaço, viram uma faixa na ponta por onde as notas chegam */
-  lugar(){const W=innerWidth,w=Math.min(W,ap.larg),c=W/2+ap.pos/100*(W-w)/2,dir=ap.placar!=='dir',sobra=dir?W-c-w/2:c-w/2,lado=(ap.ori==='baixo'||ap.ori==='cima')&&sobra>=196,P=$('lido');
-    P.className=lado?(dir?'ld':'le'):'faixa';P.style.left=lado&&dir?c+w/2+28+'px':'';P.style.right=lado&&!dir?W-c+w/2+28+'px':'';
-    $('jogo').classList.toggle('estreito',!lado&&W<1000);$('jogo').classList.toggle('inv',ap.ori!=='baixo')},
-  mostra(m){this.modo=m;$('jogo').hidden=m==='fora';$('pPausa').hidden=m!=='pausa';$('pFim').hidden=m!=='fim';$('pausa').hidden=m!=='joga';if(m==='pausa')$('volta').focus();if(m==='fim')$('denovo').focus()},
+    this.seg='';$('hZ').textContent='de '+minseg(this.dur);this.nome=INSM[s.tr[i].i].n+', '+DIF[df].n;$('hT').textContent=$('uT').textContent=s.t;$('hI').textContent=$('uI').textContent=this.nome;$('uC').replaceChildren(capa(s,64));
+    this.mostra('joga');this.placar();Hud.lugar()},
+  mostra(m){this.modo=m;$('jogo').hidden=m==='fora';$('pPausa').hidden=m!=='pausa';$('pFim').hidden=m!=='fim';$('mexe').hidden=m!=='edita';$('jogo').classList.toggle('edita',m==='edita');$('pausa').hidden=m!=='joga'&&m!=='edita';if(m==='pausa')$('volta').focus();if(m==='fim')$('denovo').focus()},
   pausar(){if(this.modo!=='joga'||this.q.fim)return;this.espera=0;Som.ac.suspend();const t=Math.max(0,this.e.t);$('uP').style.width=Math.min(100,t/this.dur*100)+'%';$('uA').textContent=minseg(t)+' de '+minseg(this.dur)+' · '+$('hP').textContent+' de precisão · '+this.q.hit[3]+(this.q.hit[3]===1?' erro':' erros');this.mostra('pausa')},
   voltar(){this.mostra('joga');document.activeElement?.blur();this.e.baixo.fill(0);this.espera=performance.now()+1500},
   sair(){this.p?.parar();this.p=null;Som.ligar();this.espera=0;this.mostra('fora');document.body.style.overflow='';this.volta?.()},
@@ -45,14 +41,14 @@ const Jogo={
       $('zS').replaceChildren(q.pts.toLocaleString('pt-BR'),...(novo?[el('span',{textContent:'Novo recorde'})]:[]));
       const cor=['#f2f2f2','#a6a6a6','#636363','#ff7b72'],nm=['Perfeito','Ótimo','Bom','Erros'];$('zF').replaceChildren(...q.hit.map((h,k)=>el('i',{style:'flex:'+h+';background:'+cor[k],hidden:!h})));$('zF').setAttribute('aria-label',nm.map((x,k)=>x+' '+q.hit[k]).join(', '));
       $('zB').replaceChildren(...q.hit.map((h,k)=>el('div',{},el('b',{textContent:h}),el('span',{},el('i',{style:'background:'+cor[k]}),nm[k]))),el('div',{},el('b',{textContent:q.max}),el('span',{textContent:'Sequência'})),el('div',{},el('b',{textContent:a+'%'}),el('span',{textContent:'Precisão'})));this.mostra('fim')},bom?200:1000)},
-  quadro(){if(this.modo==='fora')return;const cv=$('cv'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
+  quadro(){if(this.modo==='fora')return;if(this.modo==='edita')return Hud.pv.quadro();const cv=$('cv'),d=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}
     const p=performance.now();if(this.espera&&p>=this.espera){this.espera=0;Som.ac.resume()}
     const t=this.modo==='fim'?this.e.t:this.p.agora();if(this.modo==='joga'&&!this.espera&&!this.q.fim)this.anda(t);
     this.e.t=t;const ct=this.ct,L=ct.tam*ct.st;this.e.conta=this.espera?Math.ceil((this.espera-p)/500):t<0&&t>-L?(k=>k>=ct.n-1?'Já!':String(k+1))(Math.floor((t+L)/(ct.bt*ct.st))):'';
     const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);this.G=desenha(g,{x:0,y:0,w:W,h:H},this.e)}
 };
 const SETAS={ArrowLeft:0,ArrowDown:1,ArrowUp:2,ArrowRight:3},qual=c=>SETAS[c]??(ap.teclas.indexOf(c)+1?ap.teclas.indexOf(c):undefined);
-addEventListener('keydown',e=>{if(Jogo.modo==='fora')return;
+addEventListener('keydown',e=>{if(Jogo.modo==='fora'||Jogo.modo==='edita')return;
   if(e.code==='Escape'){e.preventDefault();return Jogo.modo==='joga'?Jogo.pausar():Jogo.modo==='pausa'?Jogo.voltar():0}
   const l=qual(e.code);if(Jogo.modo==='joga'&&l!==undefined){e.preventDefault();if(!e.repeat)Jogo.aperta(l)}});
 addEventListener('keyup',e=>{const l=qual(e.code);if(l!==undefined)Jogo.solta(l)});
@@ -60,7 +56,7 @@ addEventListener('keyup',e=>{const l=qual(e.code);if(l!==undefined)Jogo.solta(l)
 $('cv').addEventListener('pointerdown',e=>{if(Jogo.modo!=='joga'||!Jogo.G)return;e.preventDefault();const l=Jogo.G.seta(e.clientX,e.clientY);dedos.set(e.pointerId,l);Jogo.aperta(l)});
 for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(dedos.has(e.pointerId)){Jogo.solta(dedos.get(e.pointerId));dedos.delete(e.pointerId)}})}
 $('jogo').addEventListener('contextmenu',e=>e.preventDefault());
-document.addEventListener('visibilitychange',()=>{if(document.hidden)Jogo.pausar()});addEventListener('blur',()=>Jogo.e.baixo.fill(0));addEventListener('resize',()=>{if(Jogo.modo!=='fora')Jogo.lugar()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)Jogo.pausar()});addEventListener('blur',()=>Jogo.e.baixo.fill(0));addEventListener('resize',()=>{if(Jogo.modo!=='fora')Hud.lugar()});
 $('pausa').onclick=()=>Jogo.pausar();$('volta').onclick=()=>Jogo.voltar();$('sai1').onclick=$('sai2').onclick=()=>Jogo.sair();
 $('reco').onclick=$('denovo').onclick=()=>Jogo.comeca(Jogo.s,Jogo.i,Jogo.df,Jogo.volta);
 

@@ -82,12 +82,13 @@ function controles(){
    pista:[
     sec('Pista',bar('larg','Largura'),bar('pos','Posição na tela'),bar('incl','Inclinação 3D'),bar('vel','Velocidade'),bar('dist','Distância da borda'),bar('vao','Espaço entre as colunas'),bar('opac','Opacidade da pista'),bar('borda','Linha nas laterais'))],
    placar:[
-    sec('Placar e efeitos',op('placar',[['cima','Em cima'],['baixo','Embaixo'],['esq','À esquerda'],['dir','À direita'],['off','Esconder']]),sim('julga','Mostrar Perfeito, Ótimo e Bom'),bar('texto','Tamanho desse texto'),bar('alt','Altura desse texto'),sim('fx','Faíscas no acerto'),sim('brilho','Acender a coluna ao apertar'),sim('pulso','Alvos pulsam no ritmo'),sim('nevoa','Notas surgem aos poucos'),sim('grade','Linhas do compasso'))],
+    sec('Informações da partida',el('p',{textContent:'Tempo, precisão, erros, energia, sequência e as outras ficam onde você quiser. Celular em pé e tela deitada guardam lugares diferentes.'}),el('button',{className:'go',onclick:()=>Hud.abre()},ico('setas'),el('span',{textContent:'Mover as informações'}))),
+    sec('Efeitos',sim('julga','Mostrar Perfeito, Ótimo e Bom'),bar('texto','Tamanho desse texto'),bar('alt','Altura desse texto'),sim('fx','Faíscas no acerto'),sim('brilho','Acender a coluna ao apertar'),sim('pulso','Alvos pulsam no ritmo'),sim('nevoa','Notas surgem aos poucos'),sim('grade','Linhas do compasso'))],
    som:[
     sec('Som e treino',bar('vol','Volume'),bar('foco','Destaque do seu instrumento'),bar('sinc','Sincronia do som'),el('p',{textContent:'Se o som chega atrasado, como em fone Bluetooth, aumente a sincronia.'}),sim('treino','Treino: não perder por energia')),
     sec('Teclas',tec,el('p',{textContent:'As setas do teclado sempre funcionam também. No celular, toque na coluna. No difícil, apertar sem nota gasta energia.'})),
     el('details',{},el('summary',{textContent:'Créditos dos sons e ícones'}),el('p',{textContent:'Pianos de cauda, forte e suave: Salamander Grand Piano, de Alexander Holm. Baixo e saxofone: tonejs-instruments, de Nicholaus Brosowsky. Outros pianos: FluidR3 GM, menos o Elétrico anos 80, que é da coleção MusyngKite, adaptado e sob licença CC BY-SA 3.0 (creativecommons.org/licenses/by-sa/3.0). As outras gravações citadas até aqui estão sob licença CC BY 3.0 (creativecommons.org/licenses/by/3.0), adaptadas para este jogo. Todos os outros instrumentos e baterias gravados: FluidR3 GM, copyright 2000-2002 e 2008 Frank Wen, 2008 Toby Smithe, licença MIT, texto completo em licencas.txt. Ícones de piano, guitarra, violão, sintetizador e bateria: Lucide, licença ISC.'}))]};
-  const N={tema:'Tema',notas:'Notas',pista:'Pista',placar:'Placar',som:'Som e teclas'};
+  const N={tema:'Tema',notas:'Notas',pista:'Pista',placar:'Informações',som:'Som e teclas'};
   C.replaceChildren(el('div',{className:'abas'},...Object.keys(N).map(k=>{const b=el('button',{textContent:N[k],onclick:()=>{abaA=k;controles();C.scrollTop=0}});b.setAttribute('aria-pressed',k===abaA);return b})),...S[abaA])}
 controles();
 Nuvem.avisar=()=>{if(tela==='bib'&&Jogo.modo==='fora')lista()};Nuvem.liga();ir('bib');
