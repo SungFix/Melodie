@@ -64,7 +64,7 @@ const GRAV={pia:{n:Array.from({length:30},(_,i)=>21+i*3),s:.28,q:14,v:1,sus:0},
   pbr:{n:[24,30,36,42,48,54,60,66,72,78,84,90,96,102],c:[-24,-10,-8,-4,-4,-4,0,-2,4,4,10,12,24,24],l:5.2,s:0.28,q:14,v:1,sus:0},
   psu:{n:[24,30,36,42,48,54,60,66,72,78,84,90,96,102],c:[-22,-10,-8,-4,-4,-4,0,-2,4,4,10,12,24,24],l:5.2,s:0.34,q:11,v:0.9,sus:0},
   pel:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[2,2,2,2,2,-2,2,2,2,0,0,0,0,0,2,-2,-2,2,2],l:3.2,s:0.22,q:16,v:0.95,sus:0},
-  pfm:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[-4,-4,-4,-4,-6,-6,-6,-8,-6,-8,-6,-4,-6,-8,-6,-6,-6,-6,2],l:3.2,s:0.28,q:12,v:0.9,sus:0},
+  pfm:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[4,2,1,5,5,2,3,3,3,3,3,3,3,3,2,3,2,4,4],l:3.2,s:0.28,q:12,v:0.95,sus:0},
   cra:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[-4,-4,-6,0,0,-4,0,0,0,0,-2,-2,-2,2,0,0,0,0,0],l:2.8,s:0.14,q:28,v:0.75,sus:0},
   psl:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[-8,-4,-2,-8,-6,-4,-4,-2,-2,-2,-12,2,0,0,0,-4,4,12,14],l:3.2,s:0.26,q:14,v:0.95,sus:0},
   cel:{n:[28,32,36,40,44,48,52,56,60,64,68,72,76,80,84,88,92,96,100],c:[2,0,-2,-2,0,0,0,0,0,0,0,0,0,0,10,10,2,6,6],l:2.8,s:0.8,q:3.5,v:0.8,sus:0},
@@ -122,8 +122,10 @@ function contaBips(c,st,t){for(let k=0;k<c.n;k++)Som.bip(k===c.n-1?1320:880,t+k*
 class Tocador{
   constructor(s,de=0,espera=0,o={}){this.s=s;this.o=o;this.tb=this.t0=Som.ac.currentTime+.12+espera-de;this.ate=de-1e-4;this.g=[];this.raw=0;this.rawAt=0;this.tm=setInterval(()=>this.agenda(),40);this.agenda()}
   faixa(i){return this.g[i]??=(()=>{const a=Som.ac,v=a.createGain(),m=a.createGain();v.connect(m).connect(Som.out);return{v,m}})()}
+  /* na fase, o instrumento da pessoa sobe e os outros descem; com muitos instrumentos, o fundo desce mais para não encobrir */
+  nivel(v,i){if(this.o.foco===undefined)return v;const f=ap.foco/100;if(i===this.o.foco)return Math.max(v,.8*f)*(1+.5*f);const n=this.nt??=this.s.tr.filter(x=>x.ev.length).length;return v*(1-.75*f)/Math.max(1,n/6)**(f/2)}
   agenda(){const a=Som.ac,st=passo(this.s),tot=comp(this.s).tot,L=this.o.laco;let fim=a.currentTime-this.tb+.35;if(fim<=this.ate)return;const vira=L&&fim>=L[1];if(vira)fim=L[1];
-    this.s.tr.forEach((x,i)=>{const f=this.faixa(i);f.v.gain.value=x.mudo||x.calado?0:x.v/100;for(const e of x.ev){const t=e[0]*st;if(t>=this.ate&&t<fim&&e[0]<tot)Som.toca(x.i,e[1],e[2]*st*.95,f.v,Math.max(a.currentTime,this.tb+t),1)}});
+    this.s.tr.forEach((x,i)=>{const f=this.faixa(i);f.v.gain.value=x.mudo||x.calado?0:this.nivel(x.v/100,i);for(const e of x.ev){const t=e[0]*st;if(t>=this.ate&&t<fim&&e[0]<tot)Som.toca(x.i,e[1],e[2]*st*.95,f.v,Math.max(a.currentTime,this.tb+t),1)}});
     if(this.o.metro?.())for(const[p,f]of comp(this.s).lin){const t=p*st;if(t>=fim||p>=tot)break;if(t>=this.ate)Som.bip(f?1500:1000,Math.max(a.currentTime,this.tb+t),.13,.04)}
     this.ate=fim;if(vira){this.tb+=L[1]-L[0];this.ate=L[0]-1e-6}}
   agora(){const a=Som.ac,c=a.currentTime,p=performance.now()/1000;if(c!==this.raw){this.raw=c;this.rawAt=p}

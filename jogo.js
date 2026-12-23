@@ -7,7 +7,7 @@ const Jogo={
     try{await Som.ligar();await Som.aquecer(s,p=>{if(bt)bt.textContent='Afinando '+p+'%'})}catch{if(bt)bt.textContent=tx;this.oc=false;return avisa('Sem som','O navegador não liberou o som. Toque no botão outra vez.')}
     if(bt)bt.textContent=tx;this.oc=false;
     this.p?.parar();Object.assign(this,{s,i,df,volta});const st=passo(s),ct=this.ct=contagem(s),lead=ct.tam*st;
-    this.p=new Tocador(s,0,lead);this.q={pts:0,combo:0,max:0,hit:[0,0,0,0],acc:0,vida:50,mudo:false,fim:false};
+    this.p=new Tocador(s,0,lead,{foco:i});this.q={pts:0,combo:0,max:0,hit:[0,0,0,0],acc:0,vida:50,mudo:false,fim:false};
     Object.assign(this.e,{st,lin:comp(s).lin,notas:partitura(s,i,df),combo:0,juiz:null,conta:''});this.e.baixo.fill(0);this.e.fx.length=0;this.dur=dura(s);
     contaBips(ct,st,this.p.t0-lead);
     document.activeElement?.blur();document.body.style.overflow='hidden';

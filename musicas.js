@@ -1,5 +1,5 @@
 /* Músicas: formato, validação, código para compartilhar, setas automáticas e as três músicas de fábrica
-   música = {id,t:título,a:autor,bpm,bars,c:[[compasso,em cima,embaixo]],tr:[{i:instrumento,v:volume,ev:[[passo,nota,duração]],ch:[[passo,seta,duração]]}]}  (passo = semicolcheia) */
+   música = {id,t:título,a:autor,bpm,bars,c:[[compasso,em cima,embaixo]],tr:[{i:instrumento,v:volume,ev:[[passo,nota,duração]],ch:[[passo,seta,duração]],nj:1 se não dá para escolher na fase}]}  (passo = semicolcheia) */
 const el=(t,p={},...f)=>{const{style,...r}=p,e=Object.assign(document.createElement(t),r);if(style)e.style.cssText=style;e.append(...f);return e};
 const novoId=()=>Array.from(crypto.getRandomValues(new Uint8Array(10)),b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]||'z').join('');
 function limpa(o){ // aceita só o que é uma música válida
@@ -8,9 +8,11 @@ function limpa(o){ // aceita só o que é uma música válida
   const c=[];for(const k of(Array.isArray(o.c)?o.c:[]).filter(k=>Array.isArray(k)&&k.every(Number.isInteger)&&k[0]>=0&&k[0]<bars&&DEN.includes(k[2])&&k[1]>=1&&tamDe(k[1],k[2])<=64).sort((a,b)=>a[0]-b[0])){const u=c.at(-1);if(u?.[0]===k[0])c.pop();if(String(c.at(-1)?.slice(1))!==String(k.slice(1)))c.push(k.slice(0,3))}if(c[0]?.[0]!==0)c.unshift([0,4,4]);
   const mx=comp({bars,c}).tot;
   const lista=(l,a,b)=>{const visto=new Set();return(Array.isArray(l)?l:[]).slice(0,3000).filter(e=>Array.isArray(e)&&e.every(Number.isFinite)&&e[0]>=0&&e[0]<mx&&e[1]>=a&&e[1]<=b).map(e=>[Q(e[0]),e[1]|0,Q(Math.min(64,Math.max(1/12,Number.isFinite(e[2])?e[2]:1)))]).filter(e=>e[0]<mx).filter(e=>{const k=e[0]+'_'+e[1];return!visto.has(k)&&visto.add(k)}).sort((x,y)=>x[0]-y[0]||x[1]-y[1])};
-  const tr=o.tr.slice(0,MAXTR).filter(x=>x&&Object.hasOwn(INSM,x.i)).map(x=>({i:x.i,v:num(x.v,0,100,80),ev:lista(x.ev,INSM[x.i].kit?0:21,INSM[x.i].kit?INSM[x.i].kit.length-1:108),ch:lista(x.ch,0,3)}));
+  const tr=o.tr.slice(0,MAXTR).filter(x=>x&&Object.hasOwn(INSM,x.i)).map(x=>({i:x.i,v:num(x.v,0,100,80),ev:lista(x.ev,INSM[x.i].kit?0:21,INSM[x.i].kit?INSM[x.i].kit.length-1:108),ch:lista(x.ch,0,3),...(x.nj?{nj:1}:{})}));
   if(!tr.length)throw Error('A música não tem nenhum instrumento.');
-  return{id:/^[a-z0-9]{4,20}$/.test(o.id)?o.id:novoId(),t:txt(o.t,'Sem nome',60),a:txt(o.a,'Anônimo',40),bpm:num(o.bpm,40,240,120),bars,c,tr}}
+  return{id:typeof o.id==='string'&&/^[a-z0-9]{4,20}$/.test(o.id)&&o.id!=='undefined'?o.id:novoId(),t:txt(o.t,'Sem nome',60),a:txt(o.a,'Anônimo',40),bpm:num(o.bpm,40,240,120),bars,c,tr}}
+/* instrumentos que a pessoa pode escolher na fase: os liberados que têm notas; se nenhum sobrar, todos */
+const naFase=s=>{const t=s.tr.map((_,i)=>i),c=t.filter(i=>s.tr[i].ev.length||s.tr[i].ch.length),l=c.filter(i=>!s.tr[i].nj);return l.length?l:c.length?c:t};
 const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
 async function empacota(pre,o){const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return pre+'.'+b64(new Uint8Array(await new Response(st).arrayBuffer()))}
 async function desempacota(pre,s){s=s.replace(/\s/g,'');if(!s.startsWith(pre+'.'))throw Error('Este código não é do tipo certo. Ele deve começar com '+pre+'.');

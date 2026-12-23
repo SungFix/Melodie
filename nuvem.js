@@ -1,7 +1,7 @@
 /* Biblioteca geral (compartilhada) e minhas músicas (neste navegador e, quando dá, na conta)
    songs/<pessoa> = {lista:{<id>:{c:música em JSON, em:data}}}   ·   likes/<pessoa> = {ids:[...]}   ·   data/users/<pessoa>/<id> = {c, em} */
 const MAXP=12;
-const Nuvem={db:null,uid:null,dono:false,geral:[],curt:new Map(),minhaCurt:[],estado:'espera',avisar(){},fila:Promise.resolve(),
+const Nuvem={db:null,uid:null,dono:false,geral:[],prin:new Set(),curt:new Map(),minhaCurt:[],estado:'espera',avisar(){},fila:Promise.resolve(),
   minhas:guarda.get('minhas',{}),
   async liga(){
     const falha=()=>{if(this.estado==='espera'){this.estado='fora';this.avisar()}};const tm=setTimeout(falha,10000);
@@ -14,8 +14,9 @@ const Nuvem={db:null,uid:null,dono:false,geral:[],curt:new Map(),minhaCurt:[],es
         for(const[id,d]of la)try{const l=this.minhas[id];if(!l||(+d.em||0)>l.em)this.minhas[id]={s:{...limpa(JSON.parse(d.c)),id},em:+d.em||0,nv:1}}catch{}
         for(const id in this.minhas)if(this.minhas[id].nv&&!la.has(id))delete this.minhas[id];guarda.set('minhas',this.minhas);this.avisar()}).catch(()=>{});
     }catch{clearTimeout(tm);falha()}},
-  lerGeral(q){const r=[];for(const d of q.docs){const l=d.data()?.lista;if(!l||typeof l!=='object')continue;for(const id of Object.keys(l).slice(0,MAXP))try{const s=limpa(JSON.parse(l[id].c));s.id=id;r.push({s,em:+l[id].em||0,de:d.id,chave:d.id+':'+id})}catch{}}
-    this.geral=r.sort((a,b)=>b.em-a.em)},
+  /* songs/destaques = {ids:[...]}: músicas principais, que só quem é dono do jogo escolhe */
+  lerGeral(q){const r=[],pr=q.docs.find(d=>d.id==='destaques')?.data()?.ids;this.prin=new Set((Array.isArray(pr)?pr:[]).filter(x=>typeof x==='string'));for(const d of q.docs){const l=d.data()?.lista;if(!l||typeof l!=='object')continue;for(const id of Object.keys(l).slice(0,MAXP))try{const s=limpa(JSON.parse(l[id].c));s.id=id;r.push({s,em:+l[id].em||0,de:d.id,chave:d.id+':'+id})}catch{}}
+    this.geral=r.sort((a,b)=>this.prin.has(b.chave)-this.prin.has(a.chave)||b.em-a.em)},
   naFila(f){const r=this.fila.then(f);this.fila=r.catch(()=>{});return r},
   async mexe(col,de,f){return this.naFila(async()=>{const ref=this.db.doc(col+'/'+de),sn=await ref.get();if(sn.metadata.fromCache)throw Error('Sem conexão com a biblioteca agora. Tente de novo daqui a pouco.');
     const n=f(structuredClone(sn.data()??{}));try{await ref.set(n)}catch(e){throw Error(e?.code==='invalid_argument'?'Você abriu o jogo só pelo link, e por esse caminho dá para jogar e criar, mas não publicar nem curtir. Use Copiar código para mandar a sua música.':e?.code==='quota_exceeded'?'A biblioteca geral está cheia.':'A biblioteca não respondeu. Tente de novo daqui a pouco.')}})},
@@ -23,6 +24,7 @@ const Nuvem={db:null,uid:null,dono:false,geral:[],curt:new Map(),minhaCurt:[],es
     if(s.tr.reduce((a,x)=>a+x.ev.length,0)<8)throw Error('A música ainda está quase vazia. Ponha pelo menos 8 sons antes de publicar.');
     await this.mexe('songs',this.uid,d=>{const l=d.lista??={};if(!l[s.id]&&Object.keys(l).length>=MAXP)throw Error('Cada pessoa pode ter até '+MAXP+' músicas na biblioteca. Tire uma para publicar outra.');l[s.id]={c:JSON.stringify(s),em:Date.now()};if(JSON.stringify(d).length>235000)throw Error('Suas músicas publicadas passaram do espaço permitido. Tire uma para publicar esta.');return d})},
   retira(it){return this.mexe('songs',it.de,d=>{if(d.lista)delete d.lista[it.s.id];return d})},
+  destaca(ch){return this.mexe('songs','destaques',d=>{const i=new Set(Array.isArray(d.ids)?d.ids:[]);i.has(ch)?i.delete(ch):i.add(ch);const ha=new Set(this.geral.map(g=>g.chave));return{ids:[...i].filter(k=>ha.has(k))}})},
   curte(ch){if(!this.db||!this.uid)return Promise.reject(Error('Para curtir, abra o jogo no Claude com a sua conta conectada.'));return this.mexe('likes',this.uid,d=>{const i=new Set(Array.isArray(d.ids)?d.ids:[]);i.has(ch)?i.delete(ch):i.add(ch);return{ids:[...i].slice(-500)}})},
   publicada(id){return this.geral.find(x=>x.de===this.uid&&x.s.id===id)},
   async salva(s){const em=Date.now();this.minhas[s.id]={s,em};const ok=guarda.set('minhas',this.minhas);let nv=false;

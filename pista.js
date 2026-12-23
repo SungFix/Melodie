@@ -3,7 +3,7 @@ const guarda={get(k,d){try{return JSON.parse(localStorage.getItem('estrada_'+k))
 const CALMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const PADRAO={ori:'baixo',larg:440,tam:100,forma:'seta',vel:1,incl:0,pos:0,dist:11,vao:0,opac:100,borda:2,texto:100,alt:48,
   cores:['#ff8fb0','#7cc4ff','#7fe0a8','#ffc46b'],fundo:'#1c1c1c',fundo2:'#101010',pista:'#262626',faixa:'#2b2b2b',linha:'#454545',alvo:'#8c8c8c',contorno:'#0d0d0d',letra:'#f2f2f2',estilo:'relevo',nevoa:true,pulso:true,
-  grade:true,fx:true,brilho:true,julga:true,placar:'cima',teclas:['KeyD','KeyF','KeyJ','KeyK'],sinc:0,vol:80,treino:false};
+  grade:true,fx:true,brilho:true,julga:true,placar:'cima',teclas:['KeyD','KeyF','KeyJ','KeyK'],sinc:0,vol:80,foco:60,treino:false};
 const TEMAS={
   'Cinza':{},
   'Cinza total':{cores:['#f2f2f2','#b8b8b8','#b8b8b8','#f2f2f2']},
@@ -13,7 +13,7 @@ const TEMAS={
   'Fundo do mar':{cores:['#ffe08a','#ff8f70','#8df0d2','#d7f3ff'],fundo:'#0b5c78',fundo2:'#052b45',pista:'#073f5c',faixa:'#0a4a69',linha:'#1c6f8d',alvo:'#7cc5d8',contorno:'#04243a',letra:'#eafaff'},
   'Sorvete':{cores:['#f0527f','#7b5bd6','#1b9e8c','#ef8b1d'],fundo:'#ffd9e4',fundo2:'#d5efe8',pista:'#fff8f2',faixa:'#fdeef1',linha:'#f0c9d4',alvo:'#c48fa3',contorno:'#5a2440',letra:'#5a2440'},
   'Preto e branco':{cores:['#ffffff','#bdbdbd','#bdbdbd','#ffffff'],fundo:'#000000',fundo2:'#000000',pista:'#0e0e0e',faixa:'#171717',linha:'#333333',alvo:'#777777',contorno:'#000000',letra:'#ffffff'}};
-const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,100],dist:[3,40],vao:[0,40],opac:[0,100],borda:[0,12],texto:[50,180],alt:[10,90],sinc:[-200,300],vol:[0,100]};
+const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,100],dist:[3,40],vao:[0,40],opac:[0,100],borda:[0,12],texto:[50,180],alt:[10,90],sinc:[-200,300],vol:[0,100],foco:[0,100]};
 const OPC={ori:['baixo','cima','esq','dir'],forma:['seta','circulo','losango','quadrado','barra','estrela'],estilo:['relevo','lisa','vazada'],placar:['cima','baixo','esq','dir','off']};
 function limpaAp(o){const r=structuredClone(PADRAO),hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);if(!o||typeof o!=='object')return r;
   for(const k in r){const v=o[k],d=PADRAO[k];if(FAIXAS[k]){if(Number.isFinite(v))r[k]=Math.min(FAIXAS[k][1],Math.max(FAIXAS[k][0],v))}
