@@ -62,7 +62,20 @@ Acoes.nova=async()=>{if(await pergunta('Começar outra música?','O que não foi
 {let r;try{r=limpa(guarda.get('rascunho',null))}catch{r=Ed.nova()}Ed.abre(r);Ed.verSetas(Ed.setas)}
 
 /* aparência */
-let abaA='tema';
+let abaA='tema',lado=-1;
+/* escolha de skin: primeiro de quem é (todas ou uma direção), depois formato e acabamento */
+function skins(){
+  const C=el('div',{className:'skins'}),ND=['Esquerda','Baixo','Cima','Direita'],
+  pinta=(l,f,e,z)=>{const c=el('canvas'),d=Math.max(2,devicePixelRatio||1);c.width=c.height=z*d;c.style.cssText='width:'+z+'px;height:'+z+'px';c.setAttribute('aria-hidden','true');const g=c.getContext('2d');g.scale(d,d);const F=[...ap.forma],E=[...ap.estilo];if(f)F[l]=f;if(e)E[l]=e;nota(g,{...ap,forma:F,estilo:E},l,z/2,z/2,z*(F[l]==='barra'?.62:.74));return c},
+  poe=(k,v)=>{ap[k]=lado<0?Array(4).fill(v):ap[k].map((x,i)=>i===lado?v:x);guarda.set('ap',ap);monta(k+v)},
+  tem=(k,v)=>lado<0?ap[k].every(x=>x===v):ap[k][lado]===v,
+  bt=(ch,n,on,f,...x)=>{const b=el('button',{onclick:f},...x,el('span',{textContent:n}));b.dataset.k=ch;b.setAttribute('aria-pressed',on);return b},
+  monta=foco=>{const l=lado<0?0:lado;C.replaceChildren(
+      el('div',{className:'quem'},bt('q-1','Todas',lado<0,()=>{lado=-1;monta('q-1')},el('i',{},...[0,1,2,3].map(i=>pinta(i,0,0,20)))),...[0,1,2,3].map(i=>bt('q'+i,ND[i],lado===i,()=>{lado=i;monta('q'+i)},pinta(i,0,0,40)))),
+      el('h3',{textContent:'Formato'}),el('div',{className:'grade'},...Object.keys(FORMAS).map(f=>bt('forma'+f,FORMAS[f],tem('forma',f),()=>poe('forma',f),pinta(l,f,0,52)))),
+      el('h3',{textContent:'Acabamento'}),el('div',{className:'grade'},...Object.keys(ESTILOS).map(e=>bt('estilo'+e,ESTILOS[e],tem('estilo',e),()=>poe('estilo',e),pinta(l,0,e,52)))));
+    if(foco)C.querySelector('[data-k="'+foco+'"]')?.focus({preventScroll:true})};
+  monta();return C}
 function controles(){
   const C=$('ctl'),muda=(k,v)=>{ap[k]=v;guarda.set('ap',ap)},un={larg:' px',vel:'×',alt:'%',tam:'%',incl:'%',opac:'%',dist:'%',vao:'%',texto:'%',vol:'%',foco:'%',sinc:' ms',borda:' px',pos:''};
   const bar=(k,n)=>{const o=el('output'),p=()=>o.textContent=(k==='vel'?ap[k].toFixed(1).replace('.',','):ap[k])+un[k],i=el('input',{type:'range',id:'a_'+k,min:FAIXAS[k][0],max:FAIXAS[k][1],step:k==='vel'?.1:k==='larg'||k==='sinc'?10:1,value:ap[k]});i.oninput=()=>{muda(k,+i.value);p();if(k==='vol'&&Som.out)Som.out.gain.value=ap.vol/100};p();return el('label',{htmlFor:i.id},el('span',{textContent:n}),i,o)};
@@ -77,8 +90,8 @@ function controles(){
     sec('Cores',el('div',{className:'tintas'},...['Seta esquerda','Seta baixo','Seta cima','Seta direita'].map((n,i)=>cor(n,()=>ap.cores[i],v=>ap.cores[i]=v,'s'+i)),...[['pista','Pista'],['faixa','Coluna alternada'],['linha','Linhas'],['alvo','Alvo'],['contorno','Contorno'],['letra','Textos'],['fundo','Fundo em cima'],['fundo2','Fundo embaixo']].map(([k,n])=>cor(n,()=>ap[k],v=>ap[k]=v,k)))),
     sec('Guardar e trocar',el('div',{className:'opc'},el('button',{textContent:'Copiar aparência',onclick:async()=>mostraCodigo('Código da aparência','Mande para alguém usar a sua pista.',await empacota('PISTA1',ap))}),el('button',{textContent:'Colar aparência',onclick:()=>janela({t:'Colar aparência',m:'Cole o código de uma pista.',x:'',edita:1,b:[['Usar',async v=>{const n=limpaAp(await desempacota('PISTA1',v));ap={...n,teclas:ap.teclas,sinc:ap.sinc,vol:ap.vol,treino:ap.treino};guarda.set('ap',ap);controles();return true},1],['Cancelar',null]]})}),el('button',{textContent:'Voltar ao padrão',onclick:async()=>{if(await pergunta('Voltar ao padrão?','A aparência atual se perde. Copie o código antes se quiser guardar.','Voltar')){ap=limpaAp(null);guarda.set('ap',ap);controles()}}})))],
    notas:[
-    sec('Direção das notas',op('ori',[['baixo','Descem'],['cima','Sobem'],['esq','Vão para a esquerda'],['dir','Vão para a direita']])),
-    sec('Formato das notas',op('forma',[['seta','Seta'],['circulo','Círculo'],['losango','Losango'],['quadrado','Quadrado'],['barra','Barra'],['estrela','Estrela']]),op('estilo',[['relevo','Com relevo'],['lisa','Lisa'],['vazada','Vazada']]),bar('tam','Tamanho das notas'))],
+    sec('Skin das notas',skins(),bar('tam','Tamanho das notas')),
+    sec('Direção das notas',op('ori',[['baixo','Descem'],['cima','Sobem'],['esq','Vão para a esquerda'],['dir','Vão para a direita']]))],
    pista:[
     sec('Pista',bar('larg','Largura'),bar('pos','Posição na tela'),bar('incl','Inclinação 3D'),bar('vel','Velocidade'),bar('dist','Distância da borda'),bar('vao','Espaço entre as colunas'),bar('opac','Opacidade da pista'),bar('borda','Linha nas laterais'))],
    placar:[
