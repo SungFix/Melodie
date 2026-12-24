@@ -5,7 +5,7 @@ let CALMO=false;const menosMov=matchMedia('(prefers-reduced-motion: reduce)');
 function movimento(v){if(v!==undefined)guarda.set('anim',v);else v=guarda.get('anim',null);CALMO=typeof v==='boolean'?!v:menosMov.matches;document.documentElement.classList.toggle('calmo',CALMO)}
 movimento();menosMov.addEventListener('change',()=>movimento());
 const PADRAO={ori:'baixo',larg:440,tam:100,forma:Array(4).fill('seta'),vel:1,incl:0,pos:0,dist:11,vao:0,opac:100,borda:2,texto:100,alt:48,
-  cores:['#ff8fb0','#7cc4ff','#7fe0a8','#ffc46b'],fundo:'#1c1c1c',fundo2:'#101010',pista:'#262626',faixa:'#2b2b2b',linha:'#454545',alvo:'#8c8c8c',contorno:'#0d0d0d',letra:'#f2f2f2',estilo:Array(4).fill('relevo'),nevoa:true,pulso:true,
+  cores:['#ff8fb0','#7cc4ff','#7fe0a8','#ffc46b'],fundo:'#1c1c1c',fundo2:'#101010',pista:'#262626',faixa:'#2b2b2b',linha:'#454545',alvo:'#8c8c8c',contorno:'#0d0d0d',letra:'#f2f2f2',estilo:Array(4).fill('relevo'),longa:Array(4).fill('capsula'),nevoa:true,pulso:true,
   grade:true,fx:true,brilho:true,julga:true,hud:{l:{},p:{}},teclas:['KeyD','KeyF','KeyJ','KeyK'],sinc:0,vol:80,amb:100,foco:60,treino:false};
 const TEMAS={
   'Cinza':{},
@@ -20,6 +20,7 @@ const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,1
 const OPC={ori:['baixo','cima','esq','dir']};
 const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Energia',sequencia:'Sequência',tempo:'Tempo',andamento:'Andamento',precisao:'Precisão',erros:'Erros'};
 const FORMAS={seta:'Seta',seta2:'Seta cheia',divisa:'Divisa',triangulo:'Triângulo',disco:'Disco com seta',botao:'Botão com seta',circulo:'Círculo',vinil:'Vinil',losango:'Losango',quadrado:'Quadrado',hexagono:'Hexágono',barra:'Barra',estrela:'Estrela',coracao:'Coração',flor:'Flor',raio:'Raio',palheta:'Palheta',musica:'Nota musical'};
+const LONGAS={capsula:'Cápsula',fita:'Fita',linha:'Linha',trilho:'Trilho',blocos:'Blocos',divisas:'Divisas',contas:'Contas',eco:'Repetida',onda:'Onda',feixe:'Feixe de luz'};
 const ESTILOS={relevo:'Com relevo',brilho:'Brilhante',lisa:'Lisa',vazada:'Vazada',neon:'Neon'};
 function limpaAp(o){const r=structuredClone(PADRAO),hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);if(!o||typeof o!=='object')return r;
   for(const k in r){const v=o[k],d=PADRAO[k];if(FAIXAS[k]){if(Number.isFinite(v))r[k]=Math.min(FAIXAS[k][1],Math.max(FAIXAS[k][0],v))}
@@ -27,7 +28,7 @@ function limpaAp(o){const r=structuredClone(PADRAO),hex=v=>typeof v==='string'&&
     else if(k==='cores'){if(Array.isArray(v)&&v.length===4&&v.every(hex))r[k]=[...v]}
     else if(k==='hud'){for(const t of['l','p'])for(const p in INFOS){const c=v?.[t]?.[p];if(Array.isArray(c)&&c.length===4&&c.every(Number.isFinite))r.hud[t][p]=[Math.min(1,Math.max(0,c[0])),Math.min(1,Math.max(0,c[1])),Math.min(2.5,Math.max(.5,c[2])),c[3]?1:0]}
       if(!v&&o.placar==='off')for(const t of['l','p'])for(const p in INFOS)r.hud[t][p]=[.5,.5,1,0]}
-    else if(k==='forma'||k==='estilo'){const T=k==='forma'?FORMAS:ESTILOS,w=typeof v==='string'?Array(4).fill(v):v;if(Array.isArray(w)&&w.length===4)r[k]=w.map((x,i)=>typeof x==='string'&&Object.hasOwn(T,x)?x:d[i])}
+    else if(k==='forma'||k==='estilo'||k==='longa'){const T=k==='forma'?FORMAS:k==='longa'?LONGAS:ESTILOS,w=typeof v==='string'?Array(4).fill(v):v;if(Array.isArray(w)&&w.length===4)r[k]=w.map((x,i)=>typeof x==='string'&&Object.hasOwn(T,x)?x:d[i])}
     else if(k==='teclas'){if(Array.isArray(v)&&v.length===4&&v.every(x=>typeof x==='string'&&x.length<20))r[k]=[...v]}
     else if(hex(v))r[k]=v}
   return r}
@@ -83,7 +84,25 @@ function geo(r,a){const v=a.ori==='baixo'||a.ori==='cima',Lm=v?r.h:r.w,C=v?r.w:r
 /* Nota comprida: uma cápsula que envolve a peça e vai até o fim da nota. A largura vem do formato e o acabamento é o mesmo da peça,
    então serve para qualquer skin, virada para qualquer lado. */
 const LARG={barra:.7,quadrado:.58,botao:.58,losango:.6,estrela:.6,seta:.59,seta2:.61,hexagono:.59,triangulo:.61};
-function comprida(g,a,l,P,u,d1,d2,s,lw,segura,pn){const w=Math.min(s*(LARG[a.forma[l]]||.57),lw*.485),df=Math.max(d1,d2-w*.55),p=P(u,d1),q=P(u,df),far=P(u,Math.max(df,d1+1)),an=Math.atan2(far[1]-p[1],far[0]-p[0]),c=a.cores[l],e=a.estilo[l],ct=a.contorno;
+/* outros desenhos para a nota comprida. Todos saem de trás da peça, são mais estreitos que ela e terminam no ponto certo do fim.
+   O que se repete (blocos, contas...) é contado a partir do fim, para correr junto com a pista em vez de tremer. */
+function rastro(g,a,l,P,u,d1,d2,s,lw,segura,pn,real){const c=a.cores[l],ct=a.contorno,t=a.longa[l],W=Math.min(s*(LARG[a.forma[l]]||.57),lw*.45),cl=mistura(c,'#ffffff',segura?.6:.4),cor=segura?mistura(c,'#ffffff',.22):mistura(c,a.pista,.12),al=g.globalAlpha;
+  const faixa=(w,e1,e2,f,k)=>{const h=w*(k===undefined?1:k),fim=Math.max(e1,e2-h),p=P(u,e1),q=P(u,fim),z=P(u,fim+1),an=Math.atan2(z[1]-q[1],z[0]-q[0]),n=(o,d,m)=>{const x=P(u+m*d,o);return x};if(e2-e1<1)return;g.beginPath();g.moveTo(...n(e1,w,-1));g.lineTo(...n(fim,w,-1));g.arc(q[0],q[1],w*q[2],an-Math.PI/2,an+Math.PI/2,!1);g.lineTo(...n(e1,w,1));g.closePath();g.fillStyle=f;g.fill();return[p,q]};
+  const sobe=(passo,sobra,f)=>{const m=real-sobra;for(let k=Math.max(0,Math.ceil((m-d2-passo)/passo));;k++){const d=m-k*passo;if(d<d1+s*.42)break;if(d<=d2+passo)f(d,k)}};
+  const luz=(x,y)=>{const p=P(u,d1),q=P(u,Math.max(d2,d1+1)),z=g.createLinearGradient(p[0],p[1],q[0],q[1]);z.addColorStop(0,x);z.addColorStop(1,y);return z};
+  g.lineJoin=g.lineCap='round';
+  if(t==='fita'){const w=Math.min(W*.5,s*.2);faixa(w+s*.045,d1,d2+s*.045,ct);faixa(w,d1,d2,cor);faixa(w*.3,d1,d2-w*.7,cl)}
+  else if(t==='linha'){const w=s*.055,r=s*.13;faixa(w+s*.04,d1,d2-r,ct);faixa(w,d1,d2-r,cor);const q=P(u,Math.max(d1,d2-r));for(const[k,f]of[[r+s*.04,ct],[r,cl]]){g.beginPath();g.arc(q[0],q[1],k*q[2],0,TAU);g.fillStyle=f;g.fill()}}
+  else if(t==='trilho'){const w=W*.62,L=(x,y,k,f)=>{const p=P(x[0],x[1]),q=P(y[0],y[1]);g.strokeStyle=f;g.lineWidth=k*(p[2]+q[2])/2;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()},e=Math.max(d1,d2-s*.05);
+    for(const[k,f]of[[s*.15,ct],[s*.075,cor]]){sobe(s*.42,s*.05,d=>d<=e+.5&&L([u-w,d],[u+w,d],k*.8,f));for(const m of[-1,1])L([u+m*w,d1],[u+m*w,e],k,f)}}
+  else if(t==='blocos'){const w=Math.min(W*.72,s*.3),h=s*.3;sobe(s*.4,h,d=>{for(const[o,f]of[[s*.045,ct],[0,cor],[-w*.45,cl]]){const A=P(u-w-o,d-o),B=P(u+w+o,d-o),C=P(u+w+o,d+h+o),D=P(u-w-o,d+h+o);if(o<-1&&h+2*o<2)continue;g.fillStyle=f;g.strokeStyle=f;g.lineWidth=s*.07*A[2];g.beginPath();for(const z of[A,B,C,D])g.lineTo(z[0],z[1]);g.closePath();g.fill();if(o>=0)g.stroke()}})}
+  else if(t==='divisas'){const w=Math.min(W*.8,s*.34),h=s*.2;sobe(s*.34,h*.6,(d,k)=>{const A=P(u-w,d+h*.5),B=P(u,d-h*.5),C=P(u+w,d+h*.5);for(const[z,f]of[[s*.2,ct],[s*.11,k%2?cor:cl]]){g.strokeStyle=f;g.lineWidth=z*B[2];g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.lineTo(C[0],C[1]);g.stroke()}})}
+  else if(t==='contas'){const r=Math.min(W*.42,s*.17);faixa(s*.03,d1,d2-r,ct);sobe(r*2.5,r,(d,k)=>{const q=P(u,d),R=(k%2?r*.62:r)*q[2];for(const[z,f]of[[R+s*.045*q[2],ct],[R,k%2?cl:cor]]){g.beginPath();g.arc(q[0],q[1],z,0,TAU);g.fillStyle=f;g.fill()}})}
+  else if(t==='eco'){const z=s*(a.forma[l]==='barra'?.6:.5);faixa(s*.035,d1,d2-z*.5,mistura(c,a.pista,.55));sobe(s*.52,z*.5,d=>{const q=P(u,d);nota(g,a,l,q[0],q[1],z*q[2],a.ori==='baixo'||a.ori==='cima')})}
+  else if(t==='onda'){const w=Math.min(W*.6,s*.26),e=Math.max(d1+1,d2-s*.05),n=Math.max(8,Math.min(160,Math.ceil((e-d1)/(s*.06)))),pts=[];for(let i=0;i<=n;i++){const d=d1+(e-d1)*i/n,k=Math.min(1,(d-d1)/(s*.5));pts.push(P(u+Math.sin((real-d)/(s*.19))*w*k,d))}for(const[z,f]of[[s*.2,ct],[s*.12,cor],[s*.035,cl]]){g.strokeStyle=f;g.lineWidth=z*(pts[0][2]+pts[n][2])/2;g.beginPath();for(const q of pts)g.lineTo(q[0],q[1]);g.stroke()}}
+  else{const k=segura&&!CALMO?1+.08*Math.sin(pn/60):1;faixa(W*.95*k,d1,d2,luz(c+(segura?'88':'60'),c+'10'));faixa(W*.5*k,d1,d2,luz(c+'c8',c+'30'));faixa(W*.16,d1,d2,luz('#ffffff',c+'90'));const q=P(u,d2),w=W*.6;const A=P(u-w,d2),B=P(u+w,d2);g.strokeStyle=cl;g.lineWidth=s*.07*q[2];g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
+  g.globalAlpha=al}
+function comprida(g,a,l,P,u,d1,d2,s,lw,segura,pn,real=d2){if(a.longa[l]!=='capsula')return rastro(g,a,l,P,u,d1,d2,s,lw,segura,pn,real);const w=Math.min(s*(LARG[a.forma[l]]||.57),lw*.485),df=Math.max(d1,d2-w*.55),p=P(u,d1),q=P(u,df),far=P(u,Math.max(df,d1+1)),an=Math.atan2(far[1]-p[1],far[0]-p[0]),c=a.cores[l],e=a.estilo[l],ct=a.contorno;
   const cap=k=>{const x=new Path2D(),r1=(w-k)*p[2],r2=(w-k)*q[2];if(r2<=0||r1<=0)return x;x.arc(p[0],p[1],r1,an+Math.PI/2,an+Math.PI*1.5);x.arc(q[0],q[1],r2,an-Math.PI/2,an+Math.PI/2);x.closePath();return x};
   const deg=(m,f)=>{const z=g.createLinearGradient(p[0],p[1],q[0]+Math.cos(an),q[1]+Math.sin(an));z.addColorStop(0,m);z.addColorStop(1,f);return z},tr=(x,k,cor)=>{g.lineWidth=k*s*p[2];g.strokeStyle=cor;g.stroke(x)},fd=mistura(a.pista,ct,.35),on=segura?.24+(CALMO?0:.05*Math.sin(pn/70)):0,b=cap(s*.03);
   g.lineJoin='round';
@@ -110,7 +129,7 @@ function desenha(g,r,e,a=ap){
   for(let i=N.length-1;i>=0;i--){const n=N[i],d=ini(n);if(d>L*1.15||n.t+n.len-e.t<-.45||n.st===1)continue;const u=(n.l-1.5)*lw;
     if(G.k&&fim(n)<G.atras)continue;
     g.globalAlpha=n.st===3?.28:1;const d1=n.st===2?0:d,p=P(u,d1);
-    if(n.len)comprida(g,a,n.l,P,u,d1,Math.min(L*1.2,fim(n)),s,lw,n.st===2,pn);
+    if(n.len)comprida(g,a,n.l,P,u,d1,Math.min(L*1.2,fim(n)),s,lw,n.st===2,pn,fim(n));
     /* toque ao lado: um círculo preso à comprida por um risco */
     if(n.de&&n.st!==1&&!(G.k&&d1<G.atras)){const q=P((n.de.l-1.5)*lw,d1),r=s*.54*p[2],c=a.cores[n.l],an=Math.atan2(p[1]-q[1],p[0]-q[0]);g.lineCap='butt';if(n.de.st!==1)for(const[w,k]of[[.22,a.contorno],[.12,c]]){g.strokeStyle=k;g.lineWidth=s*w*p[2];g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(p[0]-Math.cos(an)*r,p[1]-Math.sin(an)*r);g.stroke()}
       g.beginPath();g.arc(p[0],p[1],r,0,TAU);g.fillStyle=mistura(a.pista,c,.16);g.fill();g.strokeStyle=a.contorno;g.lineWidth=s*.13*p[2];g.stroke();g.strokeStyle=c;g.lineWidth=s*.065*p[2];g.stroke();nota(g,a,n.l,p[0],p[1],s*.62*p[2],v);g.globalAlpha=1;continue}
