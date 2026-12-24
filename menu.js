@@ -5,7 +5,7 @@ const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],f
     const ce=W<700,A={...ap,forma:Array(4).fill('seta'),ori:'baixo',larg:ce?W:Math.min(960,W*.8),pos:0,incl:ce?0:46,tras:.18,vel:.75,dist:ce?27:29,tam:ce?84:62,vao:0,nevoa:true,brilho:true,fx:!CALMO,julga:false,grade:true,pulso:true,borda:ce?0:ap.borda,semAlvo:this.liso};
     if(!CALMO){e.t=pn/1000;/* as notas do fundo são sorteadas e somem ao passar pelo alvo; a coluna apontada recebe mais */
       while(this.prox<e.t+5){this.prox=Math.max(this.prox,e.t+1.6);const l=this.foco>=0&&Math.random()<.6?this.foco:Math.floor(Math.random()*4);e.notas.push({t:this.prox,l,len:Math.random()<.16?.7:0,st:0});this.prox+=[.5,.5,1,1.5][Math.floor(Math.random()*4)]}
-      for(const n of e.notas){if(n.st===0&&n.t<=e.t){n.st=n.len?2:1;e.toque[n.l]=pn;e.fx.push({l:n.l,t:pn,j:1})}if(n.st===2&&e.t>n.t+n.len)n.st=1}while(e.notas[0]?.st===1)e.notas.shift();
+      for(const n of e.notas){if(n.st===0&&n.t<=e.t){n.st=n.len?2:1;e.toque[n.l]=pn;e.fx.push({l:n.l,t:pn,j:1,n:!n.len})}if(n.st===2&&e.t>n.t+n.len)n.st=1}while(e.notas[0]?.st===1)e.notas.shift();
       e.lin=[];for(let k=Math.floor(e.t);k<e.t+7;k++)e.lin.push([k,k%4===0])}
     for(let l=0;l<4;l++)e.baixo[l]=this.foco===l&&this.indo===false?1:0;const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const G=this.G=desenha(g,{x:0,y:0,w:W,h:H},e,A);
     if(this.lg!==Math.round(G.w)){this.lg=Math.round(G.w);$('mOp').style.width=this.lg+'px'}

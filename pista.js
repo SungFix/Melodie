@@ -132,7 +132,7 @@ function desenha(g,r,e,a=ap){
   const M=e.mapa,et=M?M(e.t):e.t,ate=M?t=>(M(t)-et)*G.vel:t=>(t-et)*G.vel,ini=n=>M?((n.x??=M(n.t))-et)*G.vel:(n.t-et)*G.vel,fim=n=>M?((n.xf??=M(n.t+n.len))-et)*G.vel:(n.t+n.len-et)*G.vel;
   let bat=0;if(e.lin){let u=null;for(const[p,fo]of e.lin){const t=p,d=ate(t);if(t<=e.t)u=t;else if(u!==null&&!bat)bat=Math.min(1,(e.t-u)/(t-u));if(d>L)break;if(a.grade&&d>=G.atras)lin(-2*lw+m,d,2*lw-m,d,(fo?4:1.5)*P(0,d)[2])}if(u===null)bat=1}
   if(a.borda){lin(-2*lw+m,G.atras,-2*lw+m,L*1.02,a.borda);lin(2*lw-m,G.atras,2*lw-m,L*1.02,a.borda)}
-  if(!a.semAlvo)for(let l=0;l<4;l++){const q=P((l-1.5)*lw,0);const pu=a.pulso&&!CALMO?1+.07*(1-bat)**3:1;alvo(g,a,l,q[0],q[1],s*(on(l)?.92:pu),on(l),v)}
+  if(!a.semAlvo)for(let l=0;l<4;l++){const q=P((l-1.5)*lw,0);const pu=a.pulso&&!CALMO?1+.07*(1-bat)**3:1;let sc=on(l)?.92:pu;if(!CALMO)for(const f of e.fx)if(f.l===l){const m=pn-f.t;if(m>=0&&m<200)sc=Math.max(sc,.92+.2*Math.sin(Math.PI*Math.min(1,m/200)))}alvo(g,a,l,q[0],q[1],s*sc,on(l),v)}
   const N=e.notas;
   for(let i=N.length-1;i>=0;i--){const n=N[i],d=ini(n);if(d>L*1.15||n.t+n.len-e.t<-.45||n.st===1)continue;const u=(n.l-1.5)*lw;
     if(G.k&&fim(n)<G.atras)continue;
@@ -144,8 +144,16 @@ function desenha(g,r,e,a=ap){
     if(!(G.k&&d1<G.atras)){const z=n.len?s*.88:s;n.st===2?alvo(g,a,n.l,p[0],p[1],z*(CALMO?1:1+.04*Math.sin(pn/40)),true,v):nota(g,a,n.l,p[0],p[1],z*p[2],v)}
     g.globalAlpha=1}
   if(a.nevoa){const A=P(0,L),B=P(0,L*(G.k?.55:.78)),t=a.ori==='cima'?a.fundo2:a.ori==='baixo'?a.fundo:mistura(a.fundo,a.fundo2,.5),q=g.createLinearGradient(A[0],A[1],B[0],B[1]);q.addColorStop(0,t);q.addColorStop(1,t+'00');g.fillStyle=q;const z=[A,B];v?g.fillRect(G.cc-G.w/2-8,Math.min(A[1],B[1]),G.w+16,Math.abs(A[1]-B[1])):g.fillRect(Math.min(A[0],B[0]),G.cc-G.w/2-8,Math.abs(A[0]-B[0]),G.w+16)}
-  for(let i=e.fx.length-1;i>=0;i--){const f=e.fx[i],k=(pn-f.t)/260;if(k>=1||k<0){e.fx.splice(i,1);continue}if(!a.fx)continue;
-    const q=P((f.l-1.5)*lw,0),n=f.j===0?12:7,c=a.cores[f.l],o=1-(1-k)**3;g.globalAlpha=(1-k)*.9;forma(g,a.forma[f.l],f.l,q[0],q[1],s*(1+o*.55),null,c,.1*(1-k)+.02,v);g.fillStyle=mistura(c,'#ffffff',.35);for(let z=0;z<n;z++){const an=z/n*TAU+f.l*.7,r1=s*(.5+o*(.55+(z%3)*.14));g.beginPath();g.arc(q[0]+Math.cos(an)*r1,q[1]+Math.sin(an)*r1,s*.055*(1-k)+.6,0,TAU);g.fill()}g.globalAlpha=1}
+  /* acerto: a nota é puxada para o alvo e se desfaz, com um clarão, um contorno que abre e faíscas. Quanto melhor o acerto, mais forte */
+  const sai=k=>1-(1-Math.min(1,k))**3,azar=(a,b)=>{const x=Math.sin(a*12.9898+b*78.233)*43758.5453;return x-Math.floor(x)},claro=(x,y,r,c,o)=>{const z=g.createRadialGradient(x,y,0,x,y,r);z.addColorStop(0,mistura(c,'#ffffff',.5)+'aa');z.addColorStop(.45,c+'55');z.addColorStop(1,c+'00');g.globalAlpha=o;g.fillStyle=z;g.beginPath();g.arc(x,y,r,0,TAU);g.fill()};
+  const risca=(x,y,an,r1,r2,w,c,o)=>{g.globalAlpha=Math.max(0,o);g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x+Math.cos(an)*r1,y+Math.sin(an)*r1);g.lineTo(x+Math.cos(an)*r2,y+Math.sin(an)*r2);g.stroke()};g.lineCap='round';
+  /* enquanto segura, saem faíscas do alvo */
+  if(a.fx&&!CALMO)for(const n of N){if(n.t>e.t+.2)break;if(n.st!==2)continue;const q=P((n.l-1.5)*lw,0),c=a.cores[n.l];claro(q[0],q[1],s*(.95+.06*Math.sin(pn/70)),c,.55);for(let z=0;z<9;z++){const f=pn/430+z/9,k=f%1,id=Math.floor(f)*9+z,an=azar(id,n.l+1)*TAU;risca(q[0],q[1],an,s*(.5+k*.5),s*(.64+k*.56),s*.06*(1-k)+.4,z%3?c:mistura(c,'#ffffff',.6),1-k)}g.globalAlpha=1}
+  for(let i=e.fx.length-1;i>=0;i--){const f=e.fx[i],m=pn-f.t;if(m>=460||m<0){e.fx.splice(i,1);continue}const l=f.l,u=(l-1.5)*lw,q=P(u,0),c=a.cores[l],cb=mistura(c,'#ffffff',.65),fo=[1,.8,.6][f.j]??1;
+    if(f.n&&m<150){const k=m/150,z=P(u,CALMO?0:Math.max(-s*.6,Math.min(s*1.2,(f.d?-f.d*G.vel:0)*(1-sai(m/60))))),t=s*(CALMO||!a.fx?1:1+.22*sai(k));g.globalAlpha=(1-k)**1.4;nota(g,a,l,z[0],z[1],t,v);g.globalAlpha=(1-k)**2*.6;forma(g,a.forma[l],l,z[0],z[1],t,'#ffffff',null,0,v)}
+    if(a.fx&&!CALMO){const k=sai(m/300),o=Math.max(0,1-m/300);if(o>0){claro(q[0],q[1],s*(.7+.65*k)*(.75+.25*fo),c,o*.8*fo);g.globalAlpha=o;forma(g,a.forma[l],l,q[0],q[1],s*(1.02+.62*k*fo),null,cb,.085*o+.01,v);if(!f.j&&m>50){const o2=Math.max(0,1-(m-50)/330);g.globalAlpha=o2*.45;forma(g,a.forma[l],l,q[0],q[1],s*(1.05+1.05*sai((m-50)/330)),null,c,.04*o2+.006,v)}}
+      const n=[12,9,6][f.j]??12,k2=m/460,e2=sai(k2);for(let z=0;z<n;z++){const an=(z+azar(f.t,z)*.9)/n*TAU,al=.5+azar(z,f.t)*.95*fo,x1=s*(.48+e2*al),qd=s*.3*k2*k2;risca(q[0],q[1]+qd,an,x1,x1+s*(.16+.12*azar(z,l))*(1-k2),s*(.05+.03*azar(l,z+f.t))*(1-k2)+.4,z%3?c:cb,(1-k2)**1.2)}}
+    g.globalAlpha=1}
   const cx=v?G.cc:r.x+r.w/2,cy=v?r.y+r.h*a.alt/100:Math.max(r.y+30,Math.min(r.y+r.h-40,G.cc-G.w/2-34)),tx=a.texto/100*Math.min(1,(r.k||1)*1.15);
   const diz=(z,y,t,c)=>{g.font=`700 ${t}px Lexend,system-ui,sans-serif`;g.textAlign='center';g.lineJoin='round';g.lineWidth=t*.16;g.strokeStyle=a.contorno===a.letra?a.fundo:a.contorno;if(a.contorno!==c)g.strokeText(z,cx,y);g.fillStyle=c;g.fillText(z,cx,y)};
   const ja=e.juiz?(pn-e.juiz.t)/550:2;
@@ -174,7 +182,7 @@ class Previa{
   quadro(){const c=this.cv,w=c.clientWidth,h=c.clientHeight;if(!w||!h||!this.dur)return;const d=nitidez();if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
     const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);const e=this.e;e.quieta=this.quieta;let t=this.relogio?this.relogio():CALMO?6:(performance.now()/1000-this.t0)%(this.dur+1.5)-1;
     if(t<this.ult-.2){e.notas.forEach(n=>n.st=0);e.combo=0}this.ult=t;e.t=t;
-    for(const n of e.notas){if(n.t>t)break;if(!n.st){n.st=n.len&&t<n.t+n.len?2:1;if(t-n.t<.3){e.toque[n.l]=performance.now();e.fx.push({l:n.l,t:performance.now(),j:0});e.combo++;e.juiz={s:'Perfeito',t:performance.now()}}}if(n.st===2&&t>n.t+n.len)n.st=1}
+    for(const n of e.notas){if(n.t>t)break;if(!n.st){n.st=n.len&&t<n.t+n.len?2:1;if(t-n.t<.3){e.toque[n.l]=performance.now();e.fx.push({l:n.l,t:performance.now(),j:0,n:!n.len});e.combo++;e.juiz={s:'Perfeito',t:performance.now()}}}if(n.st===2&&t>n.t+n.len){n.st=1;if(t-n.t-n.len<.3)e.fx.push({l:n.l,t:performance.now(),j:0})}}
     for(let l=0;l<4;l++)e.baixo[l]=e.notas.some(n=>n.st===2&&n.l===l)?1:0;
     const vt=ap.ori==='baixo'||ap.ori==='cima',k=Math.min(1,Math.max(h/Math.max(innerHeight,500),w/innerWidth,vt?w/ap.larg*.62:0));
     desenha(g,{x:0,y:0,w,h,k:this.real?Math.min(1,Math.max(w/innerWidth,h/innerHeight)):k},e)}
