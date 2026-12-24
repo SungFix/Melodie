@@ -77,6 +77,18 @@ function geo(r,a){const v=a.ori==='baixo'||a.ori==='cima',Lm=v?r.h:r.w,C=v?r.w:r
   return{v,lw,s,mg,L,k,cc,w,P,vel:L/(1.55/a.vel),atras:k?-.12*L:-mg-2,seta:(x,y)=>Math.max(0,Math.min(3,Math.floor(((v?x:y)-cc)/lw+2)))}}
 
 /* e = {t, lin (linhas do compasso, em segundos), notas, baixo[4], toque[4], fx[], juiz, combo, conta} */
+/* Nota comprida: uma cápsula que envolve a peça e vai até o fim da nota. A largura vem do formato e o acabamento é o mesmo da peça,
+   então serve para qualquer skin, virada para qualquer lado. */
+const LARG={barra:.7,quadrado:.58,botao:.58,losango:.6,estrela:.6,seta:.59,seta2:.61,hexagono:.59,triangulo:.61};
+function comprida(g,a,l,P,u,d1,d2,s,lw,segura,pn){const w=Math.min(s*(LARG[a.forma[l]]||.57),lw*.485),df=Math.max(d1,d2-w*.55),p=P(u,d1),q=P(u,df),far=P(u,Math.max(df,d1+1)),an=Math.atan2(far[1]-p[1],far[0]-p[0]),c=a.cores[l],e=a.estilo[l],ct=a.contorno;
+  const cap=k=>{const x=new Path2D(),r1=(w-k)*p[2],r2=(w-k)*q[2];if(r2<=0||r1<=0)return x;x.arc(p[0],p[1],r1,an+Math.PI/2,an+Math.PI*1.5);x.arc(q[0],q[1],r2,an-Math.PI/2,an+Math.PI/2);x.closePath();return x};
+  const deg=(m,f)=>{const z=g.createLinearGradient(p[0],p[1],q[0]+Math.cos(an),q[1]+Math.sin(an));z.addColorStop(0,m);z.addColorStop(1,f);return z},tr=(x,k,cor)=>{g.lineWidth=k*s*p[2];g.strokeStyle=cor;g.stroke(x)},fd=mistura(a.pista,ct,.35),on=segura?.24+(CALMO?0:.05*Math.sin(pn/70)):0,b=cap(s*.03);
+  g.lineJoin='round';
+  if(e==='neon'){const o=g.globalAlpha;g.globalAlpha=o*.14;tr(b,.2,c);g.globalAlpha=o;g.fillStyle=deg(mistura(fd,c,.2+on),mistura(fd,c,.1+on));g.fill(b);tr(b,.055,c);tr(b,.02,mistura(c,'#ffffff',.7));return}
+  tr(b,.13,ct);
+  if(e==='vazada'){g.fillStyle=deg(mistura(fd,c,.12+on),mistura(fd,c,.06+on));g.fill(b);tr(b,.075,c);return}
+  g.fillStyle=e==='lisa'?mistura(fd,c,.42+on):deg(mistura(fd,c,.46+on),mistura(fd,c,.26+on));g.fill(b);tr(b,.06,e==='lisa'?c:mistura(c,'#ffffff',.12));
+  if(e==='brilho'||e==='relevo'){const x=g.globalAlpha;g.save();g.clip(b);g.globalAlpha=x*(e==='brilho'?.3:.13);const nx=-Math.sin(an),ny=Math.cos(an),sg=nx>0||(!nx&&ny>0)?-1:1,k=w*.62;g.strokeStyle='#ffffff';g.lineCap='round';g.lineWidth=w*(e==='brilho'?.2:.13)*p[2];g.beginPath();g.moveTo(p[0]+nx*sg*k*p[2],p[1]+ny*sg*k*p[2]);g.lineTo(q[0]+nx*sg*k*q[2],q[1]+ny*sg*k*q[2]);g.stroke();g.restore()}}
 function desenha(g,r,e,a=ap){
   const G=geo(r,a),{P,lw,s,L,v}=G,pn=performance.now(),pol=(cor,u1,u2,d1,d2)=>{const p=[P(u1,d1),P(u2,d1),P(u2,d2),P(u1,d2)];g.fillStyle=cor;g.beginPath();p.forEach(q=>g.lineTo(q[0],q[1]));g.closePath();g.fill()};
   g.save();g.beginPath();g.rect(r.x,r.y,r.w,r.h);g.clip();
@@ -92,9 +104,8 @@ function desenha(g,r,e,a=ap){
   const N=e.notas;for(let i=N.length-1;i>=0;i--){const n=N[i],d=(n.t-e.t)*G.vel;if(d>L*1.15||n.t+n.len-e.t<-.45||n.st===1)continue;const u=(n.l-1.5)*lw;
     if(G.k&&d+n.len*G.vel<G.atras)continue;
     g.globalAlpha=n.st===3?.28:1;const d1=n.st===2?0:d,p=P(u,d1);
-    if(n.len){const d2=Math.min(L*1.2,Math.max(d1,(n.t+n.len-e.t)*G.vel)),h=s*.2,q=P(u,d2);
-      for(const[w,c]of[[h,a.contorno],[h*.66,a.cores[n.l]],[h*.2,mistura(a.cores[n.l],'#ffffff',.45)]]){g.fillStyle=c;pol(c,u-w,u+w,d1,d2);g.beginPath();g.arc(q[0],q[1],w*q[2],0,TAU);g.fill()}}
-    if(!(G.k&&d1<G.atras))n.st===2?alvo(g,a,n.l,p[0],p[1],s*(1+.05*Math.sin(pn/40)),true,v):nota(g,a,n.l,p[0],p[1],s*p[2],v);
+    if(n.len)comprida(g,a,n.l,P,u,d1,Math.min(L*1.2,(n.t+n.len-e.t)*G.vel),s,lw,n.st===2,pn);
+    if(!(G.k&&d1<G.atras)){const z=n.len?s*.88:s;n.st===2?alvo(g,a,n.l,p[0],p[1],z*(CALMO?1:1+.04*Math.sin(pn/40)),true,v):nota(g,a,n.l,p[0],p[1],z*p[2],v)}
     g.globalAlpha=1}
   if(a.nevoa){const A=P(0,L),B=P(0,L*(G.k?.55:.78)),t=a.ori==='cima'?a.fundo2:a.ori==='baixo'?a.fundo:mistura(a.fundo,a.fundo2,.5),q=g.createLinearGradient(A[0],A[1],B[0],B[1]);q.addColorStop(0,t);q.addColorStop(1,t+'00');g.fillStyle=q;const z=[A,B];v?g.fillRect(G.cc-G.w/2-8,Math.min(A[1],B[1]),G.w+16,Math.abs(A[1]-B[1])):g.fillRect(Math.min(A[0],B[0]),G.cc-G.w/2-8,Math.abs(A[0]-B[0]),G.w+16)}
   for(let i=e.fx.length-1;i>=0;i--){const f=e.fx[i],k=(pn-f.t)/260;if(k>=1||k<0){e.fx.splice(i,1);continue}if(!a.fx)continue;
