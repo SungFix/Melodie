@@ -21,7 +21,7 @@ const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],f
   async som(l){this.acorda();if(!this.pronto())await new Promise(r=>setTimeout(r,60));if(!this.pronto())return;const H=this.HAR[(this.conta>>2)%4];this.conta=(this.conta|3)+1;this.soa([H[0]-12,H[1],H[2],H[l]+12],.5)},
   vai(l){if(this.indo!==false)return;this.indo=l;this.som(l);if(CALMO||!this.G)return ir(ORDEM[l]);this.sobe(l)},
   /* a linha da opção escolhida segue pista acima, na própria perspectiva: a ponta de baixo corre para o fundo levando a seta e o nome, com um rastro da cor dela.
-     As outras vão em seguida, uma a cada batida, da mais perto para a mais longe. Embaixo fica só o fundo; a tela nova aparece inteira no fim.
+     As outras vão em seguida, uma a cada batida, da mais perto para a mais longe. Enquanto isso o fundo vai ficando transparente, e a tela nova aparece inteira por trás, como uma troca.
      A tela já abre no começo: clicar ou apertar qualquer tecla pula o resto */
   sobe(l){const G=this.G,M=$('menu'),cv=this.cv,W=cv.clientWidth,H=cv.clientHeight,d=cv.width/W,S=G.P((l-1.5)*G.lw,0),ti=M.querySelector('h1'),bot=[0,1,2,3].map(i=>$('m'+i)),cor=ap.cores[l];
     M.style.animation='none';ir(ORDEM[l]);M.hidden=false;M.inert=true;M.style.background='none';$('mTela').style.visibility='hidden';this.e.fx.length=0;
@@ -44,7 +44,7 @@ const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],f
       bot[i].style.transform=`translate(${n[0]-n0[0]}px,${n[1]-n0[1]}px) scale(${n[2]/n0[2]})`;bot[i].style.opacity=1-lim((n[1]<H*.12?1:0)+(k-.75)*4)};
     const passo=pn=>{if(!vivo)return;t0||=pn;const t=pn-t0;if(t>=960)return fim();this.e.fx.length=0;this.liso=true;this.quadro();this.liso=false;bg.setTransform(1,0,0,1,0,0);bg.clearRect(0,0,base.width,base.height);bg.drawImage(cv,0,0);
       c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
-      const f=1-su(lim((t-620)/320));if(f>0){c.globalAlpha=f;const b=c.createLinearGradient(0,0,0,H);b.addColorStop(0,ap.fundo);b.addColorStop(1,ap.fundo2);c.fillStyle=b;c.fillRect(0,0,W,H);
+      const m=lim((t-90)/760),f=1-m*m*(3-2*m);if(f>0){c.globalAlpha=f;const b=c.createLinearGradient(0,0,0,H);b.addColorStop(0,ap.fundo);b.addColorStop(1,ap.fundo2);c.fillStyle=b;c.fillRect(0,0,W,H);
         c.globalAlpha=1}
       for(const z of Z)z.style.transform=f<1?`translateY(${f*22}px)`:'';
       for(let i=0;i<4;i++)if(i!==l)poe(i,t);poe(l,t);ti.style.transform=`translateY(${-su(lim((t-160)/420))*H*.5}px)`;
