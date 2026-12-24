@@ -116,3 +116,5 @@ function partitura(s,i,df,g){s=fase(s,i,df);g??=grupo(s,i);const M=g.filter(k=>s
 
 /* Trecho usado só nas prévias da pista (menu, opções e mover informações). Não aparece em nenhuma lista. */
 const DEMO=limpa({id:'demonstra',t:'Nome da música',a:'Artista',bpm:112,bars:8,tr:[{i:'pia',v:80,ev:[],ch:[0,1,2,3,4,5,6,7].flatMap(b=>[[0,0,1],[2,1,1],[4,2,1],[5,3,7],[9,-1,1],[14,b%2?2:0,1]].map(([p,l,d])=>[b*16+p,l<0?(3+b)%4+ladoQ((3+b)%4,b%2?1:-1):(l+b)%4,d]))}]});
+/* Prévia da aba de skins: todo compasso tem notas comuns, uma comprida e um toque ao lado, passando por todas as colunas */
+const VITRINE=limpa({id:'vitrine1',t:'Skins',a:'',bpm:116,bars:8,tr:[{i:'pia',v:80,ev:[],ch:[0,1,2,3,4,5,6,7].flatMap(b=>{const l=[0,3,1,2][b%4],q=ladoQ(l,b%4===0||b%4===2?1:-1),p=b*16;return[[p,(l+2)%4,1],[p+2,(l+q+4)%4,1],[p+4,l,8],[p+9,l+q,1],[p+14,(l+2)%4,1]]})}]});

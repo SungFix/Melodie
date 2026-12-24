@@ -9,7 +9,7 @@ function ir(k){const T=TELAS[k];tela=T?T[1]:'menu';pararOuvir();menuB(false);if(
   if(T){const l=k==='publicar'?1:ORDEM.indexOf(k),c=el('canvas'),d=nitidez(),g=c.getContext('2d');c.width=c.height=34*d;c.setAttribute('aria-hidden','true');g.scale(d,d);nota(g,{...ap,forma:Array(4).fill('seta')},l,17,17,26);$('tN').replaceChildren(c,T[0])}
   scrollTo(0,0);
   if(tela==='bib'){aba=k==='catalogo'?'geral':'minhas';$('bib').className=aba==='geral'?'cat':'';$('busca').value='';sel=null;lista()}
-  if(tela==='pub')Publica.abre();if(tela==='edi')Ed.campos();if(tela==='apa'){pvA.musica(DEMO,0,'normal');controles()}if(tela==='menu')Menu.abre()}
+  if(tela==='pub')Publica.abre();if(tela==='edi')Ed.campos();if(tela==='apa')controles();if(tela==='menu')Menu.abre()}
 const sobeTela=()=>ir(tela==='pub'?'catalogo':'menu');$('volta0').onclick=sobeTela;
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&tela!=='menu'&&tela!=='edi'&&Jogo.modo==='fora'&&!document.querySelector('dialog[open]')&&$('fB').hidden&&!e.target.matches?.('input'))sobeTela()});
 
@@ -117,8 +117,10 @@ Acoes.nova=async()=>{if(await pergunta('Começar outra música?','O que não foi
 {let r;try{r=limpa(guarda.get('rascunho',null))}catch{r=Ed.nova()}Ed.abre(r);Ed.verSetas(Ed.setas)}
 
 /* aparência */
-let abaA='tema',lado=-1;
-/* escolha de skin: primeiro de quem é (todas ou uma direção), depois formato e acabamento */
+let abaA='tema',lado=-1,parte='forma';
+/* partes da skin: [nome, opções, aviso curto] */
+const PARTES={forma:['Formato',FORMAS],estilo:['Acabamento',ESTILOS],longa:['Comprida',LONGAS,'Como fica a nota que você segura.'],junta:['Toque ao lado',JUNTAS,'A nota que se toca enquanto segura a comprida.']};
+/* escolha de skin: primeiro de quem é (todas ou uma direção), depois a parte da nota. Só as opções da parte aberta aparecem */
 function skins(){
   const C=el('div',{className:'skins'}),ND=['Esquerda','Baixo','Cima','Direita'],
   pinta=(l,f,e,z)=>{const c=el('canvas'),d=Math.max(2,devicePixelRatio||1);c.width=c.height=z*d;c.style.cssText='width:'+z+'px;height:'+z+'px';c.setAttribute('aria-hidden','true');const g=c.getContext('2d');g.scale(d,d);const F=[...ap.forma],E=[...ap.estilo];if(f)F[l]=f;if(e)E[l]=e;nota(g,{...ap,forma:F,estilo:E},l,z/2,z/2,z*(F[l]==='barra'?.62:.74));return c},
@@ -131,13 +133,13 @@ function skins(){
   bt=(ch,n,on,f,...x)=>{const b=el('button',{onclick:f},...x,el('span',{textContent:n}));b.dataset.k=ch;b.setAttribute('aria-pressed',on);return b},
   monta=foco=>{const l=lado<0?0:lado;C.replaceChildren(
       el('div',{className:'quem'},bt('q-1','Todas',lado<0,()=>{lado=-1;monta('q-1')},el('i',{},...[0,1,2,3].map(i=>pinta(i,0,0,20)))),...[0,1,2,3].map(i=>bt('q'+i,ND[i],lado===i,()=>{lado=i;monta('q'+i)},pinta(i,0,0,40)))),
-      el('h3',{textContent:'Formato'}),el('div',{className:'grade'},...Object.keys(FORMAS).map(f=>bt('forma'+f,FORMAS[f],tem('forma',f),()=>poe('forma',f),pinta(l,f,0,52)))),
-      el('h3',{textContent:'Acabamento'}),el('div',{className:'grade'},...Object.keys(ESTILOS).map(e=>bt('estilo'+e,ESTILOS[e],tem('estilo',e),()=>poe('estilo',e),pinta(l,0,e,52)))),
-      el('h3',{textContent:'Nota comprida'}),el('div',{className:'grade'},...Object.keys(LONGAS).map(t=>bt('longa'+t,LONGAS[t],tem('longa',t),()=>poe('longa',t),pintaL(l,t)))),
-      el('h3',{textContent:'Toque junto da comprida'}),el('div',{className:'grade'},...Object.keys(JUNTAS).map(t=>bt('junta'+t,JUNTAS[t],tem('junta',t),()=>poe('junta',t),pintaJ(l,t)))));
+      el('div',{className:'partes',role:'group'},...Object.keys(PARTES).map(k=>{const b=el('button',{textContent:PARTES[k][0],onclick:()=>{parte=k;monta('parte'+k)}});b.dataset.k='parte'+k;b.setAttribute('aria-pressed',k===parte);return b})),
+      ...(PARTES[parte][2]?[el('p',{className:'dica',textContent:PARTES[parte][2]})]:[]),
+      el('div',{className:'grade g-'+parte},...Object.entries(PARTES[parte][1]).map(([o,n])=>bt(parte+o,n,tem(parte,o),()=>poe(parte,o),parte==='forma'?pinta(l,o,0,56):parte==='estilo'?pinta(l,0,o,64):parte==='longa'?pintaL(l,o):pintaJ(l,o)))));
     if(foco)C.querySelector('[data-k="'+foco+'"]')?.focus({preventScroll:true})};
   monta();return C}
 function controles(){
+  if(tela==='apa')pvA.musica(abaA==='notas'?VITRINE:DEMO,0,'dificil');
   const C=$('ctl'),muda=(k,v)=>{ap[k]=v;guarda.set('ap',ap)},un={larg:' px',vel:'×',alt:'%',tam:'%',incl:'%',opac:'%',dist:'%',vao:'%',texto:'%',vol:'%',amb:'%',foco:'%',sinc:' ms',borda:' px',pos:''};
   const bar=(k,n)=>{const o=el('output'),p=()=>o.textContent=(k==='vel'?ap[k].toFixed(1).replace('.',','):ap[k])+un[k],i=el('input',{type:'range',id:'a_'+k,min:FAIXAS[k][0],max:FAIXAS[k][1],step:k==='vel'?.1:k==='larg'||k==='sinc'?10:1,value:ap[k]});i.oninput=()=>{muda(k,+i.value);p();if(k==='vol'&&Som.out)Som.out.gain.value=ap.vol/100};p();return el('label',{htmlFor:i.id},el('span',{textContent:n}),i,o)};
   const sim=(k,n)=>{const i=el('input',{type:'checkbox',id:'a_'+k,checked:ap[k]});i.onchange=()=>muda(k,i.checked);return el('label',{htmlFor:i.id,className:'sim'},el('span',{textContent:n}),i)};
@@ -152,8 +154,7 @@ function controles(){
     sec('Cores',el('div',{className:'tintas'},...['Seta esquerda','Seta baixo','Seta cima','Seta direita'].map((n,i)=>cor(n,()=>ap.cores[i],v=>ap.cores[i]=v,'s'+i)),...[['pista','Pista'],['faixa','Coluna alternada'],['linha','Linhas'],['alvo','Alvo'],['contorno','Contorno'],['letra','Textos'],['fundo','Fundo em cima'],['fundo2','Fundo embaixo']].map(([k,n])=>cor(n,()=>ap[k],v=>ap[k]=v,k)))),
     sec('Guardar e trocar',el('div',{className:'opc'},el('button',{textContent:'Copiar aparência',onclick:async()=>mostraCodigo('Código da aparência','Mande para alguém usar a sua pista.',await empacota('PISTA1',ap))}),el('button',{textContent:'Colar aparência',onclick:()=>janela({t:'Colar aparência',m:'Cole o código de uma pista.',x:'',edita:1,b:[['Usar',async v=>{const n=limpaAp(await desempacota('PISTA1',v));ap={...n,teclas:ap.teclas,sinc:ap.sinc,vol:ap.vol,amb:ap.amb,treino:ap.treino};guarda.set('ap',ap);controles();return true},1],['Cancelar',null]]})}),el('button',{textContent:'Voltar ao padrão',onclick:async()=>{if(await pergunta('Voltar ao padrão?','A aparência atual se perde. Copie o código antes se quiser guardar.','Voltar')){ap=limpaAp(null);guarda.set('ap',ap);controles()}}})))],
    notas:[
-    sec('Skin das notas',skins(),bar('tam','Tamanho das notas')),
-    sec('Direção das notas',op('ori',[['baixo','Descem'],['cima','Sobem'],['esq','Vão para a esquerda'],['dir','Vão para a direita']]))],
+    sec('Skins',skins()),sec('Tamanho e direção',bar('tam','Tamanho das notas'),op('ori',[['baixo','Descem'],['cima','Sobem'],['esq','Vão para a esquerda'],['dir','Vão para a direita']]))],
    pista:[
     sec('Pista',bar('larg','Largura'),bar('pos','Posição na tela'),bar('incl','Inclinação 3D'),bar('vel','Velocidade'),bar('dist','Distância da borda'),bar('vao','Espaço entre as colunas'),bar('opac','Opacidade da pista'),bar('borda','Linha nas laterais'))],
    placar:[
