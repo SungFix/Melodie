@@ -11,6 +11,8 @@ const Hud={
     const coluna=(L,x,y,z,meio)=>{const m=L.map(k=>med(k,z)),g=10*z;if(meio)y=(H-m.reduce((a,b)=>a+b[1]+g,-g))/2;L.forEach((k,i)=>{o[k]=[x,y,z,1];y+=m[i][1]+g})};
     const linha=(L,x,y,lim,zm,meio)=>{const t=L.reduce((a,k)=>a+med(k,1)[0],0),g=8,z=Math.max(.5,Math.min(zm,(lim-g*(L.length-1))/t));let h=0;const m=L.map(k=>med(k,z));if(meio)x=(W-m.reduce((a,b)=>a+b[0]+g,-g))/2;L.forEach((k,i)=>{h=Math.max(h,m[i][1])});L.forEach((k,i)=>{o[k]=[x,y<0?H+y-h:y+(h-m[i][1])/2,z,1];x+=m[i][0]+g});return h};
     const cima=ap.ori==='baixo';
+    /* o contador da próxima seta fica no meio da pista, que está vazia quando ele aparece */
+    {const z=H<500?.75:1,m=med('prox',z);o.prox=[P.x+(P.w-m[0])/2,P.v?H*.38-m[1]/2:P.y+(P.h-m[1])/2,z,1]}
     if(H>W){const b=cima?W-86:W-24,h=linha(['tempo','precisao','erros'],12,cima?12:-12,b,1);linha(['pontos','mult','energia'],12,cima?20+h:-20-h,b,1);for(const k of['musica','sequencia','andamento'])o[k]=[(W-med(k,.8)[0])/2,H*.3,.8,0]}
     else{const z=H<500?.72:1,e=z*.85;coluna(['musica','pontos','energia','sequencia'],16,14,e);med('mult',e);o.mult=[16+med('pontos',e)[0]+6,o.pontos[1]+(med('pontos',e)[1]-med('mult',e)[1])/2,e,1];
       const L=['tempo','andamento','precisao','erros'];if(P.v&&W-P.x-P.w>=200*z)coluna(L,P.x+P.w+16,0,z,1);else linha(L,0,cima?12:-12,W-560>420?W-560:W-24,.85,1)}
@@ -24,8 +26,8 @@ const Hud={
     if(v){const b=e.getBoundingClientRect();e.classList.toggle('fundo',b.right>P.x&&b.left<P.x+P.w&&b.bottom>P.y&&b.top<P.y+P.h)}},
   guarda(k){const a=this.at[k];ap.hud[this.tipo()][k]=[+a[0].toFixed(4),+a[1].toFixed(4),+a[2].toFixed(2),a[3]];guarda.set('ap',ap)},
 
-  abre(){const s=DEMO,T={hT:s.t,hI:'Guitarra, Normal',hS:'12.350',hX:'×2',hC:'27',hA:'0:42',hZ:'de '+minseg(dura(s)),hF:'64%',hP:'94%',hL:'A',hE:'3'};for(const i in T)$(i).textContent=T[i];
-    $('hX').style.setProperty('--p',.35);$('vida').firstElementChild.style.cssText='width:70%';$('prog').firstElementChild.style.width='64%';this.pv.real=true;this.pv.musica(s,0,'normal');
+  abre(){const s=DEMO,T={hT:s.t,hI:'Guitarra, Normal',hS:'12.350',hX:'×2',hC:'27',hA:'0:42',hZ:'de '+minseg(dura(s)),hF:'64%',hP:'94%',hL:'A',hE:'3',hQ:'4'};for(const i in T)$(i).textContent=T[i];
+    $('hX').style.setProperty('--p',.35);$('hN').style.setProperty('--p',.6);$('vida').firstElementChild.style.cssText='width:70%';$('prog').firstElementChild.style.width='64%';this.pv.real=true;this.pv.musica(s,0,'normal');
     document.body.style.overflow='hidden';$('mP').classList.toggle('alto',this.tipo()==='p'&&ap.ori!=='baixo');this.sel=null;Jogo.mostra('edita');this.lugar();this.pinta();$('mF').focus()},
   fecha(){this.sel=null;this.pinta();Jogo.mostra('fora');document.body.style.overflow='';$('bMexe').focus()},
   escolhe(k){if(this.sel!==k){this.sel=k;this.pinta()}},

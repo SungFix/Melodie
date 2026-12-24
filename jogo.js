@@ -11,6 +11,8 @@ const Jogo={
     this.p?.parar();Object.assign(this,{s,i,df,volta});const ct=this.ct=contagem(s),lead=ct.tam*ct.st;
     this.p=new Tocador(s,0,lead,{foco:this.g=grupo(s,i)});this.q={pts:0,combo:0,max:0,hit:[0,0,0,0],acc:0,vida:50,mudo:false,fim:false};
     Object.assign(this.e,{mapa:rolagem(s),lin:linhas(s),notas:partitura(s,i,df),combo:0,juiz:null,conta:''});this.e.baixo.fill(0);this.e.fx.length=0;this.dur=dura(s);
+    /* esperas: trechos de três segundos ou mais sem seta, do fim da última até a próxima */
+    this.esp=[];{let f=0;for(const n of this.e.notas){if(n.t-f>=3)this.esp.push([f,n.t]);f=Math.max(f,n.t+n.len)}}this.proxima(-1);
     contaBips(ct,ct.st,this.p.t0-lead);
     document.activeElement?.blur();document.body.style.overflow='hidden';
     this.seg='';$('hZ').textContent='de '+minseg(this.dur);this.nome=nomeFaixa(s,i)+', '+DIF[df].n;$('hT').textContent=$('uT').textContent=s.t;$('hI').textContent=$('uI').textContent=this.nome;$('uC').replaceChildren(capa(s,64));
@@ -29,7 +31,10 @@ const Jogo={
     for(const n of this.e.notas){if(n.t>t+w)break;if(!n.st&&n.l===l&&Math.abs(n.t-t)<=w)return this.acerto(n,t-n.t)}
     if((this.df==='dificil'||this.df==='extremo')&&t>0){this.q.vida=Math.max(1,this.q.vida-2);this.placar()}},
   solta(l){this.e.baixo[l]=0},
-  anda(t){const q=this.q,w=.135*DIF[this.df].jan;
+  /* contador da próxima seta: só aparece nas esperas longas; nos três últimos segundos ele pulsa */
+  proxima(t){const w=this.esp.find(x=>t>=x[0]+.35&&t<x[1]),c=Hud.el('prox').classList;c.toggle('on',!!w);if(!w){this.falta=0;return}const r=w[1]-t,n=Math.ceil(r);c.toggle('leve',r<1.3);$('hN').style.setProperty('--p',(r/(w[1]-w[0])).toFixed(3));
+    if(n!==this.falta){this.falta=n;$('hQ').textContent=n;if(n<4&&!CALMO)$('hN').animate([{transform:'scale(1.16)'},{transform:'none'}],{duration:320,easing:'ease-out'})}},
+  anda(t){this.proxima(t);const q=this.q,w=.135*DIF[this.df].jan;
     for(const n of this.e.notas){if(n.t>t+.2)break;
       if(!n.st){if(t-n.t>w){n.st=3;this.erro();if(q.fim)return}}
       else if(n.st===2){if(t>=n.t+n.len){n.st=1;q.pts+=100;this.e.fx.push({l:n.l,t:performance.now(),j:0});this.placar()}else if(!this.e.baixo[n.l]){if(t>n.t+n.len-.14)n.st=1;else{n.st=3;this.erro(false);if(q.fim)return}}}}

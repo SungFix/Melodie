@@ -18,7 +18,7 @@ const TEMAS={
   'Preto e branco':{cores:['#ffffff','#bdbdbd','#bdbdbd','#ffffff'],fundo:'#000000',fundo2:'#000000',pista:'#0e0e0e',faixa:'#171717',linha:'#333333',alvo:'#777777',contorno:'#000000',letra:'#ffffff'}};
 const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,100],dist:[3,40],vao:[0,40],opac:[0,100],borda:[0,12],texto:[50,180],alt:[10,90],sinc:[-200,300],vol:[0,100],amb:[0,200],foco:[0,100]};
 const OPC={ori:['baixo','cima','esq','dir']};
-const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Energia',sequencia:'Sequência',tempo:'Tempo',andamento:'Andamento',precisao:'Precisão',erros:'Erros'};
+const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Energia',sequencia:'Sequência',tempo:'Tempo',andamento:'Andamento',precisao:'Precisão',erros:'Erros',prox:'Próxima seta'};
 const FORMAS={seta:'Seta',seta2:'Seta cheia',setaclas:'Seta clássica',setafina:'Seta fina',setared:'Seta redonda',setacurta:'Seta curta',setalonga:'Seta longa',setalarga:'Seta larga',setafiada:'Seta afiada',setacurva:'Seta curvada',setatraco:'Seta de traço',setalanca:'Lança',
   setadupla:'Seta de duas pontas',setabarra:'Seta com base',setacauda:'Seta com cauda',setapart:'Seta partida',setapixel:'Seta pixel',setaveloz:'Seta veloz',divisa:'Divisa',dupla:'Divisa dupla',tripla:'Divisa tripla',triangulo:'Triângulo',dardo:'Dardo',placa:'Placa',cunha:'Cunha',semicirculo:'Semicírculo',gota:'Gota',
   disco:'Disco com seta',botao:'Botão com seta',losaseta:'Losango com seta',hexaseta:'Hexágono com seta',circulo:'Círculo',losango:'Losango',quadrado:'Quadrado',hexagono:'Hexágono',barra:'Barra',cruz:'Cruz',rosca:'Rosca',estrela:'Estrela',coracao:'Coração',raio:'Raio',gema:'Gema',
