@@ -20,8 +20,8 @@ const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],f
     const f=()=>this.soa([this.HAR[(this.conta++>>2)%4][l]],.62);if(this.pronto())return f();this.acorda();setTimeout(()=>{if(this.foco===l&&tela==='menu'&&this.indo===false&&this.pronto())f()},60)},
   async som(l){this.acorda();if(!this.pronto())await new Promise(r=>setTimeout(r,60));if(!this.pronto())return;const H=this.HAR[(this.conta>>2)%4];this.conta=(this.conta|3)+1;this.soa([H[0]-12,H[1],H[2],H[l]+12],.5)},
   vai(l){if(this.indo!==false)return;this.indo=l;this.som(l);if(CALMO||!this.G)return ir(ORDEM[l]);this.sobe(l)},
-  /* a coluna escolhida acende, vem para a frente e sobe até sair, levando a seta e o nome dela; pela abertura já aparece a tela nova.
-     Depois as outras colunas sobem também, e a seta reaparece ao lado do título.
+  /* a coluna escolhida acende, vem para a frente e sobe até sair, levando a seta e o nome dela, e puxa as outras logo atrás.
+     Embaixo fica só o fundo, com uma luz da cor dela; a tela nova aparece inteira, de uma vez, quando as colunas já saíram.
      A tela já abre no começo: clicar ou apertar qualquer tecla pula o resto */
   sobe(l){const G=this.G,M=$('menu'),cv=this.cv,W=cv.clientWidth,H=cv.clientHeight,d=cv.width/W,S=G.P((l-1.5)*G.lw,0),ti=M.querySelector('h1'),bot=[0,1,2,3].map(i=>$('m'+i)),cor=ap.cores[l];
     M.style.animation='none';ir(ORDEM[l]);M.hidden=false;M.inert=true;M.style.background='none';$('mTela').style.visibility='hidden';this.e.fx.length=0;
@@ -30,19 +30,21 @@ const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],f
     /* bordas das colunas, em linha reta de cima a baixo da tela */
     const X=[0,1,2,3,4].map(i=>{const a=G.P((i-2)*G.lw,0),b=G.P((i-2)*G.lw,G.L*.5),k=(b[0]-a[0])/(b[1]-a[1]);return y=>a[0]+(y-a[1])*k}),fora=60;
     const col=i=>{c.beginPath();c.moveTo(X[i](-fora),-fora);c.lineTo(X[i+1](-fora),-fora);c.lineTo(X[i+1](H),H);c.lineTo(X[i](H),H);c.closePath()};
-    const lim=k=>Math.max(0,Math.min(1,k)),cai=k=>k*k*k,su=k=>k<.5?4*k*k*k:1-(2-2*k)**3/2;let t0=0,vivo=true,pop=false;
+    const lim=k=>Math.max(0,Math.min(1,k)),su=k=>k<.5?4*k*k*k:1-(2-2*k)**3/2;let t0=0,vivo=true,pop=false;
     const pousa=()=>{if(pop)return;pop=true;al.style.opacity='';al.animate([{transform:'scale(0)'},{transform:'scale(1.3)',offset:.6},{transform:'none'}],{duration:260,easing:'ease-out'})};
-    const fim=()=>{if(!vivo)return;vivo=false;removeEventListener('pointerdown',fim,true);removeEventListener('keydown',fim,true);M.hidden=tela!=='menu';M.inert=false;M.style.animation=M.style.background=ti.style.transform=$('mTela').style.visibility='';for(const b of bot)b.style.transform=b.style.transition='';for(const z of Z)if(z.hidden)z.style.animation='';pousa()};
+    const fim=()=>{if(!vivo)return;vivo=false;removeEventListener('pointerdown',fim,true);removeEventListener('keydown',fim,true);M.hidden=tela!=='menu';M.inert=false;M.style.animation=M.style.background=ti.style.transform=$('mTela').style.visibility='';for(const b of bot)b.style.transform=b.style.transition='';for(const z of Z){z.style.transform='';if(z.hidden)z.style.animation=''}pousa()};
     addEventListener('pointerdown',fim,true);addEventListener('keydown',fim,true);for(const b of bot)b.style.transition='none';
-    const poe=(i,t)=>{const eu=i===l,ap_=Math.sin(Math.PI*lim(t/140)),q=eu?su(lim((t-110)/520)):cai(lim((t-560-Math.abs(i-l)*70)/380)),z=eu?1+.05*lim((t-60)/160):1,dy=(eu?ap_*7:0)-q*(H+fora),m=(X[i](H)+X[i+1](H))/2;if(q>=1){bot[i].style.transform=`translateY(${-H*2}px)`;return}
+    const poe=(i,t)=>{const eu=i===l,ap_=Math.sin(Math.PI*lim(t/140)),q=su(lim((t-(eu?90:150+Math.abs(i-l)*75))/(eu?480:460))),z=eu?1+.05*lim((t-60)/160):1,dy=(eu?ap_*7:0)-q*(H+fora),m=(X[i](H)+X[i+1](H))/2;if(q>=1){bot[i].style.transform=`translateY(${-H*2}px)`;return}
       c.save();c.translate(m,dy);c.scale(z,1);c.translate(-m,0);col(i);c.fillStyle=ap.fundo;c.fill();c.save();c.clip();c.drawImage(base,0,0,W,H);
       if(eu){const b=c.createLinearGradient(0,H,0,0);b.addColorStop(0,cor+'b0');b.addColorStop(1,cor+'20');c.globalAlpha=lim(t/70);c.fillStyle=b;c.fillRect(-W,-fora,W*3,H+fora);c.globalAlpha=1}c.restore();
       c.strokeStyle=ap.linha;c.lineWidth=ap.borda||1;col(i);c.stroke();if(eu)nota(c,A,l,S[0],S[1],G.s*(1+.08*ap_));c.restore();bot[i].style.transform=`translateY(${dy}px) scale(${z})`};
-    const passo=pn=>{if(!vivo)return;t0||=pn;const t=pn-t0;if(t>=1160)return fim();this.e.toque[l]=-9e9;this.quadro();bg.setTransform(1,0,0,1,0,0);bg.clearRect(0,0,base.width,base.height);bg.drawImage(cv,0,0);
+    const passo=pn=>{if(!vivo)return;t0||=pn;const t=pn-t0;if(t>=920)return fim();this.e.toque[l]=-9e9;this.quadro();bg.setTransform(1,0,0,1,0,0);bg.clearRect(0,0,base.width,base.height);bg.drawImage(cv,0,0);
       c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
-      const f=1-lim((t-560)/300);if(f>0){c.save();c.globalAlpha=f;c.beginPath();c.rect(0,0,W,H);c.moveTo(X[0](0),0);c.lineTo(X[4](0),0);c.lineTo(X[4](H),H);c.lineTo(X[0](H),H);c.closePath();c.clip('evenodd');c.drawImage(base,0,0,W,H);c.restore()}
-      for(let i=0;i<4;i++)if(i!==l)poe(i,t);poe(l,t);ti.style.transform=`translateY(${-cai(lim((t-480)/360))*H*.5}px)`;
-      if(t>820)pousa();requestAnimationFrame(passo)};
+      const f=1-su(lim((t-560)/340));if(f>0){c.globalAlpha=f;const b=c.createLinearGradient(0,0,0,H);b.addColorStop(0,ap.fundo);b.addColorStop(1,ap.fundo2);c.fillStyle=b;c.fillRect(0,0,W,H);
+        const o=c.createLinearGradient(0,H,0,H*.1);o.addColorStop(0,cor+'55');o.addColorStop(1,cor+'00');c.globalAlpha=lim((t-90)/200)*(1-lim((t-330)/230));col(l);c.fillStyle=o;c.fill();c.globalAlpha=1}
+      for(const z of Z)z.style.transform=f<1?`translateY(${f*22}px)`:'';
+      for(let i=0;i<4;i++)if(i!==l)poe(i,t);poe(l,t);ti.style.transform=`translateY(${-su(lim((t-160)/420))*H*.5}px)`;
+      if(t>760)pousa();requestAnimationFrame(passo)};
     passo(performance.now())}
 };
 ORDEM.forEach((k,l)=>{const b=$('m'+l);b.onclick=()=>Menu.vai(l);b.onpointerenter=e=>{if(e.pointerType==='mouse')Menu.passa(l)};b.onpointerleave=()=>{if(Menu.foco===l)Menu.foco=-1};b.onfocus=()=>{if(b.matches(':focus-visible'))Menu.passa(l)};b.onblur=()=>{if(Menu.foco===l)Menu.foco=-1}});
