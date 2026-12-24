@@ -43,6 +43,13 @@ async function desempacota(pre,s){s=s.replace(/\s/g,'');if(!s.startsWith(pre+'.'
     let tot=0;const ps=[];for(;;){const{done,value}=await rd.read();if(done)break;tot+=value.length;if(tot>4e6)throw 0;ps.push(value)}
     return JSON.parse(await new Blob(ps).text())}catch{throw Error('O código está incompleto ou estragado. Copie de novo, do começo ao fim.')}}
 
+/* código de uma música. O NOTAS2 guarda as notas em colunas (distância, altura e duração separadas), que compactam umas quatro vezes melhor;
+   os códigos NOTAS1, mais antigos, continuam valendo */
+const CODIGO=/NOTAS[12]\.[\w-]+/g;
+async function codMus(s){const col=l=>{let p=0,n=0;const A=[],B=[],C=[];for(const e of l){const a=Math.round(e[0]*12);A.push(a-p);p=a;B.push(e[1]-n);n=e[1];C.push(Math.round(e[2]*12))}return[A,B,C]};return empacota('NOTAS2',{...s,tr:s.tr.map(x=>({...x,ev:col(x.ev),ch:col(x.ch)}))})}
+async function decMus(v){v=String(v).trim();if(!v.startsWith('NOTAS2.'))return limpa(await desempacota('NOTAS1',v));const o=await desempacota('NOTAS2',v),des=c=>{if(!Array.isArray(c)||c.length!==3||!c.every(Array.isArray))return[];let p=0,n=0;return c[0].slice(0,3000).map((d,i)=>[Q((p+=+d)/12),n+=+c[1][i],Q(c[2][i]/12)])};
+  if(!Array.isArray(o?.tr))throw Error('Isto não é uma música deste jogo.');return limpa({...o,tr:o.tr.map(x=>({...x,ev:des(x?.ev),ch:des(x?.ch)}))})}
+
 /* Setas a partir do som. Junta as notas de uma ou mais faixas em toques, dá a cada toque um peso musical
    (tempo forte, duração, acorde, mudança de nota) e desenha as setas seguindo o sobe e desce de cada faixa.
    Compassos iguais recebem setas iguais, para o refrão e o riff poderem ser aprendidos. */

@@ -27,7 +27,7 @@ Depois abra http://localhost:8000.
 
 ## Catálogo
 
-No Claude, o catálogo usa o banco de dados de lá. No site, cada música publicada é uma issue deste repositório com o título começando em `[música]` e o código no texto: qualquer pessoa joga sem conta, e quem publica precisa de uma conta do GitHub. Para tirar uma música, feche a issue. Para pôr uma em destaque, dê a ela a etiqueta `destaque`.
+No Claude, o catálogo usa o banco de dados de lá. No site, as músicas publicadas ficam em issues deste repositório, com o título começando em `[música]` e o código de uma ou mais músicas no texto: qualquer pessoa joga sem conta, e quem publica precisa de uma conta do GitHub. Para tirar uma música, feche a issue. Para pôr uma em destaque, dê a ela a etiqueta `destaque`.
 
 Dá para trocar isso por um projeto do Supabase, em que ninguém precisa de conta:
 

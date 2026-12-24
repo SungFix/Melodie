@@ -50,11 +50,11 @@ begin
     or length(trim(coalesce(nova->>'t',''))) not between 1 and 60 or length(trim(coalesce(nova->>'a',''))) not between 1 and 40
     or jsonb_array_length(nova->'tr') not between 1 and 32 then raise exception 'Isto não é uma música deste jogo.' using errcode='P0001'; end if;
   if octet_length(nova::text)>400000 then raise exception 'A música é grande demais para o catálogo.' using errcode='P0001'; end if;
-  perform privado.limite(q,'publicar',20,interval '1 hour'); perform privado.limite(privado.origem(),'publicar',30,interval '1 hour');
+  perform privado.limite(q,'publicar',80,interval '1 hour'); perform privado.limite(privado.origem(),'publicar',80,interval '1 hour');
   select exists(select 1 from public.musicas where dono=q and musica=mid) into existe;
   if not existe then
-    if (select count(*) from public.musicas where dono=q)>=30 then raise exception 'Cada pessoa pode ter até 30 músicas no catálogo. Tire uma para publicar outra.' using errcode='P0001'; end if;
-    perform privado.limite(privado.origem(),'nova',12,interval '1 day');
+    if (select count(*) from public.musicas where dono=q)>=60 then raise exception 'Cada pessoa pode ter até 60 músicas no catálogo. Tire uma para publicar outra.' using errcode='P0001'; end if;
+    perform privado.limite(privado.origem(),'nova',60,interval '1 day');
   end if;
   insert into public.musicas(dono,musica,titulo,autor,dados,familias,segundos,bpm)
     values(q,mid,trim(nova->>'t'),trim(nova->>'a'),nova,coalesce(fams[1:12],'{}'),least(greatest(coalesce(seg,0),0),7200),case when jsonb_typeof(nova->'bpm')='number' then least(greatest((nova->>'bpm')::numeric,0),400)::int else 0 end)

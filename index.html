@@ -40,13 +40,14 @@
 </main>
 
 <main id="pub" hidden>
-  <section><h2>Escolha a música</h2><label class="busca" data-ic="lupa" hidden><input id="pbQ" type="search" placeholder="Buscar nas suas músicas" aria-label="Buscar nas suas músicas"></label><div id="pbL"></div><div class="opc"><button id="pbN" data-ic="editar"><span>Criar no editor</span></button><button id="pbI" data-ic="importar"><span>Importar</span></button><button id="pbC" data-ic="codigo"><span>Usar código</span></button></div></section>
+  <section><h2>Escolha a música</h2><label class="busca" data-ic="lupa" hidden><input id="pbQ" type="search" placeholder="Buscar nas suas músicas" aria-label="Buscar nas suas músicas"></label><div id="pbL"></div><button id="pbIr" class="go" data-ic="cima" hidden><span></span></button><div class="opc"><button id="pbN" data-ic="editar"><span>Criar no editor</span></button><button id="pbI" data-ic="importar"><span>Importar</span></button><button id="pbC" data-ic="codigo"><span>Usar código</span></button></div></section>
   <section class="folha" id="pbF" hidden>
     <canvas id="pvPub" role="img" aria-label="Prévia da pista com a música escolhida"></canvas>
     <form id="pbD" novalidate><div class="cab"><div id="pbCapa"></div><p id="pbInfo"></p></div>
       <label for="pbT">Nome da música</label><input id="pbT" maxlength="60" autocomplete="off"><label for="pbA">Artista</label><input id="pbA" maxlength="40" placeholder="Anônimo">
       <p class="rot">Instrumentos para jogar</p><div id="pbG"></div>
       <p id="pbM" aria-live="polite"></p><button class="go" id="pbOk"></button><p class="nota">Aparece para todo mundo que abrir o jogo. Publique só músicas suas.</p></form>
+    <div id="pbV" hidden></div>
     <div id="pbR" hidden tabindex="-1"></div>
   </section>
 </main>
