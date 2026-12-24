@@ -86,10 +86,18 @@ function geo(r,a){const v=a.ori==='baixo'||a.ori==='cima',Lm=v?r.h:r.w,C=v?r.w:r
 const LARG={barra:.7,quadrado:.58,botao:.58,losango:.6,estrela:.6,seta:.59,seta2:.61,hexagono:.59,triangulo:.61};
 /* outros desenhos para a nota comprida. Todos saem de trás da peça, são mais estreitos que ela e terminam no ponto certo do fim.
    O que se repete (blocos, contas...) é contado a partir do fim, para correr junto com a pista em vez de tremer. */
+/* contorno do lado de onde o rastro sai: para cada coluna da peça, até onde ela vai. Assim o rastro começa rente à borda
+   e não aparece nos vãos das peças abertas, como a divisa */
+const _perfil=new Map();
+function perfil(t,l,vert,sg){const k=t+l+vert+sg;let v=_perfil.get(k);if(v)return v;const g=document.createElement('canvas').getContext('2d'),c=caminho(t,l,vert),N=24;v=[];
+  for(let i=0;i<=N;i++){const x=(i/N-.5)*1.2;let y=null;for(let j=60;j>0;j--){const q=j/60*.7*sg;if(vert?g.isPointInPath(c,x,q):g.isPointInPath(c,q,x)){y=j/60*.7;break}}v.push([x,y])}
+  const tem=v.filter(z=>z[1]!==null);for(const z of v)if(z[1]===null)z[1]=tem.length?tem.reduce((a,b)=>Math.abs(b[0]-z[0])<Math.abs(a[0]-z[0])?b:a)[1]:0;_perfil.set(k,v);return v}
 function rastro(g,a,l,P,u,d1,d2,s,lw,segura,pn,real){const c=a.cores[l],ct=a.contorno,t=a.longa[l],W=Math.min(s*(LARG[a.forma[l]]||.57),lw*.45),cl=mistura(c,'#ffffff',segura?.6:.4),cor=segura?mistura(c,'#ffffff',.22):mistura(c,a.pista,.12),al=g.globalAlpha;
   const faixa=(w,e1,e2,f,k)=>{const h=w*(k===undefined?1:k),fim=Math.max(e1,e2-h),p=P(u,e1),q=P(u,fim),z=P(u,fim+1),an=Math.atan2(z[1]-q[1],z[0]-q[0]),n=(o,d,m)=>{const x=P(u+m*d,o);return x};if(e2-e1<1)return;g.beginPath();g.moveTo(...n(e1,w,-1));g.lineTo(...n(fim,w,-1));g.arc(q[0],q[1],w*q[2],an-Math.PI/2,an+Math.PI/2,!1);g.lineTo(...n(e1,w,1));g.closePath();g.fillStyle=f;g.fill();return[p,q]};
   const sobe=(passo,sobra,f)=>{const m=real-sobra;for(let k=Math.max(0,Math.ceil((m-d2-passo)/passo));;k++){const d=m-k*passo;if(d<d1+s*.42)break;if(d<=d2+passo)f(d,k)}};
   const luz=(x,y)=>{const p=P(u,d1),q=P(u,Math.max(d2,d1+1)),z=g.createLinearGradient(p[0],p[1],q[0],q[1]);z.addColorStop(0,x);z.addColorStop(1,y);return z};
+  g.save();{const p=P(u,d1),q=P(u,d1+s),vt=a.ori==='baixo'||a.ori==='cima',i=vt?1:0,sg=Math.sign(q[i]-p[i])||-1,z=s*p[2],V=perfil(a.forma[l],l,vt,sg),pt=(x,y)=>vt?[p[0]+x,p[1]+y*sg]:[p[0]+y*sg,p[1]+x],F=4000;
+    g.beginPath();g.lineTo(...pt(-F,F));g.lineTo(...pt(-F,V[0][1]*z));for(const[x,y]of V)g.lineTo(...pt(x*z,(y-.03)*z));g.lineTo(...pt(F,V.at(-1)[1]*z));g.lineTo(...pt(F,F));g.closePath();g.clip()}
   g.lineJoin=g.lineCap='round';
   if(t==='fita'){const w=Math.min(W*.5,s*.2);faixa(w+s*.045,d1,d2+s*.045,ct);faixa(w,d1,d2,cor);faixa(w*.3,d1,d2-w*.7,cl)}
   else if(t==='linha'){const w=s*.055,r=s*.13;faixa(w+s*.04,d1,d2-r,ct);faixa(w,d1,d2-r,cor);const q=P(u,Math.max(d1,d2-r));for(const[k,f]of[[r+s*.04,ct],[r,cl]]){g.beginPath();g.arc(q[0],q[1],k*q[2],0,TAU);g.fillStyle=f;g.fill()}}
@@ -101,7 +109,7 @@ function rastro(g,a,l,P,u,d1,d2,s,lw,segura,pn,real){const c=a.cores[l],ct=a.con
   else if(t==='eco'){const z=s*(a.forma[l]==='barra'?.6:.5);faixa(s*.035,d1,d2-z*.5,mistura(c,a.pista,.55));sobe(s*.52,z*.5,d=>{const q=P(u,d);nota(g,a,l,q[0],q[1],z*q[2],a.ori==='baixo'||a.ori==='cima')})}
   else if(t==='onda'){const w=Math.min(W*.6,s*.26),e=Math.max(d1+1,d2-s*.05),n=Math.max(8,Math.min(160,Math.ceil((e-d1)/(s*.06)))),pts=[];for(let i=0;i<=n;i++){const d=d1+(e-d1)*i/n,k=Math.min(1,(d-d1)/(s*.5));pts.push(P(u+Math.sin((real-d)/(s*.19))*w*k,d))}for(const[z,f]of[[s*.2,ct],[s*.12,cor],[s*.035,cl]]){g.strokeStyle=f;g.lineWidth=z*(pts[0][2]+pts[n][2])/2;g.beginPath();for(const q of pts)g.lineTo(q[0],q[1]);g.stroke()}}
   else{const k=segura&&!CALMO?1+.08*Math.sin(pn/60):1;faixa(W*.95*k,d1,d2,luz(c+(segura?'88':'60'),c+'10'));faixa(W*.5*k,d1,d2,luz(c+'c8',c+'30'));faixa(W*.16,d1,d2,luz('#ffffff',c+'90'));const q=P(u,d2),w=W*.6;const A=P(u-w,d2),B=P(u+w,d2);g.strokeStyle=cl;g.lineWidth=s*.07*q[2];g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
-  g.globalAlpha=al}
+  g.restore();g.globalAlpha=al}
 function comprida(g,a,l,P,u,d1,d2,s,lw,segura,pn,real=d2){if(a.longa[l]!=='capsula')return rastro(g,a,l,P,u,d1,d2,s,lw,segura,pn,real);const w=Math.min(s*(LARG[a.forma[l]]||.57),lw*.485),df=Math.max(d1,d2-w*.55),p=P(u,d1),q=P(u,df),far=P(u,Math.max(df,d1+1)),an=Math.atan2(far[1]-p[1],far[0]-p[0]),c=a.cores[l],e=a.estilo[l],ct=a.contorno;
   const cap=k=>{const x=new Path2D(),r1=(w-k)*p[2],r2=(w-k)*q[2];if(r2<=0||r1<=0)return x;x.arc(p[0],p[1],r1,an+Math.PI/2,an+Math.PI*1.5);x.arc(q[0],q[1],r2,an-Math.PI/2,an+Math.PI/2);x.closePath();return x};
   const deg=(m,f)=>{const z=g.createLinearGradient(p[0],p[1],q[0]+Math.cos(an),q[1]+Math.sin(an));z.addColorStop(0,m);z.addColorStop(1,f);return z},tr=(x,k,cor)=>{g.lineWidth=k*s*p[2];g.strokeStyle=cor;g.stroke(x)},fd=mistura(a.pista,ct,.35),on=segura?.24+(CALMO?0:.05*Math.sin(pn/70)):0,b=cap(s*.03);
