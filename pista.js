@@ -1,6 +1,9 @@
 /* Aparência e desenho da pista. Tudo que a pessoa muda está em `ap`. */
 const guarda={get(k,d){try{return JSON.parse(localStorage.getItem('estrada_'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('estrada_'+k,JSON.stringify(v));return true}catch{return false}}};
-const CALMO=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* menos movimento: segue o aparelho, a não ser que a pessoa escolha aqui no jogo (guardado em 'anim') */
+let CALMO=false;const menosMov=matchMedia('(prefers-reduced-motion: reduce)');
+function movimento(v){if(v!==undefined)guarda.set('anim',v);else v=guarda.get('anim',null);CALMO=typeof v==='boolean'?!v:menosMov.matches;document.documentElement.classList.toggle('calmo',CALMO)}
+movimento();menosMov.addEventListener('change',()=>movimento());
 const PADRAO={ori:'baixo',larg:440,tam:100,forma:Array(4).fill('seta'),vel:1,incl:0,pos:0,dist:11,vao:0,opac:100,borda:2,texto:100,alt:48,
   cores:['#ff8fb0','#7cc4ff','#7fe0a8','#ffc46b'],fundo:'#1c1c1c',fundo2:'#101010',pista:'#262626',faixa:'#2b2b2b',linha:'#454545',alvo:'#8c8c8c',contorno:'#0d0d0d',letra:'#f2f2f2',estilo:Array(4).fill('relevo'),nevoa:true,pulso:true,
   grade:true,fx:true,brilho:true,julga:true,hud:{l:{},p:{}},teclas:['KeyD','KeyF','KeyJ','KeyK'],sinc:0,vol:80,amb:100,foco:60,treino:false};

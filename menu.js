@@ -1,6 +1,6 @@
 /* Menu principal: a própria pista do jogo. Cada opção é uma coluna; clicar nela ou apertar a seta dela no teclado abre a tela */
 const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],fx:[],juiz:null,combo:0,quieta:1},cv:$('mCv'),foco:-1,indo:false,prox:0,
-  abre(){this.desde=performance.now();this.indo=false;this.foco=-1;this.e.baixo.fill(0);this.e.fx.length=0;document.activeElement?.blur()},
+  abre(){$('mAnim').hidden=!CALMO;this.desde=performance.now();this.indo=false;this.foco=-1;this.e.baixo.fill(0);this.e.fx.length=0;document.activeElement?.blur()},
   quadro(){const c=this.cv,d=nitidez(),W=c.clientWidth,H=c.clientHeight,e=this.e,pn=performance.now();if(!W)return;mede(pn);if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=Math.round(W*d);c.height=Math.round(H*d)}
     const ce=W<700,A={...ap,forma:Array(4).fill('seta'),ori:'baixo',larg:ce?W:Math.min(960,W*.8),pos:0,incl:ce?0:46,tras:.18,vel:.75,dist:ce?27:29,tam:ce?84:62,vao:0,nevoa:true,brilho:true,fx:!CALMO,julga:false,grade:true,pulso:true,borda:ce?0:ap.borda};
     if(!CALMO){e.t=pn/1000;/* as notas do fundo são sorteadas e somem ao passar pelo alvo; a coluna apontada recebe mais */
@@ -48,6 +48,7 @@ const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],f
 ORDEM.forEach((k,l)=>{const b=$('m'+l);b.onclick=()=>Menu.vai(l);b.onpointerenter=e=>{if(e.pointerType==='mouse')Menu.passa(l)};b.onpointerleave=()=>{if(Menu.foco===l)Menu.foco=-1};b.onfocus=()=>{if(b.matches(':focus-visible'))Menu.passa(l)};b.onblur=()=>{if(Menu.foco===l)Menu.foco=-1}});
 for(const t of['pointerdown','keydown'])addEventListener(t,()=>Menu.acorda(),{once:true,capture:true});
 addEventListener('keydown',e=>{if(tela!=='menu'||Jogo.modo!=='fora'||e.repeat||e.ctrlKey||e.metaKey||e.altKey||document.querySelector('dialog[open]'))return;const l=e.code in SETAS?SETAS[e.code]:ap.teclas.indexOf(e.code);if(l>=0&&l<4){e.preventDefault();Menu.vai(l)}});
+$('mAnim').onclick=()=>{movimento(true);$('mAnim').hidden=true};
 {const b=$('mTela');b.hidden=!document.fullscreenEnabled;b.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}}
 
 Nuvem.avisar=()=>{if(tela==='bib'&&Jogo.modo==='fora')lista()};Nuvem.liga();ir('menu');

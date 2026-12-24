@@ -26,7 +26,7 @@ svg{width:20px;height:20px;flex:none}
 #mLg{display:flex;align-items:center;gap:.07em;height:.74em}#mLg i{width:.125em;height:100%;border-radius:1em;transform:scaleY(.8)}#mLg i:nth-child(1){background:#ff8fb0}#mLg i:nth-child(2){background:#86c5ff}#mLg i:nth-child(3){background:#86e3ab}#mLg i:nth-child(4){background:#ffc66d}
 #mOp{position:absolute;bottom:0;left:50%;transform:translateX(-50%);height:52%;display:grid;grid-template-columns:repeat(4,1fr);max-width:100%}#mOp button{background:none!important;border-radius:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:2px;padding:0 4px clamp(26px,6.500vh,64px);text-align:center;text-shadow:0 0 10px var(--ink),0 2px 6px var(--ink);transition:transform .15s}#mOp b{font-size:clamp(17px,2.300vw,30px);font-weight:700;letter-spacing:-.02em}#mOp small{font-size:14px;color:#cfcfcf;line-height:1.3}#mOp button:is(:hover,:focus-visible){transform:translateY(-6px)}#mOp button:focus-visible{outline-offset:-6px}
 #mTela{position:absolute;right:16px;top:16px;width:46px;height:46px;padding:0;display:grid;place-items:center;background:#ffffff14;color:#d8d8d8}#mTela:hover{background:#ffffff2b}
-@keyframes chega{from{opacity:0}}#bib,#edi,#apa{animation:chega .18s ease-out}@media(prefers-reduced-motion:reduce){#menu,#bib,#edi,#apa{animation:none}}
+@keyframes chega{from{opacity:0}}#bib,#edi,#apa{animation:chega .18s ease-out}.calmo :is(#menu,#bib,#edi,#apa){animation:none}
 main{padding:20px max(16px,2vw) 32px}
 
 #bib{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.02fr);gap:32px;max-width:1240px;margin:auto}
@@ -160,7 +160,7 @@ fieldset{border:0;padding:0;margin:14px 0 0}legend{font-size:14px;color:var(--so
   #mP{padding:12px;gap:8px}#mL button{padding:6px 10px;font-size:13px}#mV span{display:none}#bMexe{top:10px}.quem{gap:4px}.quem button{font-size:11.5px;padding:8px 0}#pausa{top:12px;right:12px}.res{gap:16px}.anel{width:112px;height:112px}#zN{font-size:46px}.mal #zN{font-size:29px}#zA{font-size:12px}.info h2{font-size:21px}#zS{font-size:28px}#zB{grid-template-columns:repeat(3,1fr)}.cartao{padding:20px}
 }
 @media(pointer:coarse){#recT{display:grid}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.calmo,.calmo *,.calmo *::before,.calmo *::after{animation:none!important;transition:none!important}
 #painel .vol{display:grid;grid-template-columns:96px minmax(0,1fr) 46px;gap:10px;align-items:center}#painel .vol output{text-align:right}
 #painel .junta{display:grid;grid-template-columns:24px minmax(0,1fr);gap:12px;align-items:start;background:#2c2c2c;border-radius:12px;padding:12px;margin:8px 0}#painel .junta input{width:22px;height:22px}#painel .junta b,#painel .junta small{display:block}#painel .junta small{color:var(--soft);font-size:13px;margin-top:2px}#fI small{font-size:12px;opacity:.75}
 .lista .linha{flex-wrap:nowrap}.lista .busca{flex:1}#bPub{display:flex;align-items:center;gap:8px;white-space:nowrap}#bib .leve{white-space:nowrap}
@@ -176,3 +176,4 @@ fieldset{border:0;padding:0;margin:14px 0 0}legend{font-size:14px;color:var(--so
 #topo{gap:10px}#mOp button:focus-visible{outline:0}#mOp button:focus-visible b{text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:480px){.joga{flex-wrap:wrap}#tocar{flex:1 0 100%}#ouvir{flex:1}}
 #menu{z-index:20}
+#mAnim{position:absolute;right:74px;top:16px;height:46px;padding:0 16px;display:flex;align-items:center;gap:8px;background:#ffffff14;color:#d8d8d8}#mAnim:hover{background:#ffffff2b}#mAnim[hidden]{display:none}
