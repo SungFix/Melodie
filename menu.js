@@ -20,37 +20,40 @@ const Menu={e:{t:0,notas:[],lin:[],baixo:[0,0,0,0],toque:[-9e9,-9e9,-9e9,-9e9],f
     const f=()=>this.soa([this.HAR[(this.conta++>>2)%4][l]],.62);if(this.pronto())return f();this.acorda();setTimeout(()=>{if(this.foco===l&&tela==='menu'&&this.indo===false&&this.pronto())f()},60)},
   async som(l){this.acorda();if(!this.pronto())await new Promise(r=>setTimeout(r,60));if(!this.pronto())return;const H=this.HAR[(this.conta>>2)%4];this.conta=(this.conta|3)+1;this.soa([H[0]-12,H[1],H[2],H[l]+12],.5)},
   vai(l){if(this.indo!==false)return;this.indo=l;this.som(l);if(CALMO||!this.G)return ir(ORDEM[l]);this.sobe(l)},
+  /* desenha o nome de um botão numa imagem e diz em que ponto da pista ele está */
+  nome(b,G,H,d){const c=el('canvas'),g=c.getContext('2d'),B=b.getBoundingClientRect(),w=B.width+40,L=[...b.children].filter(x=>x.offsetWidth).map(x=>[x,x.getBoundingClientRect(),getComputedStyle(x)]),R=L[0][1],y0=R.top-24,h=L.at(-1)[1].bottom-y0+24,x=R.left+R.width/2,y=R.top+R.height/2;
+    c.width=Math.ceil(w*d);c.height=Math.ceil(h*d);g.scale(d,d);g.textAlign='center';for(const[e,q,S]of L){g.font=`${S.fontWeight} ${S.fontSize} ${S.fontFamily}`;if('letterSpacing'in g)g.letterSpacing=S.letterSpacing==='normal'?'0px':S.letterSpacing;const m=g.measureText(e.textContent),yy=q.top+q.height/2-y0+(m.fontBoundingBoxAscent-m.fontBoundingBoxDescent)/2;g.fillStyle=S.color;g.shadowColor='#121212';g.shadowBlur=10*d;g.shadowOffsetY=0;g.fillText(e.textContent,w/2,yy);g.shadowBlur=6*d;g.shadowOffsetY=2*d;g.fillText(e.textContent,w/2,yy)}
+    const a=H-G.mg-y,D=G.k?G.L*(1/(1-a/G.L*(1-1/(1+G.k)))-1)/G.k:a,f=G.P(0,D)[2];return{c,w,h,y:y-y0,d:D,f,u:(x-G.cc)/f}},
   /* a linha da opção escolhida segue pista acima, na própria perspectiva: a ponta de baixo corre para o fundo levando a seta e o nome, com um rastro da cor dela.
      As outras vão em seguida, uma a cada batida, da mais perto para a mais longe. Enquanto isso o fundo vai ficando transparente, e a tela nova aparece inteira por trás, como uma troca.
      A tela já abre no começo: clicar ou apertar qualquer tecla pula o resto */
   sobe(l){const G=this.G,M=$('menu'),cv=this.cv,W=cv.clientWidth,H=cv.clientHeight,d=cv.width/W,S=G.P((l-1.5)*G.lw,0),ti=M.querySelector('h1'),bot=[0,1,2,3].map(i=>$('m'+i)),cor=ap.cores[l];
-    M.style.animation='none';ir(ORDEM[l]);M.hidden=false;M.inert=true;M.style.background='none';$('mTela').style.visibility='hidden';this.e.fx.length=0;
+    /* os nomes passam a ser desenhados junto com as linhas, do ponto exato em que estavam: assim andam grudados nelas, sem tremer */
+    const nomes=bot.map(b=>this.nome(b,G,H,d));M.style.animation='none';ir(ORDEM[l]);M.hidden=false;M.inert=true;M.style.background='none';$('mOp').style.visibility=$('mTela').style.visibility='hidden';this.e.fx.length=0;
     const Z=[$('topo'),$(TELAS[ORDEM[l]][1])];for(const z of Z)z.style.animation='none';const al=$('tN').firstChild;al.style.opacity=0;
     /* a tela nova já nasce no tamanho certo: desenha antes de aparecer (a segunda vez acerta o que mudou de medida na primeira) */
     for(let i=0;i<2;i++)tela==='edi'?Ed.quadro():tela==='apa'?pvA.quadro():sel&&pvB.quadro();
     const A={...ap,forma:Array(4).fill('seta')},vez=[0,1,2,3].sort((a,b)=>Math.abs(a-l)-Math.abs(b-l)||a-b),base=el('canvas'),bg=base.getContext('2d'),c=cv.getContext('2d');base.width=cv.width;base.height=cv.height;
     /* trecho da coluna i entre duas distâncias da pista */
     const col=(i,d1,d2)=>{const u=(i-2)*G.lw;c.beginPath();for(const[x,y]of[[u,d1],[u+G.lw,d1],[u+G.lw,d2],[u,d2]])c.lineTo(...G.P(x,y));c.closePath()},topo=G.L*1.02,vai=G.L*1.3-G.atras;
-    /* onde o nome de cada coluna está na pista, para ele andar junto */
-    const nomes=bot.map(b=>{const R=b.firstChild.getBoundingClientRect(),B=b.getBoundingClientRect(),y=R.top+R.height/2,a=H-G.mg-y,x=G.k?G.L*(1/(1-a/G.L*(1-1/(1+G.k)))-1)/G.k:a;b.style.transformOrigin=`50% ${y-B.top}px`;return x});
-    const lim=k=>Math.max(0,Math.min(1,k)),su=k=>k<.5?4*k*k*k:1-(2-2*k)**3/2;let t0=0,vivo=true,pop=false;
+    const lim=k=>Math.max(0,Math.min(1,k)),su=k=>k<.5?4*k*k*k:1-(2-2*k)**3/2;let t=0,ant=0,vivo=true,pop=false;
     const pousa=()=>{if(pop)return;pop=true;al.style.opacity='';al.animate([{transform:'scale(0)'},{transform:'scale(1.3)',offset:.6},{transform:'none'}],{duration:260,easing:'ease-out'})};
-    const fim=()=>{if(!vivo)return;vivo=false;removeEventListener('pointerdown',fim,true);removeEventListener('keydown',fim,true);M.hidden=tela!=='menu';M.inert=false;M.style.animation=M.style.background=ti.style.transform=$('mTela').style.visibility='';for(const b of bot)b.style.transform=b.style.transition=b.style.transformOrigin=b.style.opacity='';for(const z of Z)if(z.hidden)z.style.animation='';pousa()};
-    addEventListener('pointerdown',fim,true);addEventListener('keydown',fim,true);for(const b of bot)b.style.transition='none';
+    const fim=()=>{if(!vivo)return;vivo=false;removeEventListener('pointerdown',fim,true);removeEventListener('keydown',fim,true);M.hidden=tela!=='menu';M.inert=false;M.style.animation=M.style.background=ti.style.transform=$('mOp').style.visibility=$('mTela').style.visibility='';this.voando=false;for(const z of Z)if(z.hidden)z.style.animation='';pousa()};
+    addEventListener('pointerdown',fim,true);addEventListener('keydown',fim,true);this.voando=true;
     const poe=(i,t)=>{const eu=i===l,k=lim((t-50-vez.indexOf(i)*115)/440),an=vai*k**2.1,e=G.atras+an,u=(i-1.5)*G.lw,lz=eu?lim(t/70):lim(k*6);
       /* rastro */
       if(an>0&&e-G.L*.5<topo){const y1=Math.max(G.atras,e-G.L*(eu?.5:.22)),y2=Math.min(topo,e),a=G.P(u,y1),b=G.P(u,Math.max(e,y1+1)),q=c.createLinearGradient(a[0],a[1],b[0],b[1]);q.addColorStop(0,ap.cores[i]+'00');q.addColorStop(1,ap.cores[i]+(eu?'70':'38'));col(i,y1,y2);c.globalAlpha=1-lim((k-.68)/.3);c.fillStyle=q;c.fill();c.globalAlpha=1}
       if(e<topo){c.save();col(i,e,topo);c.clip();c.drawImage(base,0,0,W,H);const a=G.P(u,e),b=G.P(u,topo),q=c.createLinearGradient(a[0],a[1],b[0],b[1]);q.addColorStop(0,ap.cores[i]+(eu?'b0':'58'));q.addColorStop(1,ap.cores[i]+(eu?'28':'00'));c.globalAlpha=lz;c.fillStyle=q;c.fillRect(0,0,W,H);c.restore();
         if(an>0){const p=G.P((i-2)*G.lw,e),z=G.P((i-1)*G.lw,e);c.strokeStyle=mistura(ap.cores[i],'#ffffff',.3);c.lineWidth=(eu?5:3)*p[2];c.beginPath();c.moveTo(p[0],p[1]);c.lineTo(z[0],z[1]);c.stroke()}}
-      const p=G.P(u,an),n0=G.P(u,nomes[i]),n=G.P(u,nomes[i]+an);if(p[1]>-G.s)eu?nota(c,A,i,p[0],p[1],G.s*p[2]*(1+.08*Math.sin(Math.PI*lim(t/140)))):alvo(c,A,i,p[0],p[1],G.s*p[2],false,true);
-      bot[i].style.transform=`translate(${n[0]-n0[0]}px,${n[1]-n0[1]}px) scale(${n[2]/n0[2]})`;bot[i].style.opacity=1-lim((n[1]<H*.12?1:0)+(k-.75)*4)};
-    const passo=pn=>{if(!vivo)return;t0||=pn;const t=pn-t0;if(t>=960)return fim();this.e.fx.length=0;this.liso=true;this.quadro();this.liso=false;bg.setTransform(1,0,0,1,0,0);bg.clearRect(0,0,base.width,base.height);bg.drawImage(cv,0,0);
+      const p=G.P(u,an);if(p[1]>-G.s)eu?nota(c,A,i,p[0],p[1],G.s*p[2]*(1+.08*Math.sin(Math.PI*lim(t/140)))):alvo(c,A,i,p[0],p[1],G.s*p[2],false,true);
+      const N=nomes[i],n=G.P(N.u,N.d+an),z=n[2]/N.f;if(n[1]>-40){c.globalAlpha=lim((n[1]+20)/(H*.12));c.drawImage(N.c,n[0]-N.w/2*z,n[1]-N.y*z,N.w*z,N.h*z);c.globalAlpha=1}};
+    const passo=pn=>{if(!vivo)return;/* se o computador engasgar num quadro, a animação espera em vez de pular */t+=ant?Math.min(45,pn-ant):0;ant=pn;if(t>=960)return fim();this.e.fx.length=0;this.liso=true;this.quadro();this.liso=false;bg.setTransform(1,0,0,1,0,0);bg.clearRect(0,0,base.width,base.height);bg.drawImage(cv,0,0);
       c.setTransform(d,0,0,d,0,0);c.clearRect(0,0,W,H);
       const m=lim((t-90)/760),f=1-m*m*(3-2*m);if(f>0){c.globalAlpha=f;const b=c.createLinearGradient(0,0,0,H);b.addColorStop(0,ap.fundo);b.addColorStop(1,ap.fundo2);c.fillStyle=b;c.fillRect(0,0,W,H);
         c.globalAlpha=1}
       for(let i=0;i<4;i++)if(i!==l)poe(i,t);poe(l,t);ti.style.transform=`translateY(${-su(lim((t-160)/420))*H*.5}px)`;
       if(t>800)pousa();requestAnimationFrame(passo)};
-    passo(performance.now())}
+    requestAnimationFrame(passo)}
 };
 ORDEM.forEach((k,l)=>{const b=$('m'+l);b.onclick=()=>Menu.vai(l);b.onpointerenter=e=>{if(e.pointerType==='mouse')Menu.passa(l)};b.onpointerleave=()=>{if(Menu.foco===l)Menu.foco=-1};b.onfocus=()=>{if(b.matches(':focus-visible'))Menu.passa(l)};b.onblur=()=>{if(Menu.foco===l)Menu.foco=-1}});
 for(const t of['pointerdown','keydown'])addEventListener(t,()=>Menu.acorda(),{once:true,capture:true});
@@ -59,4 +62,4 @@ $('mAnim').onclick=()=>{movimento(true);$('mAnim').hidden=true};
 {const b=$('mTela');b.hidden=!document.fullscreenEnabled;b.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}}
 
 Nuvem.avisar=()=>{if(tela==='bib'&&Jogo.modo==='fora')lista()};Nuvem.liga();ir('menu');
-(function laco(){try{if(Jogo.modo!=='fora')Jogo.quadro();else if(tela==='menu')Menu.quadro();else if(tela==='bib'){if(sel)pvB.quadro()}else if(tela==='apa')pvA.quadro();else Ed.quadro()}finally{requestAnimationFrame(laco)}})();
+(function laco(){try{if(Jogo.modo!=='fora')Jogo.quadro();else if(tela==='menu')Menu.quadro();else if(tela==='bib'){if(sel)pvB.quadro()}else if(tela==='apa')pvA.quadro();else if(!Menu.voando)Ed.quadro()}finally{requestAnimationFrame(laco)}})();
