@@ -196,3 +196,5 @@ fieldset{border:0;padding:0;margin:14px 0 0}legend{font-size:14px;color:var(--so
 .pc[data-p=prox]{min-width:0;display:grid;justify-items:center;gap:.4em;opacity:0;transition:opacity .25s}.pc[data-p=prox][hidden]{display:none}.pc[data-p=prox].on,.edita .pc[data-p=prox]{opacity:1}.pc[data-p=prox].fundo{background:none}#hN{--p:1;width:5.4em;height:5.4em;border-radius:50%;display:grid;place-items:center;background:radial-gradient(closest-side,color-mix(in srgb,var(--contra) 88%,transparent) 86%,#0000 88%),conic-gradient(var(--letra) calc(var(--p)*1turn),color-mix(in srgb,var(--letra) 24%,var(--contra)) 0)}#hN b{font-size:2.6em;line-height:1;text-shadow:none}
 /* a seta já está passando por baixo: o contador fica clarinho para não tampar */
 .pc[data-p=prox].on.leve.fundo{opacity:.32}
+
+.tira{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;min-height:44px;margin-top:8px;border-radius:13px;background:none;color:var(--soft);font-size:15px}.tira:hover{background:#ff9a921f;color:#ff9a92}.tira[hidden]{display:none}.tira svg{width:19px;height:19px}.tira:not([hidden])+#fB{bottom:134px}

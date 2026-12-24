@@ -69,7 +69,7 @@ $('reco').onclick=$('denovo').onclick=()=>Jogo.comeca(Jogo.s,Jogo.i,Jogo.df,Jogo
 
 /* Janelinha de avisos e códigos (o navegador bloqueia alert e confirm aqui) */
 function janela({t,m='',x,edita,b}){const d=$('dlg');$('dT').textContent=t;$('dM').textContent=m;$('dE').textContent='';const a=$('dX');a.hidden=x===undefined;a.value=x??'';a.readOnly=!edita;$('dB').replaceChildren();
-  return new Promise(ok=>{const sai=v=>{d.onclose=null;if(d.open)d.close();ok(v)};d.onclose=()=>ok(null);
+  return new Promise(ok=>{const sai=v=>{d.onclose=null;if(d.open)d.close();ok(v)};d.onclose=()=>{if(!d.open)ok(null)};
     b.forEach(([n,f,go])=>{const q=document.createElement('button');q.textContent=n;if(go)q.className='go';q.onclick=async()=>{try{const r=f?await f(a.value,q):null;if(r!==false)sai(r)}catch(e){$('dE').textContent=e.message||'Não deu certo.'}};$('dB').append(q)});
     if(!d.open)d.showModal();if(x!==undefined&&!edita)a.select()})}
 const avisa=(t,m)=>janela({t,m,b:[['Entendi',null,1]]}),pergunta=(t,m,sim)=>janela({t,m,b:[[sim,()=>true,1],['Cancelar',()=>null]]});

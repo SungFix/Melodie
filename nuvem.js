@@ -7,7 +7,7 @@ const REDE={url:'',chave:''};
 const POR=24;
 /* Enquanto esse banco não existe, o site usa o próprio repositório: cada música é uma issue aberta com o código dentro.
    Qualquer pessoa lê sem conta; para publicar, é preciso ter conta no GitHub. */
-const GIT='SungFix/Melodie',MARCA='[música] ';
+const GIT='SungFix/Melodie',MARCA='[música] ',TIRA='[remover] ';
 const Nuvem={db:null,uid:null,dono:false,geral:[],prin:new Set(),curt:new Map(),minhaCurt:[],jog:new Map(),web:false,git:false,mais:false,ped:{ordem:'novas',busca:'',fam:''},estado:'espera',avisar(){},fila:Promise.resolve(),
   minhas:guarda.get('minhas',{}),
   async liga(){
@@ -22,10 +22,19 @@ const Nuvem={db:null,uid:null,dono:false,geral:[],prin:new Set(),curt:new Map(),
         for(const id in this.minhas)if(this.minhas[id].nv&&!la.has(id))delete this.minhas[id];guarda.set('minhas',this.minhas);this.avisar()}).catch(()=>{});
     }catch{clearTimeout(tm);falha()}},
   /* ---- catálogo pelo GitHub ---- */
-  async leGit(){this.estado='espera';this.avisar();try{const j=await(await fetch('https://api.github.com/repos/'+GIT+'/issues?state=open&per_page=100',{headers:{Accept:'application/vnd.github+json'},cache:'no-store',signal:AbortSignal.timeout(15000)})).json();if(!Array.isArray(j))throw 0;
+  /* pedidos de remoção: outra issue, com o número da música. Só valem se vierem da mesma conta que publicou, e só para o que foi publicado antes deles */
+  async leGit(){this.estado='espera';this.avisar();try{const j=[];for(let p=1;p<=5;p++){const l=await(await fetch('https://api.github.com/repos/'+GIT+'/issues?state=open&per_page=100&page='+p,{headers:{Accept:'application/vnd.github+json'},cache:'no-store',signal:AbortSignal.timeout(15000)})).json();if(!Array.isArray(l))throw 0;j.push(...l);if(l.length<100)break}
+      const pd=this.pedidos=[];for(const i of j)if(!i.pull_request&&i.user?.login&&String(i.title).startsWith(TIRA))for(const m of(i.body||'').matchAll(/remover: ?([a-z0-9]{4,20})/g))pd.push({id:m[1],por:i.user.login,num:i.number});
       const r=[],ja=new Set(),pr=new Set(),cu=new Map();for(const i of j)try{if(i.pull_request||!String(i.title).startsWith(MARCA))continue;const des=(i.labels||[]).some(l=>l.name==='destaque');
-        for(const c of(i.body||'').match(CODIGO)||[])try{const s=await decMus(c),k=i.user?.login+'/'+s.id;if(ja.has(k))continue;ja.add(k);const chave='g'+i.number+'-'+s.id;r.push({s,em:Date.parse(i.created_at)||0,chave,num:i.number});cu.set(chave,i.reactions?.['+1']|0);if(des)pr.add(chave)}catch{}}catch{}
+        for(const c of(i.body||'').match(CODIGO)||[])try{const s=await decMus(c),k=i.user?.login+'/'+s.id;if(ja.has(k)||pd.some(p=>p.id===s.id&&p.por===i.user?.login&&p.num>i.number))continue;ja.add(k);const chave='g'+i.number+'-'+s.id;r.push({s,em:Date.parse(i.created_at)||0,chave,num:i.number,por:i.user?.login});cu.set(chave,i.reactions?.['+1']|0);if(des)pr.add(chave)}catch{}}catch{}
       this.geral=r;this.curt=cu;this.prin=pr;this.estado='ok'}catch{this.estado='fora'}this.avisar()},
+  /* contas do GitHub que já publicaram por este navegador */
+  eus:guarda.get('eus',[]),
+  souEu(l,t0){for(const g of this.geral)if(g.por&&g.em>t0&&l.some(s=>s.id===g.s.id)&&!this.eus.includes(g.por)){this.eus.push(g.por);guarda.set('eus',this.eus)}},
+  linkTira(it){return'https://github.com/'+GIT+'/issues/new?title='+encodeURIComponent(TIRA+it.s.t+' · '+it.s.a)+'&body='+encodeURIComponent('Pedido para tirar esta música do catálogo do Compasso. Só vale se for enviado pela mesma conta que publicou.\n\nremover: '+it.s.id)},
+  /* saiu? true; false se ainda não chegou; erro se o pedido veio de outra conta */
+  async saiu(it){await this.leGit();if(this.estado!=='ok')throw Error('O GitHub não respondeu. Tente de novo daqui a um minuto.');if(!this.geral.some(g=>g.s.id===it.s.id&&g.por===it.por))return true;
+    if(this.pedidos.some(p=>p.id===it.s.id&&p.num>it.num&&p.por!==it.por))throw Error('O pedido chegou por outra conta. Entre no GitHub com a conta '+it.por+', que foi a que publicou, e envie de novo.');return false},
   abreGit(it){open('https://github.com/'+GIT+'/issues/'+it.num,'_blank','noopener')},
   /* páginas de publicar do GitHub para uma ou várias músicas. O que cabe no endereço já vai preenchido; o que não cabe, a pessoa cola de uma vez só */
   async linkGit(l){const P=[[]];let tam=0;for(const s of l){const c=await codMus(s);if(c.length>60000)throw Error('“'+s.t+'” é grande demais para publicar por aqui. Tire alguns instrumentos ou compassos.');if(tam+c.length>60000){P.push([]);tam=0}tam+=c.length+2;P.at(-1).push([s,c])}
@@ -41,7 +50,7 @@ const Nuvem={db:null,uid:null,dono:false,geral:[],prin:new Set(),curt:new Map(),
       this.mais=l.length===POR;this.estado='ok'}catch(e){if(n!==this.vez)return;if(!mais)this.estado='fora';else{this.avisar();throw e}}this.avisar()},
   denuncia(it){if(this.git)return this.abreGit(it);return this.pede('denunciar',{qual:it.chave})},
   jogou(it){if(this.web)this.pede('jogou',{qual:it.chave}).catch(()=>{})},
-  ehMinha(x){return this.git?!!this.minhas[x.s.id]:this.web?x.minha:!!this.uid&&x.de===this.uid},
+  ehMinha(x){return this.git?(this.eus.length?this.eus.includes(x.por):!!this.minhas[x.s.id]):this.web?x.minha:!!this.uid&&x.de===this.uid},
   /* songs/destaques = {ids:[...]}: músicas principais, que só quem é dono do jogo escolhe */
   async lerGeral(q){const vez=this.leu=(this.leu||0)+1,r=[],pr=q.docs.find(d=>d.id==='destaques')?.data()?.ids;
     for(const d of q.docs){const l=d.data()?.lista;if(!l||typeof l!=='object')continue;for(const id of Object.keys(l).slice(0,MAXP))try{const s=await this.abreMus(l[id]);s.id=id;r.push({s,em:+l[id].em||0,de:d.id,chave:d.id+':'+id})}catch{}}
@@ -58,7 +67,7 @@ const Nuvem={db:null,uid:null,dono:false,geral:[],prin:new Set(),curt:new Map(),
     if(!this.db||!this.uid)throw Error('O catálogo não está ligado aqui. Use Copiar código para mandar a sua música.');
     const Z=[];for(const s of boas){anda(Z.length+1,boas.length);Z.push([s,await codMus(s)])}
     await this.mexe('songs',this.uid,d=>{const l=d.lista??={};let tam=JSON.stringify(d).length;for(const[s,z]of Z){const velho=l[s.id]?JSON.stringify(l[s.id]).length:0;if(!velho&&Object.keys(l).length>=MAXP){ruim.push({s,erro:'Cada pessoa pode ter até '+MAXP+' músicas no catálogo. Tire uma para publicar outra.'});continue}if(tam-velho+z.length+80>235000){ruim.push({s,erro:'O seu espaço no catálogo encheu. Tire uma música para publicar esta.'});continue}l[s.id]={z,em:Date.now()};tam+=z.length+80-velho}return d});return ruim},
-  async retira(it){if(this.git){this.abreGit(it);return}if(this.web){if(!await this.pede('retirar',{qual:it.chave}))throw Error('Só quem publicou pode tirar esta música.');return this.procura()}return this.mexe('songs',it.de,d=>{if(d.lista)delete d.lista[it.s.id];return d})},
+  async retira(it){if(this.web){if(!await this.pede('retirar',{qual:it.chave}))throw Error('Só quem publicou pode tirar esta música.');return this.procura()}return this.mexe('songs',it.de,d=>{if(d.lista)delete d.lista[it.s.id];return d})},
   destaca(ch){return this.mexe('songs','destaques',d=>{const i=new Set(Array.isArray(d.ids)?d.ids:[]);i.has(ch)?i.delete(ch):i.add(ch);const ha=new Set(this.geral.map(g=>g.chave));return{ids:[...i].filter(k=>ha.has(k))}})},
   async curte(ch){if(this.git)return this.abreGit(this.geral.find(g=>g.chave===ch));if(this.web){const v=await this.pede('curtir',{qual:ch});this.minhaCurt=this.minhaCurt.filter(k=>k!==ch);if(v)this.minhaCurt.push(ch);this.curt.set(ch,Math.max(0,(this.curt.get(ch)||0)+(v?1:-1)));return this.avisar()}if(!this.db||!this.uid)return Promise.reject(Error('Para curtir, abra o jogo no Claude com a sua conta conectada.'));return this.mexe('likes',this.uid,d=>{const i=new Set(Array.isArray(d.ids)?d.ids:[]);i.has(ch)?i.delete(ch):i.add(ch);return{ids:[...i].slice(-500)}})},
   publicada(id){return this.geral.find(x=>this.ehMinha(x)&&x.s.id===id)},

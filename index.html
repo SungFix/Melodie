@@ -36,6 +36,7 @@
       <div id="fD" role="group" aria-label="Dificuldade"></div>
       <p id="recorde" aria-live="polite"></p>
       <div class="joga"><button class="go" id="tocar" data-ic="tocar"><span>Tocar</span></button><button id="ouvir" data-ic="fone"><span>Ouvir</span></button><button class="ic" id="curte" data-ic="coracao" hidden></button><button class="ic" id="guardaB" hidden></button><button class="ic" id="maisB" data-ic="pontos" title="Mais opções" aria-label="Mais opções" aria-expanded="false" aria-controls="fB"></button></div>
+      <button class="tira" id="tirar" data-ic="lixo" hidden><span>Tirar do catálogo</span></button>
       <div id="fB" hidden role="group" aria-label="Mais opções"></div></div>
   </section>
 </main>
@@ -47,7 +48,7 @@
     <form id="pbD" novalidate><div class="cab"><div id="pbCapa"></div><p id="pbInfo"></p></div>
       <label for="pbT">Nome da música</label><input id="pbT" maxlength="60" autocomplete="off"><label for="pbA">Artista</label><input id="pbA" maxlength="40" placeholder="Anônimo">
       <p class="rot">Instrumentos para jogar</p><div id="pbG"></div>
-      <p id="pbM" aria-live="polite"></p><button class="go" id="pbOk"></button><p class="nota">Aparece para todo mundo que abrir o jogo. Publique só músicas suas.</p></form>
+      <p id="pbM" aria-live="polite"></p><button class="go" id="pbOk"></button><button type="button" class="tira" id="pbTira" data-ic="lixo" hidden><span>Tirar do catálogo</span></button><p class="nota">Aparece para todo mundo que abrir o jogo. Publique só músicas suas.</p></form>
     <div id="pbV" hidden></div>
     <div id="pbR" hidden tabindex="-1"></div>
   </section>
