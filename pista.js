@@ -72,9 +72,9 @@ function nota(g,a,l,x,y,s,vert=true){const c=a.cores[l],t=a.forma[l],e=a.estilo[
   g.restore()}
 /* a peça parada onde se acerta a nota */
 function alvo(g,a,l,x,y,s,on,vert){const p=caminho(a.forma[l],l,vert),c=a.cores[l];g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';g.fillStyle=on?mistura(c,'#ffffff',.25):mistura(a.pista,a.fundo,.35);g.fill(p);g.save();g.clip(p);g.lineWidth=on?.13:.09;g.strokeStyle=on?a.letra:a.alvo;g.stroke(p);g.restore();miolo(g,a.forma[l],l,on?a.contorno:a.alvo,on?mistura(c,'#ffffff',.7):mistura(a.pista,a.alvo,.4));g.restore()}
-function geo(r,a){const v=a.ori==='baixo'||a.ori==='cima',Lm=v?r.h:r.w,C=v?r.w:r.h,w=Math.min(C,a.larg*(r.k||1)),lw=w/4,s=lw*.74*a.tam/100,mg=Math.max(s*.6,Lm*a.dist/100),L=Lm-mg,k=a.incl/100*2.4,cc=(v?r.x:r.y)+C/2+a.pos/100*(C-w)/2;
-  const P=(u,d)=>{const f=1/(1+k*Math.max(d/L,-.12)),A=k?L*(1-f)/(1-1/(1+k)):d,c=cc+u*f;return a.ori==='baixo'?[c,r.y+r.h-mg-A,f]:a.ori==='cima'?[c,r.y+mg+A,f]:a.ori==='esq'?[r.x+mg+A,c,f]:[r.x+r.w-mg-A,c,f]};
-  return{v,lw,s,mg,L,k,cc,w,P,vel:L/(1.55/a.vel),atras:k?-.12*L:-mg-2,seta:(x,y)=>Math.max(0,Math.min(3,Math.floor(((v?x:y)-cc)/lw+2)))}}
+function geo(r,a){const v=a.ori==='baixo'||a.ori==='cima',Lm=v?r.h:r.w,C=v?r.w:r.h,w=Math.min(C,a.larg*(r.k||1)),lw=w/4,s=lw*.74*a.tam/100,mg=Math.max(s*.6,Lm*a.dist/100),L=Lm-mg,k=a.incl/100*2.4,tr=a.tras||.12,cc=(v?r.x:r.y)+C/2+a.pos/100*(C-w)/2;
+  const P=(u,d)=>{const f=1/(1+k*Math.max(d/L,-tr)),A=k?L*(1-f)/(1-1/(1+k)):d,c=cc+u*f;return a.ori==='baixo'?[c,r.y+r.h-mg-A,f]:a.ori==='cima'?[c,r.y+mg+A,f]:a.ori==='esq'?[r.x+mg+A,c,f]:[r.x+r.w-mg-A,c,f]};
+  return{v,lw,s,mg,L,k,cc,w,P,vel:L/(1.55/a.vel),atras:k?-tr*L:-mg-2,seta:(x,y)=>Math.max(0,Math.min(3,Math.floor(((v?x:y)-cc)/lw+2)))}}
 
 /* e = {t, lin (linhas do compasso, em segundos), notas, baixo[4], toque[4], fx[], juiz, combo, conta} */
 /* Nota comprida: uma cápsula que envolve a peça e vai até o fim da nota. A largura vem do formato e o acabamento é o mesmo da peça,
