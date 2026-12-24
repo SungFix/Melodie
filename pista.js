@@ -20,7 +20,7 @@ const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,1
 const OPC={ori:['baixo','cima','esq','dir']};
 const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Energia',sequencia:'Sequência',tempo:'Tempo',andamento:'Andamento',precisao:'Precisão',erros:'Erros'};
 const FORMAS={seta:'Seta',seta2:'Seta cheia',setaclas:'Seta clássica',setafina:'Seta fina',setared:'Seta redonda',setacurta:'Seta curta',setalonga:'Seta longa',setalarga:'Seta larga',setafiada:'Seta afiada',setacurva:'Seta curvada',setatraco:'Seta de traço',setalanca:'Lança',
-  setadupla:'Seta de duas pontas',setabarra:'Seta com base',setacauda:'Seta com cauda',setapart:'Seta partida',setapixel:'Seta pixel',divisa:'Divisa',dupla:'Divisa dupla',tripla:'Divisa tripla',triangulo:'Triângulo',dardo:'Dardo',placa:'Placa',cunha:'Cunha',semicirculo:'Semicírculo',gota:'Gota',
+  setadupla:'Seta de duas pontas',setabarra:'Seta com base',setacauda:'Seta com cauda',setapart:'Seta partida',setapixel:'Seta pixel',setaveloz:'Seta veloz',divisa:'Divisa',dupla:'Divisa dupla',tripla:'Divisa tripla',triangulo:'Triângulo',dardo:'Dardo',placa:'Placa',cunha:'Cunha',semicirculo:'Semicírculo',gota:'Gota',
   disco:'Disco com seta',botao:'Botão com seta',losaseta:'Losango com seta',hexaseta:'Hexágono com seta',circulo:'Círculo',losango:'Losango',quadrado:'Quadrado',hexagono:'Hexágono',barra:'Barra',cruz:'Cruz',rosca:'Rosca',estrela:'Estrela',coracao:'Coração',raio:'Raio',gema:'Gema',
   vinil:'Vinil',musica:'Nota musical',colcheias:'Colcheias',sustenido:'Sustenido',equaliza:'Equalizador',palheta:'Palheta'};
 const LONGAS={capsula:'Cápsula',fita:'Fita',linha:'Linha',trilho:'Trilho',blocos:'Blocos',divisas:'Divisas',contas:'Contas',eco:'Repetida',onda:'Onda',feixe:'Feixe de luz',corrente:'Corrente',zigzag:'Zigue-zague',tubo:'Tubo',tracejado:'Tracejado'};
@@ -61,6 +61,7 @@ function caminho(tipo,l,vert=true){const vira=tipo.startsWith('seta')||['divisa'
   else if(tipo==='dupla'){poli([[-.54,-.44],[-.24,-.44],[.08,0],[-.24,.44],[-.54,.44],[-.22,0]],.04);poli([[-.06,-.44],[.24,-.44],[.56,0],[.24,.44],[-.06,.44],[.26,0]],.04)}
   else if(tipo==='dardo')poli([[.58,0],[-.46,-.5],[-.2,0],[-.46,.5]],.05);
   else if(tipo==='placa')poli([[.56,0],[.18,-.46],[-.48,-.46],[-.48,.46],[.18,.46]],.08);
+  else if(tipo==='setaveloz'){poli([[.59,0],[.06,-.54],[-.12,-.36],[.02,0],[-.12,.36],[.06,.54]],.045);for(const[x,y]of[[-.36,-.24],[-.58,0],[-.36,.24]])poli([[x,y-.075],[-.1+(y?0:.05),y-.075],[-.1+(y?0:.05),y+.075],[x,y+.075]],.07)}
   else if(tipo==='setalarga')poli([[.57,0],[.08,-.55],[.08,-.35],[-.48,-.35],[-.48,.35],[.08,.35],[.08,.55]],.05);
   else if(tipo==='setatraco')poli([[.58,0],[.13,-.45],[-.02,-.3],[.17,-.105],[-.54,-.105],[-.54,.105],[.17,.105],[-.02,.3],[.13,.45]],.03);
   else if(tipo==='setalanca')poli([[.62,0],[.14,-.38],[-.12,-.13],[-.56,-.13],[-.56,.13],[-.12,.13],[.14,.38]],.03);
