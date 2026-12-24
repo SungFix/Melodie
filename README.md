@@ -8,7 +8,7 @@ Jogo de ritmo para o navegador, com quatro setas e um editor para criar as próp
 - **Extremo:** a quarta dificuldade analisa a música, compõe notas novas dentro do tom e dos acordes, varia os trechos repetidos e acelera.
 - **Editor:** grade estilo piano, acordes, modelos de ritmo, todos os tipos de compasso, tercinas e notas rápidas.
 - **139 instrumentos:** os 128 do padrão General MIDI, mais baterias e percussões.
-- **Notas de queda:** segure a nota comprida e, no fim, aperte a coluna vizinha em que ela cai. No celular, é só escorregar o dedo.
+- **Toque ao lado:** segure a nota comprida e, sem soltar, dê um toque na nota do círculo, na coluna vizinha.
 - **Velocidade variável:** quando o MIDI acelera ou desacelera, o som, as setas e a corrida da pista mudam juntos.
 - **Setas automáticas:** criadas a partir do som, juntando instrumentos da mesma família (todas as guitarras e violões, por exemplo) em uma escolha só.
 - **Instrumentos da fase:** quem cria escolhe quais dá para tocar, e o escolhido soa mais alto que os outros.

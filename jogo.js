@@ -23,20 +23,16 @@ const Jogo={
   placar(){const q=this.q,n=q.hit.reduce((a,b)=>a+b);$('hS').textContent=q.pts.toLocaleString('pt-BR');$('hC').textContent=q.combo;{const m=1+Math.min(3,Math.floor(q.combo/20)),x=$('hX');x.textContent='×'+m;x.style.setProperty('--p',m===4?1:q.combo%20/20);x.classList.toggle('sobe',m>1)}const pr=n?Math.round(q.acc/n*100):100;$('hP').textContent=pr+'%';$('hL').textContent=letra(pr);$('hE').textContent=q.hit[3];const v=$('vida').firstElementChild.style;v.width=q.vida+'%';v.background=q.vida<25?ap.cores[1]:'';this.e.combo=q.combo},
   erro(conta=true){const q=this.q;if(conta){q.hit[3]++;$('hE').getAnimations().forEach(a=>a.cancel());$('hE').animate([{background:'#ff7b72',color:'#1d0503',textShadow:'none'},{background:'#ff7b72',color:'#1d0503',textShadow:'none',offset:.6},{}],650)}q.combo=0;q.vida=Math.max(0,q.vida-DIF[this.df].dano);this.e.juiz={s:JN[3],t:performance.now()};this.mudo(true);Som.bip(110,Som.ac.currentTime,.14,.09,'square');this.placar();if(q.vida<=0&&!ap.treino)this.acaba(false)},
   acerto(n,dt){const q=this.q,w=DIF[this.df].jan,a=Math.abs(dt),j=a<.045*w?0:a<.09*w?1:2,p=performance.now();n.st=n.len?2:1;q.hit[j]++;q.acc+=[1,.75,.4][j];q.combo++;q.max=Math.max(q.max,q.combo);
-    /* caiu na nota certa: fecha a que estava segurando e ganha um bônus */
-    if(n.de&&n.de.st<3&&n.de.st){if(n.de.st===2){n.de.st=1;q.pts+=100;this.e.fx.push({l:n.de.l,t:p,j:1})}q.pts+=150}
+    if(n.de?.st===2)q.pts+=150; // tocou ao lado sem soltar a comprida
     q.pts+=[350,200,100][j]*(1+Math.min(3,Math.floor(q.combo/20)));q.vida=Math.min(100,q.vida+[2.4,1.6,.8][j]);this.e.juiz={s:JN[j],t:p};this.e.fx.push({l:n.l,t:p,j});this.mudo(false);this.placar()},
   aperta(l){if(this.modo!=='joga'||this.espera||this.q.fim)return;this.e.baixo[l]=1;this.e.toque[l]=performance.now();const t=this.p.agora(),w=.135*DIF[this.df].jan;
     for(const n of this.e.notas){if(n.t>t+w)break;if(!n.st&&n.l===l&&Math.abs(n.t-t)<=w)return this.acerto(n,t-n.t)}
     if((this.df==='dificil'||this.df==='extremo')&&t>0){this.q.vida=Math.max(1,this.q.vida-2);this.placar()}},
   solta(l){this.e.baixo[l]=0},
-  dedos:new Map(),
   anda(t){const q=this.q,w=.135*DIF[this.df].jan;
     for(const n of this.e.notas){if(n.t>t+.2)break;
-      /* no toque, dá para escorregar o dedo até a coluna vizinha em vez de levantar */
-      if(n.cai&&(n.st===1||n.st===2)&&!n.cai.st&&t>=n.cai.t-.02)for(const d of this.dedos.values())if(d.l===n.l&&d.em===n.cai.l){this.solta(d.l);d.l=d.em;this.aperta(d.l);break}
       if(!n.st){if(t-n.t>w){n.st=3;this.erro();if(q.fim)return}}
-      else if(n.st===2){if(t>=n.t+n.len){n.st=1;q.pts+=100;this.placar()}else if(!this.e.baixo[n.l]){if(t>n.t+n.len-(n.cai?.22:.14))n.st=1;else{n.st=3;this.erro(false);if(q.fim)return}}}}
+      else if(n.st===2){if(t>=n.t+n.len){n.st=1;q.pts+=100;this.placar()}else if(!this.e.baixo[n.l]){if(t>n.t+n.len-.14)n.st=1;else{n.st=3;this.erro(false);if(q.fim)return}}}}
     const f=Math.max(0,Math.min(1,t/this.dur)),sg=minseg(Math.min(this.dur,Math.floor(Math.max(0,t))))+Math.floor(f*100);$('prog').firstElementChild.style.width=f*100+'%';if(sg!==this.seg){this.seg=sg;$('hA').textContent=minseg(Math.min(this.dur,Math.floor(Math.max(0,t))));$('hF').textContent=Math.floor(f*100)+'%'}if(t>this.dur+.6)this.acaba(true)},
   acaba(bom){const q=this.q;if(q.fim)return;q.fim=true;if(!bom)Som.out.gain.setTargetAtTime(0,Som.ac.currentTime,.3);
     setTimeout(()=>{if(this.q!==q||this.modo==='fora')return;this.p.parar();const n=q.hit.reduce((a,b)=>a+b)||1,a=Math.round(q.acc/n*100),k=[this.s.id,this.i,this.df].join('_'),v=recs[k],novo=bom&&!ap.treino&&(!v||q.pts>v.p);if(novo){recs[k]={p:q.pts,a};guarda.set('rec',recs)}
@@ -58,10 +54,9 @@ addEventListener('keydown',e=>{if(Jogo.modo==='fora'||Jogo.modo==='edita')return
   if(e.code==='Escape'){e.preventDefault();return Jogo.modo==='joga'?Jogo.pausar():Jogo.modo==='pausa'?Jogo.voltar():0}
   const l=qual(e.code);if(Jogo.modo==='joga'&&l!==undefined){e.preventDefault();if(!e.repeat)Jogo.aperta(l)}});
 addEventListener('keyup',e=>{const l=qual(e.code);if(l!==undefined)Jogo.solta(l)});
-{const D=Jogo.dedos;
-$('cv').addEventListener('pointerdown',e=>{if(Jogo.modo!=='joga'||!Jogo.G)return;e.preventDefault();const l=Jogo.G.seta(e.clientX,e.clientY);D.set(e.pointerId,{l,em:l});Jogo.aperta(l)});
-addEventListener('pointermove',e=>{const d=D.get(e.pointerId);if(d&&Jogo.G)d.em=Jogo.G.seta(e.clientX,e.clientY)});
-for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{const d=D.get(e.pointerId);if(d){Jogo.solta(d.l);D.delete(e.pointerId)}})}
+{const dedos=new Map();
+$('cv').addEventListener('pointerdown',e=>{if(Jogo.modo!=='joga'||!Jogo.G)return;e.preventDefault();const l=Jogo.G.seta(e.clientX,e.clientY);dedos.set(e.pointerId,l);Jogo.aperta(l)});
+for(const k of['pointerup','pointercancel'])addEventListener(k,e=>{if(dedos.has(e.pointerId)){Jogo.solta(dedos.get(e.pointerId));dedos.delete(e.pointerId)}})}
 $('jogo').addEventListener('contextmenu',e=>e.preventDefault());
 document.addEventListener('visibilitychange',()=>{if(document.hidden)Jogo.pausar()});addEventListener('blur',()=>Jogo.e.baixo.fill(0));addEventListener('resize',()=>{if(Jogo.modo!=='fora')Hud.lugar()});
 $('pausa').onclick=()=>Jogo.pausar();$('volta').onclick=()=>Jogo.voltar();$('sai1').onclick=$('sai2').onclick=()=>Jogo.sair();
