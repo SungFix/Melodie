@@ -3,21 +3,27 @@
 <head>
 <meta charset="utf-8">
 <title>Compasso</title>
-<meta name="claude:search" content="Jogo de ritmo em português com quatro notas, no estilo dos jogos de setas como Friday Night Funkin', e editor de músicas. A pessoa escolhe uma música e um instrumento e acerta as notas numa pista sem cenário, que pode mudar de cor, tamanho, formato, direção e inclinação. Visual cinza escuro com notas coloridas. Também cria a própria música num editor com várias faixas, qualquer tipo de compasso, piano gravado, modelos prontos e grade de sons, posiciona as setas, testa, publica numa biblioteca geral e troca músicas por código.">
+<meta name="claude:search" content="Jogo de ritmo em português com quatro notas, no estilo dos jogos de setas como Friday Night Funkin', e editor de músicas. A pessoa escolhe uma música e um instrumento e acerta as notas numa pista sem cenário, que pode mudar de cor, tamanho, formato, direção e inclinação. Visual cinza escuro com notas coloridas. Também cria a própria música num editor com várias faixas, qualquer tipo de compasso, piano gravado, modelos prontos e grade de sons, posiciona as setas, testa, publica num catálogo para todo mundo e troca músicas por código.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header id="topo"><h1><svg class="marca" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v9M10 9v10M14.500 4v8M19 8v11" fill="none" stroke="currentColor" stroke-width="3.200" stroke-linecap="round"/></svg>Compasso</h1><nav aria-label="Telas"><button data-ir="bib">Músicas</button><button data-ir="edi">Criar</button><button data-ir="apa">Aparência</button></nav>
+<main id="menu">
+  <canvas id="mCv" aria-hidden="true"></canvas>
+  <h1><span id="mLg" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Compasso</h1>
+  <nav id="mOp" aria-label="Menu"><button id="m0"><b>Jogar</b><small>Sua lista de músicas</small></button><button id="m1"><b>Catálogo</b><small>Músicas de todo mundo</small></button><button id="m2"><b>Editor</b><small>Crie a sua música</small></button><button id="m3"><b>Opções</b><small>Pista, notas e som</small></button></nav>
+  <button id="mTela" data-ic="tela" title="Tela cheia" aria-label="Tela cheia"></button>
+</main>
+<header id="topo" hidden><button id="volta0" data-ic="esq" title="Voltar ao menu (Esc)" aria-label="Voltar ao menu"></button><h1 id="tN"></h1>
   <div id="tempo" role="group" aria-label="Velocidade da música"><label title="Ouvir mais devagar ou mais rápido, sem mudar a música">Velocidade<select id="eVel"><option value="0.5">0,5x</option><option value="0.75">0,75x</option><option value="1" selected>1x</option><option value="1.25">1,25x</option><option value="1.5">1,5x</option></select></label>
   <div class="bpm" title="Batidas por minuto: muda a música de verdade"><button id="bM" data-ic="menos" aria-label="Diminuir o BPM"></button><label><input id="eBpm" type="number" min="40" max="240" aria-label="Batidas por minuto">BPM</label><button id="bP" data-ic="maisz" aria-label="Aumentar o BPM"></button><button id="bVel" data-pn="veloc" data-ic="curva" title="Mudar a velocidade durante a música" aria-label="Mudar a velocidade durante a música" aria-expanded="false"></button></div></div></header>
 
-<main id="bib">
+<main id="bib" hidden>
   <section class="lista">
-    <div class="linha"><div class="abas" role="group" aria-label="Qual biblioteca"><button data-aba="geral">Biblioteca</button><button data-aba="minhas">Minhas músicas</button></div>
-    <div class="opc"><button id="bImp2" class="leve" data-ic="importar"><span>Importar</span></button><button id="colar" class="leve" data-ic="codigo"><span>Usar código</span></button></div></div>
-    <label class="busca" data-ic="lupa"><input id="busca" type="search" placeholder="Buscar por música ou autor" aria-label="Buscar por música ou autor"></label>
+    <div class="linha"><label class="busca" data-ic="lupa"><input id="busca" type="search" placeholder="Buscar por música ou autor" aria-label="Buscar por música ou autor"></label>
+    <button id="bImp2" class="leve" data-ic="importar"><span>Importar</span></button><button id="colar" class="leve" data-ic="codigo"><span>Usar código</span></button><button id="bPub" class="go" data-ic="cima"><span>Publicar música</span></button></div>
+    <div id="filtros" hidden><div class="abas" role="group" aria-label="Ordem"><button data-ord="novas">Novas</button><button data-ord="curtidas">Mais curtidas</button><button data-ord="jogadas">Mais tocadas</button></div><select id="fam" aria-label="Instrumento"><option value="">Todos os instrumentos</option></select></div>
     <p id="estado" aria-live="polite"></p>
     <div id="itens"></div>
   </section>
@@ -27,7 +33,7 @@
       <div class="opc" id="fI" role="group" aria-label="Instrumento"></div>
       <div id="fD" role="group" aria-label="Dificuldade"></div>
       <p id="recorde" aria-live="polite"></p>
-      <div class="joga"><button class="go" id="tocar" data-ic="tocar"><span>Tocar</span></button><button id="ouvir" data-ic="fone"><span>Ouvir</span></button><button class="ic" id="curte" data-ic="coracao" hidden></button><button class="ic" id="maisB" data-ic="pontos" title="Mais opções" aria-label="Mais opções" aria-expanded="false" aria-controls="fB"></button></div>
+      <div class="joga"><button class="go" id="tocar" data-ic="tocar"><span>Tocar</span></button><button id="ouvir" data-ic="fone"><span>Ouvir</span></button><button class="ic" id="curte" data-ic="coracao" hidden></button><button class="ic" id="guardaB" hidden></button><button class="ic" id="maisB" data-ic="pontos" title="Mais opções" aria-label="Mais opções" aria-expanded="false" aria-controls="fB"></button></div>
       <div id="fB" hidden role="group" aria-label="Mais opções"></div></div>
   </section>
 </main>
@@ -94,6 +100,7 @@
 
 <input type="file" id="iF" hidden accept=".musicxml,.mxl,.xml,.mid,.midi,audio/midi,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" aria-label="Arquivo da partitura">
 <dialog id="dlgI" aria-labelledby="iT"><h2 id="iT"></h2><p id="iM"></p><div id="iL"></div><div id="iA"></div><p id="iE" role="alert"></p><div class="linha"><button class="go" id="iOk">Importar</button><button id="iX">Cancelar</button></div></dialog>
+<dialog id="dlgP" aria-labelledby="pT"><h2 id="pT">Publicar no catálogo</h2><p id="pM"></p><div id="pL"></div><div class="linha"><button class="go" id="pC">Ir para o editor</button><button id="pX">Cancelar</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><p id="dM"></p><textarea id="dX" rows="5" spellcheck="false" aria-label="Código"></textarea><p id="dE" role="alert"></p><div class="linha" id="dB"></div></dialog>
 
 <dialog id="dlgC" aria-labelledby="kT"><h2 id="kT">Tipo de compasso</h2><div id="kL"></div>
@@ -104,6 +111,6 @@
 
 <script src="som.js"></script><script src="instrumentos.js"></script><script src="musicas.js"></script><script src="remix.js"></script><script src="pista.js"></script>
 <script src="jogo.js"></script>
-<script src="mexe.js"></script><script src="nuvem.js"></script><script src="desenho.js"></script><script src="editor.js"></script><script src="telas.js"></script><script src="importa.js"></script>
+<script src="mexe.js"></script><script src="nuvem.js"></script><script src="desenho.js"></script><script src="editor.js"></script><script src="telas.js"></script><script src="menu.js"></script><script src="importa.js"></script>
 </body>
 </html>

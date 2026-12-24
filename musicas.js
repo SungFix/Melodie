@@ -1,4 +1,4 @@
-/* Músicas: formato, validação, código para compartilhar, setas automáticas e as três músicas de fábrica
+/* Músicas: formato, validação, código para compartilhar, e setas automáticas
    música = {id,t:título,a:autor,bpm,bars,c:[[compasso,em cima,embaixo]],tr:[{i:instrumento,v:volume,ev:[[passo,nota,duração]],ch:[[passo,seta,duração]],nj:1 se não dá para escolher na fase}]}  (passo = semicolcheia)
    tp:[[passo, fator]], se houver, são as mudanças de velocidade: dali em diante vale bpm × fator */
 const el=(t,p={},...f)=>{const{style,...r}=p,e=Object.assign(document.createElement(t),r);if(style)e.style.cssText=style;e.append(...f);return e};
@@ -99,54 +99,5 @@ function partitura(s,i,df,g){s=fase(s,i,df);g??=grupo(s,i);const M=g.filter(k=>s
   out.forEach((n,k)=>{if(!n.len)return;let nx;for(let j=k+1;j<out.length;j++){const m=out[j];if(m.t>n.t+.001&&(gap||m.l===n.l||!n.mao)){nx=m;break}}if(nx)n.len=Math.min(n.len,nx.t-n.t-.1);if(n.len<.16)n.len=0});
   return out}
 
-/* ---- músicas de fábrica ---- */
-const FABRICA=(()=>{
-  const N={C:0,'C#':1,D:2,'D#':3,E:4,F:5,'F#':6,G:7,'G#':8,A:9,'A#':10,B:11},midi=s=>N[s.slice(0,-1)]+12*(+s.slice(-1)+1);
-  const seq=s=>s?s.split(' ').map(x=>{const[a,b,c]=x.split(':');return[+a,midi(b),+c]}):[];
-  const monta=(id,t,bpm,ins,f)=>{const tr=ins.map(([i,v])=>({i,v,ev:[],ch:[]}));let b=0;f((faixa,l)=>l.forEach(([s,n,d])=>[].concat(n).forEach(m=>tr[faixa].ev.push([b*16+s,m,d]))),()=>b++);return limpa({id,t,a:'Compasso',bpm,bars:b,tr})};
-  const bate=(add,f,o)=>{for(const k in o)add(f,o[k].map(s=>[s,+k,1]))};
-  // 1. Maré Alta
-  const mare=monta('marealta','Maré Alta',124,[['gui',92],['bat',85],['bai',88],['tec',80]],(add,prox)=>{
-    const CH={D:[50,4,7],C:[48,4,7],G:[43,4,7],A:[45,4,7],Bm:[47,3,7],Em:[52,3,7]};
-    const GI=['0:A4:2 3:C5:1 4:A4:2 6:G4:2 8:F#4:2 10:G4:2 12:A4:4','0:G4:2 3:A4:1 4:G4:2 6:E4:2 8:C4:2 10:D4:2 12:E4:4','0:G4:2 3:B4:1 4:D5:2 6:B4:2 8:A4:2 10:G4:2 12:E4:4','0:D4:2 3:F#4:1 4:A4:2 6:F#4:2 8:D4:8'];
-    const GR=['0:B4:4 4:D5:4 8:B4:2 10:A4:2 12:G4:4','0:C#5:4 4:E5:4 8:C#5:2 10:B4:2 12:A4:4','0:F#5:6 6:E5:2 8:D5:4 12:A4:4','0:D5:3 3:C#5:3 6:B4:2 8:F#4:8','0:B4:4 4:D5:4 8:G5:2 10:F#5:2 12:D5:4','0:E5:3 3:D5:3 6:C#5:2 8:B4:2 10:C#5:2 12:E5:4','0:D5:3 3:A4:3 6:F#4:2 8:A4:4 12:D5:4','0:D5:12'];
-    const KP=['0:F#5:3 3:E5:3 6:D5:2 8:B4:4 12:D5:4','0:D5:3 3:E5:3 6:D5:2 8:B4:8','0:G5:3 3:F#5:3 6:E5:2 8:B4:4 12:E5:4','0:E5:2 2:F#5:2 4:G5:2 6:E5:2 8:C#5:4 12:A4:4'];
-    for(const[sec,cs]of[['i','D C G D'],['v','D D C G D D C A'],['r','G A D Bm G A D D'],['p','Bm G Em A'],['r','G A D Bm G A D D'],['f','D D']])cs.split(' ').forEach((c,i,L)=>{
-      const[r,t,q]=CH[c],ult=i===L.length-1,o=r>45?r-12:r,inv=k=>[[r+12,r+12+t,r+12+q],[r+12+t,r+12+q,r+24],[r+12+q,r+24,r+24+t]][k%3];
-      if(sec==='f'&&ult){add(0,[[0,[50,57,62,66],14]]);add(2,[[0,38,14]]);add(3,[[0,[62,66,69,74],14]]);bate(add,1,{0:[0],3:[0]});return prox()}
-      if('if'.includes(sec)){add(0,seq(GI[i]));add(2,[[0,o,3],[3,o,3],[6,o+7,2],[8,o+12,2],[10,o+7,2],[12,o,4]]);add(3,[[0,inv(i),4],[4,inv(i+1),4],[8,inv(i+2),4],[12,inv(i+1),4]])}
-      if(sec==='v'){add(0,[[0,[r,r+7],2],[3,[r,r+7],1],[6,r+7,2],[8,r+12,2],[11,r+9,1],[12,r+7,4]]);add(2,[[0,o,3],[3,o,3],[6,o+7,2],[8,o,3],[11,o,1],[12,o+7,2],[14,o+12,2]]);add(3,(i%4===3?[[0,0,2],[2,1,2],[4,2,2],[6,1,2],[8,0,2],[10,1,2],[12,2,4]]:[[2,0,1],[6,1,1],[10,2,1],[13,1,1],[14,0,2]]).map(([s,k,d])=>[s,inv(k),d]))}
-      if(sec==='r'){add(0,seq(GR[i]));add(2,[0,0,0,12,0,0,7,t].map((k,j)=>[j*2,o+k,2]));add(3,[[0,inv(1),4],[4,inv(2),2],[6,inv(1),2],[8,inv(0),4],[12,inv(1),2],[14,inv(2),2]])}
-      if(sec==='p'){add(0,[0,1,2,3,2,1,2,1].map((k,j)=>[j*2,[r+12,r+12+t,r+12+q,r+24][k],2]));add(2,[[0,o,6],[6,o+7,2],[8,o+12,4],[12,o+7,4]]);add(3,seq(KP[i]))}
-      const vira=ult&&sec!=='f';
-      if(sec==='p')bate(add,1,{0:[0,8],2:vira?[3,6]:[3,6,11,14],1:vira?[4]:[4,12],5:[0,2,4,6,8,10,12,14]});
-      else if(sec==='r')bate(add,1,{0:vira?[0,6]:[0,6,8,10],1:vira?[4]:[4,12],4:vira?[]:[14],5:[0,2,4,6,8,10,12]});
-      else bate(add,1,{0:vira?[0,3]:[0,3,8,11],1:vira?[4]:[4,12],4:vira?[6]:[6,14],5:[0,2,4,8,10,12]});
-      if(vira)bate(add,1,{1:[8,10],2:[12,13,14,15]});if(!i)bate(add,1,{3:[0]});prox()})});
-  // 2. Varanda
-  const var_=monta('varanda','Varanda',96,[['vio',88],['fla',82],['bai',84],['per',80]],(add,prox)=>{
-    const C={C:[48,[64,67,71]],Am:[45,[60,64,67]],Dm:[50,[60,65,69]],G:[43,[59,65,69]],F:[41,[60,64,69]],Em:[40,[59,62,67]]};
-    const FL=['0:E5:4 4:G5:4 8:B5:6 14:A5:2','0:G5:4 4:E5:4 8:C5:8','0:D5:3 3:F5:3 6:A5:2 8:G5:4 12:F5:4','0:E5:3 3:D5:3 6:B4:2 8:D5:8','0:E5:4 4:G5:4 8:C6:6 14:B5:2','0:A5:4 4:G5:4 8:E5:8','0:F5:3 3:E5:3 6:D5:2 8:F5:4 12:A5:4','0:G5:12'];
-    const FB=['0:A5:4 4:C6:4 8:A5:4 12:F5:4','0:G5:4 4:B5:4 8:G5:4 12:E5:4','0:F5:2 2:E5:2 4:D5:2 6:F5:2 8:A5:4 12:G5:4','0:E5:6 6:G5:2 8:E5:8','0:A5:4 4:C6:4 8:A5:4 12:F5:4','0:G5:4 4:E5:4 8:G5:4 12:B5:4','0:A5:2 2:G5:2 4:F5:2 6:E5:2 8:D5:4 12:F5:4','0:G5:3 3:F5:3 6:D5:2 8:B4:8'];
-    for(const[sec,cs]of[['i','C G'],['a','C Am Dm G C Am Dm G'],['b','F Em Dm C F Em Dm G'],['a','C Am Dm G C Am Dm C'],['f','C']])cs.split(' ').forEach((c,i)=>{const[r,ac]=C[c];
-      if(sec==='f'){add(0,[[0,[48,...ac],12]]);add(1,seq('0:C5:12'));add(2,[[0,36,12]]);add(3,[[0,0,1],[0,2,1]]);return prox()}
-      add(0,(i%2?[2,5,8,11,14]:[0,3,6,10,12]).map((s,k)=>[s,k%2?ac.slice(1):ac,k===4?2:2]));
-      if(sec!=='i')add(1,seq((sec==='a'?FL:FB)[i]));
-      const o=r>=48?r-12:r;add(2,[[0,o,6],[6,o+7,2],[8,o+7,6],[14,o,2]]);
-      bate(add,3,{0:[0,6,8,14],1:[4,12],2:sec==='b'?[2,6,10,14]:[4,12],3:sec==='b'?[0,8]:[],4:sec==='b'?[3,11]:[],5:[0,2,4,6,8,10,12,14]});prox()})});
-  // 3. Fliperama
-  const fli=monta('fliperama','Fliperama',140,[['syn',84],['mar',86],['bai',88],['bat',84]],(add,prox)=>{
-    const C={Em:[40,3,7],C:[36,4,7],G:[43,4,7],D:[38,4,7],Am:[45,3,7],B:[47,4,7]};
-    const S1=['0:E5:2 2:G5:2 4:B5:2 6:G5:2 8:E5:2 10:F#5:2 12:G5:4','0:E5:2 2:G5:2 4:C6:2 6:G5:2 8:E5:2 10:D5:2 12:C5:4','0:D5:2 2:G5:2 4:B5:2 6:D6:2 8:B5:2 10:A5:2 12:G5:4','0:F#5:2 2:A5:2 4:D6:2 6:A5:2 8:F#5:2 10:E5:2 12:D5:4'];
-    const S2=['0:B5:6 6:A5:2 8:G5:4 12:E5:4','0:G5:6 6:A5:2 8:B5:4 12:C6:4','0:D6:6 6:C6:2 8:B5:4 12:G5:4','0:A5:3 3:B5:3 6:A5:2 8:F#5:8','0:B5:6 6:A5:2 8:G5:4 12:B5:4','0:C6:3 3:B5:3 6:A5:2 8:G5:4 12:E5:4','0:F#5:3 3:G5:3 6:A5:2 8:B5:4 12:D#6:4','0:E6:12'];
-    for(const[sec,cs]of[['i','Em Em'],['a','Em C G D Em C G D'],['b','Em C G D Em C B Em'],['c','Am C G B'],['b','Em C G D Em C B Em'],['f','Em']])cs.split(' ').forEach((c,i,L)=>{const[r,t,q]=C[c],m=r>=43?r+24:r+36,ult=i===L.length-1;
-      if(sec==='f'){add(0,seq('0:E5:12'));add(1,[[0,[64,71,76],4]]);add(2,[[0,28+12,12]]);bate(add,3,{0:[0],3:[0]});return prox()}
-      if(sec==='a')add(0,seq(S1[i%4]));if(sec==='b')add(0,seq(S2[i]));if(sec==='c')add(0,[[0,[m,m+t,m+q],3],[3,[m,m+t,m+q],3],[6,[m,m+t,m+q],2],[8,[m+t,m+q,m+12],8]]);
-      if(sec==='i')add(1,[0,3,6,8,11,14].map((s,k)=>[s,[64,67,71,76,71,67][k],2]));
-      else if(sec==='c')add(1,[0,1,2,3,4,3,2,1].map((k,j)=>[j*2,[m,m+t,m+q,m+12,m+12+t][k],2]));
-      else add(1,(sec==='a'?[0,3,6,10,12]:[2,6,8,11,14]).map((s,k)=>[s,[m,m+q,m+12,m+t,m+q][k],2]));
-      add(2,sec==='c'?[[0,r,8],[8,r+7,4],[12,r,4]]:[0,2,4,6,8,10,12,14].map((s,k)=>[s,r+(k%4===3?12:k%4===2?7:0),2]));
-      if(sec==='i')bate(add,3,{0:[0,4,8,12],6:i?[4,12]:[]});else if(sec==='c')bate(add,3,{0:[0],6:[4,12],5:[0,4,8,12],2:ult?[8,10,12,13,14,15]:[]});
-      else bate(add,3,{0:[0,4,8,12],1:ult?[4,10,12,14]:[4,12],4:[2,6,10,14],5:[0,4,8,12]});
-      if(!i)bate(add,3,{3:[0]});prox()})});
-  return[mare,var_,fli]})();
+/* Trecho usado só nas prévias da pista (menu, opções e mover informações). Não aparece em nenhuma lista. */
+const DEMO=limpa({id:'demonstra',t:'Nome da música',a:'Artista',bpm:112,bars:8,tr:[{i:'pia',v:80,ev:[],ch:[0,1,2,3,4,5,6,7].flatMap(b=>[[0,0,1],[2,1,1],[4,2,1],[6,3,4],[10,1,1],[12,b%2?0:3,1],[14,b%2?2:0,1]].map(([p,l,d])=>[b*16+p,(l+b)%4,d]))}]});

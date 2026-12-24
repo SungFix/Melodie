@@ -24,7 +24,7 @@ const Hud={
     if(v){const b=e.getBoundingClientRect();e.classList.toggle('fundo',b.right>P.x&&b.left<P.x+P.w&&b.bottom>P.y&&b.top<P.y+P.h)}},
   guarda(k){const a=this.at[k];ap.hud[this.tipo()][k]=[+a[0].toFixed(4),+a[1].toFixed(4),+a[2].toFixed(2),a[3]];guarda.set('ap',ap)},
 
-  abre(){const s=FABRICA[0],T={hT:s.t,hI:'Guitarra, Normal',hS:'12.350',hX:'×2',hC:'27',hA:'0:42',hZ:'de '+minseg(dura(s)),hF:'64%',hP:'94%',hL:'A',hE:'3'};for(const i in T)$(i).textContent=T[i];
+  abre(){const s=DEMO,T={hT:s.t,hI:'Guitarra, Normal',hS:'12.350',hX:'×2',hC:'27',hA:'0:42',hZ:'de '+minseg(dura(s)),hF:'64%',hP:'94%',hL:'A',hE:'3'};for(const i in T)$(i).textContent=T[i];
     $('hX').style.setProperty('--p',.35);$('vida').firstElementChild.style.cssText='width:70%';$('prog').firstElementChild.style.width='64%';this.pv.real=true;this.pv.musica(s,0,'normal');
     document.body.style.overflow='hidden';$('mP').classList.toggle('alto',this.tipo()==='p'&&ap.ori!=='baixo');this.sel=null;Jogo.mostra('edita');this.lugar();this.pinta();$('mF').focus()},
   fecha(){this.sel=null;this.pinta();Jogo.mostra('fora');document.body.style.overflow='';$('bMexe').focus()},

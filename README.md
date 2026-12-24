@@ -23,22 +23,28 @@ python3 -m http.server 8000
 
 Depois abra http://localhost:8000.
 
-## Biblioteca geral
+## Catálogo
 
-A biblioteca compartilhada usa o banco de dados do Claude e só funciona quando o jogo está aberto lá. Fora dele, as músicas ficam salvas no navegador, e o botão "Copiar código" serve para mandar uma música para outra pessoa.
+Quando o jogo está aberto no Claude, o catálogo usa o banco de dados de lá. Fora dele, usa um projeto do Supabase:
+
+1. Crie um projeto e rode `servidor/banco.sql` no SQL Editor.
+2. Em `nuvem.js`, preencha `REDE` com o endereço do projeto e a chave **pública** (publishable). Nunca use a chave secreta.
+
+Enquanto `REDE` estiver vazio, o catálogo aparece desligado, as músicas ficam salvas no navegador e o botão "Copiar código" serve para mandar uma música para outra pessoa.
 
 ## Arquivos
 
 | Arquivo | O que faz |
 | --- | --- |
 | `som.js`, `instrumentos.js` | sons, instrumentos e tempo |
-| `musicas.js` | formato das músicas, códigos e músicas de fábrica |
+| `musicas.js` | formato das músicas e códigos |
 | `pista.js`, `jogo.js` | desenho da pista e o jogo |
 | `mexe.js` | informações da partida e o modo de mover cada uma |
 | `remix.js` | modo Extremo |
 | `editor.js`, `desenho.js` | editor, ícones e painéis |
 | `importa.js` | leitura de MusicXML e MIDI |
-| `nuvem.js`, `telas.js` | biblioteca, telas e aparência |
+| `menu.js`, `telas.js` | menu, Jogar, Catálogo e Opções |
+| `nuvem.js`, `servidor/banco.sql` | catálogo e músicas salvas |
 
 ## Créditos
 
