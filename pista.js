@@ -19,11 +19,11 @@ const TEMAS={
 const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,100],dist:[3,40],vao:[0,40],opac:[0,100],borda:[0,12],texto:[50,180],alt:[10,90],sinc:[-200,300],vol:[0,100],amb:[0,200],foco:[0,100]};
 const OPC={ori:['baixo','cima','esq','dir']};
 const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Energia',sequencia:'Sequência',tempo:'Tempo',andamento:'Andamento',precisao:'Precisão',erros:'Erros'};
-const FORMAS={seta:'Seta',seta2:'Seta cheia',divisa:'Divisa',dupla:'Divisa dupla',triangulo:'Triângulo',dardo:'Dardo',placa:'Placa',gota:'Gota',disco:'Disco com seta',botao:'Botão com seta',
+const FORMAS={seta:'Seta',seta2:'Seta cheia',setaclas:'Seta clássica',setafina:'Seta fina',setared:'Seta redonda',setacurta:'Seta curta',setalonga:'Seta longa',setafiada:'Seta afiada',setacauda:'Seta com cauda',setapart:'Seta partida',setapixel:'Seta pixel',divisa:'Divisa',dupla:'Divisa dupla',triangulo:'Triângulo',dardo:'Dardo',placa:'Placa',gota:'Gota',disco:'Disco com seta',botao:'Botão com seta',
   circulo:'Círculo',losango:'Losango',quadrado:'Quadrado',hexagono:'Hexágono',barra:'Barra',cruz:'Cruz',rosca:'Rosca',vinil:'Vinil',musica:'Nota musical',palheta:'Palheta',
   estrela:'Estrela',coracao:'Coração',flor:'Flor',trevo:'Trevo',lua:'Lua',nuvem:'Nuvem',raio:'Raio',gema:'Gema',engrenagem:'Engrenagem',dado:'Dado',carinha:'Carinha',fantasma:'Fantasma'};
-/* as dez primeiras apontam para o lado da tecla */
-const APONTA=10;
+/* onde termina cada grupo: setas, e outras que também apontam para o lado da tecla */
+const SETAS_ATE=11,APONTA=19;
 const LONGAS={capsula:'Cápsula',fita:'Fita',linha:'Linha',trilho:'Trilho',blocos:'Blocos',divisas:'Divisas',contas:'Contas',eco:'Repetida',onda:'Onda',feixe:'Feixe de luz',corrente:'Corrente',zigzag:'Zigue-zague',tubo:'Tubo',tracejado:'Tracejado'};
 const JUNTAS={circulo:'Círculo',anel:'Anel duplo',orbita:'Órbita',moldura:'Moldura',losango:'Losango',hexagono:'Hexágono',estouro:'Estouro',pingente:'Pingente',bolha:'Bolha',braco:'Braço',estrela:'Estrela',coracao:'Coração',flor:'Flor',simples:'Sem moldura'};
 const ESTILOS={relevo:'Com relevo',brilho:'Brilhante',lisa:'Lisa',vazada:'Vazada',neon:'Neon',metal:'Metal',vidro:'Vidro',listras:'Listras',pontos:'Pontos',adesivo:'Adesivo'};
@@ -43,11 +43,20 @@ let ap=(()=>{const o=guarda.get('ap',null),v=TEMAS.Ameixa;
 
 /* Formatos das notas: caminhos em medida unitária, já virados para cada direção. As pontas são arredondadas por igual. */
 const _cam=new Map();
-function caminho(tipo,l,vert=true){const vira=['seta','seta2','divisa','dupla','triangulo','dardo','placa','gota'].includes(tipo),ch=tipo+(vira?l:tipo==='barra'?+vert:'');let p=_cam.get(ch);if(p)return p;p=new Path2D();
+function caminho(tipo,l,vert=true){const vira=tipo.startsWith('seta')||['divisa','dupla','triangulo','dardo','placa','gota'].includes(tipo),ch=tipo+(vira?l:tipo==='barra'?+vert:'');let p=_cam.get(ch);if(p)return p;p=new Path2D();
   const poli=(P,r)=>{if(vira)P=P.map(([x,y])=>[[-x,-y],[-y,x],[y,-x],[x,y]][l]);const n=P.length,q=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];p.moveTo(...q(P[n-1],P[0]));for(let i=0;i<n;i++){const A=P[(i+n-1)%n],V=P[i],Z=P[(i+1)%n],d1=Math.hypot(A[0]-V[0],A[1]-V[1]),d2=Math.hypot(Z[0]-V[0],Z[1]-V[1]),co=((A[0]-V[0])*(Z[0]-V[0])+(A[1]-V[1])*(Z[1]-V[1]))/d1/d2;p.arcTo(...V,...q(V,Z),Math.min(r,Math.min(d1,d2)*.49*Math.sqrt((1-co)/(1+co))))}p.closePath()};
   const roda=(n,f)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU-Math.PI/2,R=f(i);return[Math.cos(a)*R,Math.sin(a)*R]});
   if(tipo==='seta')poli([[.52,0],[.02,-.5],[.02,-.21],[-.46,-.21],[-.46,.21],[.02,.21],[.02,.5]],.045);
   else if(tipo==='seta2')poli([[.54,0],[.02,-.54],[.02,-.27],[-.44,-.27],[-.44,.27],[.02,.27],[.02,.54]],.11);
+  else if(tipo==='setaclas')poli([[.57,0],[.05,-.52],[-.17,-.3],[-.02,-.15],[-.5,-.15],[-.5,.15],[-.02,.15],[-.17,.3],[.05,.52]],.04);
+  else if(tipo==='setafina')poli([[.56,0],[.12,-.4],[.12,-.11],[-.52,-.11],[-.52,.11],[.12,.11],[.12,.4]],.03);
+  else if(tipo==='setared')poli([[.58,0],[.0,-.55],[-.02,-.2],[-.5,-.2],[-.5,.2],[-.02,.2],[.0,.55]],.18);
+  else if(tipo==='setacurta')poli([[.52,0],[-.1,-.56],[-.1,-.25],[-.42,-.25],[-.42,.25],[-.1,.25],[-.1,.56]],.05);
+  else if(tipo==='setalonga')poli([[.6,0],[.24,-.36],[.24,-.17],[-.58,-.17],[-.58,.17],[.24,.17],[.24,.36]],.045);
+  else if(tipo==='setafiada')poli([[.6,0],[-.2,-.54],[-.02,-.17],[-.5,-.17],[-.5,.17],[-.02,.17],[-.2,.54]],.025);
+  else if(tipo==='setacauda')poli([[.56,0],[.1,-.46],[.1,-.18],[-.36,-.18],[-.54,-.36],[-.54,-.06],[-.46,0],[-.54,.06],[-.54,.36],[-.36,.18],[.1,.18],[.1,.46]],.035);
+  else if(tipo==='setapart'){poli([[.57,0],[.05,-.52],[.05,.52]],.06);poli([[-.1,-.2],[-.3,-.2],[-.3,.2],[-.1,.2]],.04);poli([[-.42,-.2],[-.54,-.2],[-.54,.2],[-.42,.2]],.03)}
+  else if(tipo==='setapixel'){const u=.125,m=[[4.4,-.5],[3.4,-.5],[3.4,-1.5],[2.4,-1.5],[2.4,-2.5],[1.4,-2.5],[1.4,-3.5],[-.6,-3.5],[-.6,-1.5],[-3.9,-1.5]];poli([...m,...m.map(([x,y])=>[x,-y]).reverse()].map(([x,y])=>[x*u,y*u]),.004)}
   else if(tipo==='divisa')poli([[-.38,-.5],[.04,-.5],[.5,0],[.04,.5],[-.38,.5],[.06,0]],.05);
   else if(tipo==='triangulo')poli([[.56,0],[-.36,-.54],[-.36,.54]],.1);
   else if(tipo==='dupla'){poli([[-.54,-.44],[-.24,-.44],[.08,0],[-.24,.44],[-.54,.44],[-.22,0]],.04);poli([[-.06,-.44],[.24,-.44],[.56,0],[.24,.44],[-.06,.44],[.26,0]],.04)}
