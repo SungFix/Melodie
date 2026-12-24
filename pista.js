@@ -19,10 +19,14 @@ const TEMAS={
 const FAIXAS={larg:[200,1000],tam:[50,160],vel:[.5,2.5],incl:[0,100],pos:[-100,100],dist:[3,40],vao:[0,40],opac:[0,100],borda:[0,12],texto:[50,180],alt:[10,90],sinc:[-200,300],vol:[0,100],amb:[0,200],foco:[0,100]};
 const OPC={ori:['baixo','cima','esq','dir']};
 const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Energia',sequencia:'Sequência',tempo:'Tempo',andamento:'Andamento',precisao:'Precisão',erros:'Erros'};
-const FORMAS={seta:'Seta',seta2:'Seta cheia',divisa:'Divisa',triangulo:'Triângulo',disco:'Disco com seta',botao:'Botão com seta',circulo:'Círculo',vinil:'Vinil',losango:'Losango',quadrado:'Quadrado',hexagono:'Hexágono',barra:'Barra',estrela:'Estrela',coracao:'Coração',flor:'Flor',raio:'Raio',palheta:'Palheta',musica:'Nota musical'};
-const LONGAS={capsula:'Cápsula',fita:'Fita',linha:'Linha',trilho:'Trilho',blocos:'Blocos',divisas:'Divisas',contas:'Contas',eco:'Repetida',onda:'Onda',feixe:'Feixe de luz'};
-const JUNTAS={circulo:'Círculo',anel:'Anel duplo',orbita:'Órbita',moldura:'Moldura',losango:'Losango',hexagono:'Hexágono',estouro:'Estouro',pingente:'Pingente',bolha:'Bolha',braco:'Braço',simples:'Sem moldura'};
-const ESTILOS={relevo:'Com relevo',brilho:'Brilhante',lisa:'Lisa',vazada:'Vazada',neon:'Neon'};
+const FORMAS={seta:'Seta',seta2:'Seta cheia',divisa:'Divisa',dupla:'Divisa dupla',triangulo:'Triângulo',dardo:'Dardo',placa:'Placa',gota:'Gota',disco:'Disco com seta',botao:'Botão com seta',
+  circulo:'Círculo',losango:'Losango',quadrado:'Quadrado',hexagono:'Hexágono',barra:'Barra',cruz:'Cruz',rosca:'Rosca',vinil:'Vinil',musica:'Nota musical',palheta:'Palheta',
+  estrela:'Estrela',coracao:'Coração',flor:'Flor',trevo:'Trevo',lua:'Lua',nuvem:'Nuvem',raio:'Raio',gema:'Gema',engrenagem:'Engrenagem',dado:'Dado',carinha:'Carinha',fantasma:'Fantasma'};
+/* as dez primeiras apontam para o lado da tecla */
+const APONTA=10;
+const LONGAS={capsula:'Cápsula',fita:'Fita',linha:'Linha',trilho:'Trilho',blocos:'Blocos',divisas:'Divisas',contas:'Contas',eco:'Repetida',onda:'Onda',feixe:'Feixe de luz',corrente:'Corrente',zigzag:'Zigue-zague',tubo:'Tubo',tracejado:'Tracejado'};
+const JUNTAS={circulo:'Círculo',anel:'Anel duplo',orbita:'Órbita',moldura:'Moldura',losango:'Losango',hexagono:'Hexágono',estouro:'Estouro',pingente:'Pingente',bolha:'Bolha',braco:'Braço',estrela:'Estrela',coracao:'Coração',flor:'Flor',simples:'Sem moldura'};
+const ESTILOS={relevo:'Com relevo',brilho:'Brilhante',lisa:'Lisa',vazada:'Vazada',neon:'Neon',metal:'Metal',vidro:'Vidro',listras:'Listras',pontos:'Pontos',adesivo:'Adesivo'};
 function limpaAp(o){const r=structuredClone(PADRAO),hex=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);if(!o||typeof o!=='object')return r;
   for(const k in r){const v=o[k],d=PADRAO[k];if(FAIXAS[k]){if(Number.isFinite(v))r[k]=Math.min(FAIXAS[k][1],Math.max(FAIXAS[k][0],v))}
     else if(OPC[k]){if(OPC[k].includes(v))r[k]=v}else if(typeof d==='boolean'){if(typeof v==='boolean')r[k]=v}
@@ -39,22 +43,30 @@ let ap=(()=>{const o=guarda.get('ap',null),v=TEMAS.Ameixa;
 
 /* Formatos das notas: caminhos em medida unitária, já virados para cada direção. As pontas são arredondadas por igual. */
 const _cam=new Map();
-function caminho(tipo,l,vert=true){const vira=['seta','seta2','divisa','triangulo'].includes(tipo),ch=tipo+(vira?l:tipo==='barra'?+vert:'');let p=_cam.get(ch);if(p)return p;p=new Path2D();
+function caminho(tipo,l,vert=true){const vira=['seta','seta2','divisa','dupla','triangulo','dardo','placa','gota'].includes(tipo),ch=tipo+(vira?l:tipo==='barra'?+vert:'');let p=_cam.get(ch);if(p)return p;p=new Path2D();
   const poli=(P,r)=>{if(vira)P=P.map(([x,y])=>[[-x,-y],[-y,x],[y,-x],[x,y]][l]);const n=P.length,q=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];p.moveTo(...q(P[n-1],P[0]));for(let i=0;i<n;i++){const A=P[(i+n-1)%n],V=P[i],Z=P[(i+1)%n],d1=Math.hypot(A[0]-V[0],A[1]-V[1]),d2=Math.hypot(Z[0]-V[0],Z[1]-V[1]),co=((A[0]-V[0])*(Z[0]-V[0])+(A[1]-V[1])*(Z[1]-V[1]))/d1/d2;p.arcTo(...V,...q(V,Z),Math.min(r,Math.min(d1,d2)*.49*Math.sqrt((1-co)/(1+co))))}p.closePath()};
   const roda=(n,f)=>Array.from({length:n},(_,i)=>{const a=i/n*TAU-Math.PI/2,R=f(i);return[Math.cos(a)*R,Math.sin(a)*R]});
   if(tipo==='seta')poli([[.52,0],[.02,-.5],[.02,-.21],[-.46,-.21],[-.46,.21],[.02,.21],[.02,.5]],.045);
   else if(tipo==='seta2')poli([[.54,0],[.02,-.54],[.02,-.27],[-.44,-.27],[-.44,.27],[.02,.27],[.02,.54]],.11);
   else if(tipo==='divisa')poli([[-.38,-.5],[.04,-.5],[.5,0],[.04,.5],[-.38,.5],[.06,0]],.05);
   else if(tipo==='triangulo')poli([[.56,0],[-.36,-.54],[-.36,.54]],.1);
-  else if(['circulo','disco','vinil'].includes(tipo))p.arc(0,0,.47,0,TAU);
-  else if(tipo==='quadrado'||tipo==='botao')p.roundRect(-.43,-.43,.86,.86,.15);
+  else if(tipo==='dupla'){poli([[-.54,-.44],[-.24,-.44],[.08,0],[-.24,.44],[-.54,.44],[-.22,0]],.04);poli([[-.06,-.44],[.24,-.44],[.56,0],[.24,.44],[-.06,.44],[.26,0]],.04)}
+  else if(tipo==='dardo')poli([[.58,0],[-.46,-.5],[-.2,0],[-.46,.5]],.05);
+  else if(tipo==='placa')poli([[.56,0],[.18,-.46],[-.48,-.46],[-.48,.46],[.18,.46]],.08);
+  else if(tipo==='gota'){const m=[[-1,0,0,-1],[0,1,-1,0],[0,-1,1,0],[1,0,0,1]][l];p.addPath(new Path2D('M.56 0C.32-.2 .06-.44-.14-.44C-.38-.44-.54-.24-.54 0C-.54 .24-.38 .44-.14 .44C.06 .44 .32 .2 .56 0Z'),new DOMMatrix([...m,0,0]))}
+  else if(tipo==='cruz'){const w=.19,f=.5;poli([[-w,-f],[w,-f],[w,-w],[f,-w],[f,w],[w,w],[w,f],[-w,f],[-w,w],[-f,w],[-f,-w],[-w,-w]],.06)}
+  else if(tipo==='gema')poli([[-.3,-.42],[.3,-.42],[.55,-.12],[0,.54],[-.55,-.12]],.04);
+  else if(tipo==='engrenagem')poli(roda(32,i=>i%4<2?.56:.43),.03);
+  else if(tipo==='trevo'){for(let i=0;i<144;i++){const a=i/144*TAU,R=.24+.32*Math.abs(Math.sin(a*2))**.55;p.lineTo(Math.cos(a)*R,Math.sin(a)*R)}p.closePath()}
+  else if(['circulo','disco','vinil','rosca','carinha'].includes(tipo))p.arc(0,0,.47,0,TAU);
+  else if(['quadrado','botao','dado'].includes(tipo))p.roundRect(-.43,-.43,.86,.86,.15);
   else if(tipo==='losango')poli([[0,-.55],[.55,0],[0,.55],[-.55,0]],.07);
   else if(tipo==='hexagono')poli(roda(6,()=>.52),.07);
   else if(tipo==='barra')vert?p.roundRect(-.62,-.18,1.24,.36,.18):p.roundRect(-.18,-.62,.36,1.24,.18);
   else if(tipo==='estrela')poli(roda(10,i=>i%2?.27:.57).map(([x,y])=>[x,y+.03]),.045);
   else if(tipo==='flor'){for(let i=0;i<120;i++){const a=i/120*TAU,R=.43+.085*Math.cos(a*6);p.lineTo(Math.cos(a)*R,Math.sin(a)*R)}p.closePath()}
   else if(tipo==='raio')poli([[.17,-.56],[-.36,.09],[-.05,.09],[-.17,.56],[.36,-.12],[.06,-.12]],.035);
-  else p.addPath(new Path2D({coracao:'M0 .48C-.3 .27-.53 .06-.53-.17C-.53-.35-.4-.46-.26-.46C-.14-.46-.05-.4 0-.3C.05-.4 .14-.46 .26-.46C.4-.46 .53-.35 .53-.17C.53 .06 .3 .27 0 .48Z',palheta:'M0 .52C-.17 .52-.48-.04-.48-.24C-.48-.42-.22-.47 0-.47C.22-.47 .48-.42 .48-.24C.48-.04 .17 .52 0 .52Z',musica:'M-.03-.5L.1-.5C.12-.28 .42-.24 .34 .12C.29-.02 .22-.07 .11-.09L.11 .27C.11 .42-.04 .52-.2 .52C-.34 .52-.42 .43-.4 .32C-.38 .19-.2 .11-.03 .15Z'}[tipo]));
+  else p.addPath(new Path2D({lua:'M.18-.53C-.22-.51-.52-.26-.52 .04C-.52 .34-.26 .54 .05 .54C.28 .54 .45 .42 .53 .25C.3 .32 .03 .21-.05-.05C-.11-.25 0-.44 .18-.53Z',nuvem:'M-.32 .35C-.48 .35-.6 .23-.6 .09C-.6-.06-.49-.16-.35-.17C-.31-.36-.15-.45 .01-.45C.2-.45 .35-.33 .39-.16C.52-.15 .61-.05 .61 .09C.61 .24 .5 .35 .35 .35Z',fantasma:'M-.44 .52L-.44-.06C-.44-.34-.24-.54 0-.54C.24-.54 .44-.34 .44-.06L.44 .52L.29 .37L.15 .52L0 .37L-.15 .52L-.29 .37Z',coracao:'M0 .48C-.3 .27-.53 .06-.53-.17C-.53-.35-.4-.46-.26-.46C-.14-.46-.05-.4 0-.3C.05-.4 .14-.46 .26-.46C.4-.46 .53-.35 .53-.17C.53 .06 .3 .27 0 .48Z',palheta:'M0 .52C-.17 .52-.48-.04-.48-.24C-.48-.42-.22-.47 0-.47C.22-.47 .48-.42 .48-.24C.48-.04 .17 .52 0 .52Z',musica:'M-.03-.5L.1-.5C.12-.28 .42-.24 .34 .12C.29-.02 .22-.07 .11-.09L.11 .27C.11 .42-.04 .52-.2 .52C-.34 .52-.42 .43-.4 .32C-.38 .19-.2 .11-.03 .15Z'}[tipo]));
   _cam.set(ch,p);return p}
 function forma(g,tipo,l,x,y,s,cor,borda,lw,vert=true){const p=caminho(tipo,l,vert);g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';if(borda){g.lineWidth=lw;g.strokeStyle=borda;g.stroke(p)}if(cor){g.fillStyle=cor;g.fill(p)}g.restore()}
 
@@ -62,6 +74,12 @@ const mistura=(c,b,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)
 /* o que vai dentro da peça: a seta do disco e do botão, e os sulcos do vinil */
 function miolo(g,tipo,l,cor,clara){
   if(tipo==='disco'||tipo==='botao'){g.save();g.scale(.56,.56);g.fillStyle=cor;g.fill(caminho('seta',l));g.restore()}
+  else if(tipo==='rosca'){g.fillStyle=cor;g.beginPath();g.arc(0,0,.2,0,TAU);g.fill()}
+  else if(tipo==='engrenagem'){g.fillStyle=cor;g.beginPath();g.arc(0,0,.17,0,TAU);g.fill()}
+  else if(tipo==='gema'){g.strokeStyle=cor;g.lineWidth=.035;const o=g.globalAlpha;g.globalAlpha=o*.6;g.beginPath();for(const P of[[[-.5,-.12],[.5,-.12]],[[-.27,-.4],[-.18,-.12],[0,.46],[.18,-.12],[.27,-.4]],[[-.18,-.12],[0,-.4],[.18,-.12]]])P.forEach((z,i)=>i?g.lineTo(...z):g.moveTo(...z));g.stroke();g.globalAlpha=o}
+  else if(tipo==='dado'){/* o número do dado é o da coluna: 1, 2, 3 e 4 */g.fillStyle=cor;const d=.21;for(const[x,y]of[[[0,0]],[[-d,-d],[d,d]],[[-d,-d],[0,0],[d,d]],[[-d,-d],[d,-d],[-d,d],[d,d]]][l]){g.beginPath();g.arc(x,y,.085,0,TAU);g.fill()}}
+  else if(tipo==='carinha'){g.fillStyle=g.strokeStyle=cor;for(const x of[-.16,.16]){g.beginPath();g.ellipse(x,-.1,.055,.085,0,0,TAU);g.fill()}g.lineWidth=.06;g.lineCap='round';g.beginPath();g.arc(0,.02,.23,.35,Math.PI-.35);g.stroke()}
+  else if(tipo==='fantasma'){g.fillStyle=cor;for(const x of[-.15,.15]){g.beginPath();g.ellipse(x,-.13,.075,.11,0,0,TAU);g.fill()}g.beginPath();g.ellipse(0,.1,.06,.08,0,0,TAU);g.fill()}
   else if(tipo==='vinil'){g.strokeStyle=cor;g.lineWidth=.018;const o=g.globalAlpha;g.globalAlpha=o*.55;for(const r of[.385,.325,.265]){g.beginPath();g.arc(0,0,r,0,TAU);g.stroke()}g.globalAlpha=o;g.fillStyle=clara;g.beginPath();g.arc(0,0,.175,0,TAU);g.fill();g.fillStyle=cor;g.beginPath();g.arc(0,0,.05,0,TAU);g.fill()}}
 /* a borda de dentro é o traço do próprio caminho recortado por ele, então tem a mesma grossura em volta toda */
 function nota(g,a,l,x,y,s,vert=true){const c=a.cores[l],t=a.forma[l],e=a.estilo[l],p=caminho(t,l,vert),B=k=>mistura(c,'#ffffff',k),E=k=>mistura(c,'#000000',k),ct=a.contorno;
@@ -69,8 +87,13 @@ function nota(g,a,l,x,y,s,vert=true){const c=a.cores[l],t=a.forma[l],e=a.estilo[
   g.save();g.translate(x,y);g.scale(s,s);g.lineJoin='round';
   if(e==='neon'){const o=g.globalAlpha;g.globalAlpha=o*.12;risca(c,.4);g.globalAlpha=o*.2;risca(c,.27);g.globalAlpha=o;g.fillStyle=mistura(ct,c,.16);g.fill(p);risca(c,.115);risca(B(.75),.04);miolo(g,t,l,B(.45),c)}
   else if(e==='vazada'){risca(ct,.17);g.fillStyle=mistura(ct,c,.14);g.fill(p);dentro(()=>risca(c,.24));miolo(g,t,l,c,mistura(ct,c,.45))}
+  else if(e==='adesivo'){risca(ct,.3);risca('#ffffff',.22);g.fillStyle=deg([0,B(.22)],[1,c]);g.fill(p);dentro(()=>risca(E(.14),.05));miolo(g,t,l,ct,B(.6))}
   else{risca(ct,.17);
-    if(e==='lisa'){g.fillStyle=c;g.fill(p)}
+    if(e==='metal'){g.fillStyle=deg([0,B(.85)],[.2,B(.4)],[.44,E(.22)],[.5,B(.72)],[.72,c],[1,E(.42)]);g.fill(p);dentro(()=>risca(deg([0,'#ffffff'],[.45,B(.15)],[1,E(.5)]),.09))}
+    else if(e==='vidro'){g.fillStyle=deg([0,mistura(ct,c,.62)],[.6,mistura(ct,c,.34)],[1,mistura(ct,c,.7)]);g.fill(p);dentro(()=>{risca(B(.3),.1);g.fillStyle=deg([0,'#ffffffb0'],[.42,'#ffffff18'],[1,'#ffffff00']);g.beginPath();g.ellipse(-.1,-.32,.42,.24,-.35,0,TAU);g.fill()})}
+    else if(e==='listras'){g.fillStyle=c;g.fill(p);dentro(()=>{g.strokeStyle=B(.55);g.lineWidth=.12;g.beginPath();for(let k=-1.2;k<1.3;k+=.27){g.moveTo(k-.7,.7);g.lineTo(k+.7,-.7)}g.stroke();risca(E(.22),.09)})}
+    else if(e==='pontos'){g.fillStyle=deg([0,B(.28)],[1,c]);g.fill(p);dentro(()=>{g.fillStyle=E(.3);for(let i=0;i<9;i++)for(let k=0;k<9;k++){const yy=-.6+i*.15,xx=-.66+k*.165+(i%2)*.082,R=.012+.062*Math.max(0,(yy+.5)/1.05);g.beginPath();g.arc(xx,yy,R,0,TAU);g.fill()}risca(B(.4),.08)})}
+    else if(e==='lisa'){g.fillStyle=c;g.fill(p)}
     else if(e==='relevo'){g.fillStyle=deg([0,B(.3)],[.55,c],[1,E(.1)]);g.fill(p);dentro(()=>risca(deg([0,B(.72)],[.5,B(.12)],[1,E(.34)]),.15))}
     else{g.fillStyle=deg([0,E(.2)],[.5,c],[1,B(.4)]);g.fill(p);dentro(()=>{risca(E(.32),.07);g.fillStyle=deg([0,'#ffffffd9'],[.48,'#ffffff30'],[.5,'#ffffff30'],[1,'#ffffff30']);g.beginPath();g.ellipse(0,-.38,.62,.4,0,0,TAU);g.fill()})}
     miolo(g,t,l,ct,B(.6))}
@@ -109,6 +132,10 @@ function rastro(g,a,l,P,u,d1,d2,s,lw,segura,pn,real){const c=a.cores[l],ct=a.con
   else if(t==='contas'){const r=Math.min(W*.42,s*.17);faixa(s*.03,d1,d2-r,ct);sobe(r*2.5,r,(d,k)=>{const q=P(u,d),R=(k%2?r*.62:r)*q[2];for(const[z,f]of[[R+s*.045*q[2],ct],[R,k%2?cl:cor]]){g.beginPath();g.arc(q[0],q[1],z,0,TAU);g.fillStyle=f;g.fill()}})}
   else if(t==='eco'){const z=s*(a.forma[l]==='barra'?.6:.5);faixa(s*.035,d1,d2-z*.5,mistura(c,a.pista,.55));sobe(s*.52,z*.5,d=>{const q=P(u,d);nota(g,a,l,q[0],q[1],z*q[2],a.ori==='baixo'||a.ori==='cima')})}
   else if(t==='onda'){const w=Math.min(W*.6,s*.26),e=Math.max(d1+1,d2-s*.05),n=Math.max(8,Math.min(160,Math.ceil((e-d1)/(s*.06)))),pts=[];for(let i=0;i<=n;i++){const d=d1+(e-d1)*i/n,k=Math.min(1,(d-d1)/(s*.5));pts.push(P(u+Math.sin((real-d)/(s*.19))*w*k,d))}for(const[z,f]of[[s*.2,ct],[s*.12,cor],[s*.035,cl]]){g.strokeStyle=f;g.lineWidth=z*(pts[0][2]+pts[n][2])/2;g.beginPath();for(const q of pts)g.lineTo(q[0],q[1]);g.stroke()}}
+  else if(t==='corrente'){const h=s*.17;sobe(h*1.5,h,(d,k)=>{const q=P(u,d),z=P(u,d+1),an=Math.atan2(z[1]-q[1],z[0]-q[0]),w=k%2?s*.035:s*.13;for(const[x,f]of[[s*.13,ct],[s*.06,k%2?cl:cor]]){g.beginPath();g.ellipse(q[0],q[1],h*q[2],w*q[2],an,0,TAU);g.strokeStyle=f;g.lineWidth=x*q[2];g.stroke()}})}
+  else if(t==='zigzag'){const w=Math.min(W*.6,s*.24),h=s*.26,e=Math.max(d1+1,d2),pts=[P(u,e)];for(let k=0;;k++){const d=real-h*.5-k*h;if(d>e)continue;if(d<d1)break;pts.push(P(u+(k%2?w:-w),d))}pts.push(P(u,d1));for(const[z,f]of[[s*.2,ct],[s*.12,cor],[s*.035,cl]]){g.strokeStyle=f;g.lineJoin='miter';g.lineWidth=z*(pts[0][2]+pts.at(-1)[2])/2;g.beginPath();for(const q of pts)g.lineTo(q[0],q[1]);g.stroke()}}
+  else if(t==='tubo'){const w=Math.min(W*.62,s*.25);faixa(w+s*.045,d1,d2+s*.045,ct);faixa(w,d1,d2,cor);faixa(w*.68,d1,d2-w*.32,mistura(a.pista,ct,.5));faixa(w*.34,d1,d2-w*.66,luz(c+'c0',c+'20'))}
+  else if(t==='tracejado'){const h=s*.24;sobe(s*.42,h,d=>{const A=P(u,Math.max(d,d1)),B=P(u,Math.min(d+h*.8,d2));for(const[z,f]of[[s*.27,ct],[s*.18,cor],[s*.05,cl]]){g.strokeStyle=f;g.lineWidth=z*A[2];g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}})}
   else{const k=segura&&!CALMO?1+.08*Math.sin(pn/60):1;faixa(W*.95*k,d1,d2,luz(c+(segura?'88':'60'),c+'10'));faixa(W*.5*k,d1,d2,luz(c+'c8',c+'30'));faixa(W*.16,d1,d2,luz('#ffffff',c+'90'));const q=P(u,d2),w=W*.6;const A=P(u-w,d2),B=P(u+w,d2);g.strokeStyle=cl;g.lineWidth=s*.07*q[2];g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()}
   g.restore();g.globalAlpha=al}
 function comprida(g,a,l,P,u,d1,d2,s,lw,segura,pn,real=d2){if(a.longa[l]!=='capsula')return rastro(g,a,l,P,u,d1,d2,s,lw,segura,pn,real);const w=Math.min(s*(LARG[a.forma[l]]||.57),lw*.485),df=Math.max(d1,d2-w*.55),p=P(u,d1),q=P(u,df),far=P(u,Math.max(df,d1+1)),an=Math.atan2(far[1]-p[1],far[0]-p[0]),c=a.cores[l],e=a.estilo[l],ct=a.contorno;
@@ -135,6 +162,7 @@ function aoLado(g,a,l,p,q,z,v,liga,pn){const t=a.junta[l],c=a.cores[l],ct=a.cont
   else if(t==='pingente'){if(liga)for(let d=D-(r+.1)*z,i=0;d>-z*.1;d-=z*.15,i++){const o=em(d);g.beginPath();g.ellipse(o[0],o[1],z*.1,z*(i%2?.035:.065),an,0,TAU);g.strokeStyle=ct;g.lineWidth=z*.1;g.stroke();g.strokeStyle=i%2?cl:c;g.lineWidth=z*.04;g.stroke()}circ(r-.03);caixa(mistura(a.pista,c,.34),.08);k=.56}
   else if(t==='bolha'){if(liga){const w=g.createLinearGradient(q[0],q[1],x,y);w.addColorStop(0,c+'20');w.addColorStop(1,c+'d0');risco([q,p],z*.1,w)}const G=g.createRadialGradient(x-z*.16,y-z*.2,z*.04,x,y,z*.62);G.addColorStop(0,cl+'70');G.addColorStop(.6,c+'38');G.addColorStop(.92,c+'70');G.addColorStop(1,c+'00');bola(p,z*.62,G);g.beginPath();g.arc(x,y,z*.47,-2.5,-1.7);g.strokeStyle='#ffffff';g.globalAlpha=al*.75;g.lineWidth=z*.055;g.stroke();g.globalAlpha=al;k=.62}
   else if(t==='braco'){const P=[liga?q:p,p];risco(P,z*1.02,ct);risco(P,z*.92,c);risco(P,z*.79,fd);k=.6}
+  else if(t==='estrela'||t==='coracao'||t==='flor'){const e={estrela:1.32,coracao:1.28,flor:1.24}[t];if(liga)duas([q,em(D-.4*z)],.12);g.save();g.translate(x,y+(t==='coracao'?z*.03:0));g.scale(z*e,z*e);const f=caminho(t,l,v);g.fillStyle=fd;g.fill(f);g.strokeStyle=ct;g.lineWidth=.13/e;g.stroke(f);g.strokeStyle=c;g.lineWidth=.065/e;g.stroke(f);g.restore();k=t==='flor'?.6:.48}
   else{if(liga)duas([q,p],.1);k=.8}
   g.restore();nota(g,a,l,x,y,z*k,v)}
 function desenha(g,r,e,a=ap){
