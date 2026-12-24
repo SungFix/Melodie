@@ -103,7 +103,7 @@ function desenha(g,r,e,a=ap){
   const lin=(u1,d1,u2,d2,w)=>{const p=P(u1,d1),q=P(u2,d2);g.strokeStyle=a.linha;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);g.stroke()};
   let bat=0;if(e.lin){let u=null;for(const[p,fo]of e.lin){const t=p,d=(t-e.t)*G.vel;if(t<=e.t)u=t;else if(u!==null&&!bat)bat=Math.min(1,(e.t-u)/(t-u));if(d>L)break;if(a.grade&&d>=G.atras)lin(-2*lw+m,d,2*lw-m,d,(fo?4:1.5)*P(0,d)[2])}if(u===null)bat=1}
   if(a.borda){lin(-2*lw+m,G.atras,-2*lw+m,L*1.02,a.borda);lin(2*lw-m,G.atras,2*lw-m,L*1.02,a.borda)}
-  for(let l=0;l<4;l++){const q=P((l-1.5)*lw,0);const pu=a.pulso&&!CALMO?1+.07*(1-bat)**3:1;alvo(g,a,l,q[0],q[1],s*(on(l)?.92:pu),on(l),v)}
+  if(!a.semAlvo)for(let l=0;l<4;l++){const q=P((l-1.5)*lw,0);const pu=a.pulso&&!CALMO?1+.07*(1-bat)**3:1;alvo(g,a,l,q[0],q[1],s*(on(l)?.92:pu),on(l),v)}
   const N=e.notas;for(let i=N.length-1;i>=0;i--){const n=N[i],d=(n.t-e.t)*G.vel;if(d>L*1.15||n.t+n.len-e.t<-.45||n.st===1)continue;const u=(n.l-1.5)*lw;
     if(G.k&&d+n.len*G.vel<G.atras)continue;
     g.globalAlpha=n.st===3?.28:1;const d1=n.st===2?0:d,p=P(u,d1);
