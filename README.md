@@ -45,6 +45,7 @@ Enquanto `REDE` estiver vazio, vale o catálogo pelas issues.
 | `pista.js`, `jogo.js` | desenho da pista e o jogo |
 | `mexe.js` | informações da partida e o modo de mover cada uma |
 | `remix.js` | modo Extremo |
+| `icone.svg`, `icone.js` | ícone da aba e a animação dele |
 | `editor.js`, `desenho.js` | editor, ícones e painéis |
 | `importa.js` | leitura de MusicXML e MIDI |
 | `menu.js`, `telas.js` | menu, Jogar, Catálogo e Opções |
