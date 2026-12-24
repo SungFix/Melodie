@@ -175,3 +175,4 @@ fieldset{border:0;padding:0;margin:14px 0 0}legend{font-size:14px;color:var(--so
 @media(max-height:480px){#menu h1{top:14px;font-size:52px}#mOp small{display:none}#mOp button{padding-bottom:12px}}
 #topo{gap:10px}#mOp button:focus-visible{outline:0}#mOp button:focus-visible b{text-decoration:underline;text-underline-offset:.2em}
 @media(max-width:480px){.joga{flex-wrap:wrap}#tocar{flex:1 0 100%}#ouvir{flex:1}}
+#menu{z-index:20}#voo{position:fixed;inset:0;width:100%;height:100%;z-index:21;pointer-events:none}
