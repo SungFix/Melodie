@@ -61,5 +61,5 @@ addEventListener('keydown',e=>{if(tela!=='menu'||Jogo.modo!=='fora'||e.repeat||e
 $('mAnim').onclick=()=>{movimento(true);$('mAnim').hidden=true};
 {const b=$('mTela');b.hidden=!document.fullscreenEnabled;b.onclick=()=>{(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}}
 
-Nuvem.avisar=()=>{if(tela==='bib'&&Jogo.modo==='fora')lista()};Nuvem.liga();ir('menu');
-(function laco(){try{if(Jogo.modo!=='fora')Jogo.quadro();else if(tela==='menu')Menu.quadro();else if(tela==='bib'){if(sel)pvB.quadro()}else if(tela==='apa')pvA.quadro();else if(!Menu.voando)Ed.quadro()}finally{requestAnimationFrame(laco)}})();
+Nuvem.avisar=()=>{if(tela==='pub'){Publica.lista();if(Publica.s&&!$('pbD').hidden&&!Publica.oc)Publica.mostra()}if(tela==='bib'&&Jogo.modo==='fora')lista()};Nuvem.liga();ir('menu');
+(function laco(){try{if(Jogo.modo!=='fora')Jogo.quadro();else if(tela==='menu')Menu.quadro();else if(tela==='bib'){if(sel)pvB.quadro()}else if(tela==='apa')pvA.quadro();else if(tela==='pub'){if(!$('pbF').hidden)pvC.quadro()}else if(!Menu.voando)Ed.quadro()}finally{requestAnimationFrame(laco)}})();

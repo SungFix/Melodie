@@ -39,6 +39,18 @@
   </section>
 </main>
 
+<main id="pub" hidden>
+  <section><h2>Escolha a música</h2><div id="pbL"></div><div class="opc"><button id="pbN" data-ic="editar"><span>Criar no editor</span></button><button id="pbI" data-ic="importar"><span>Importar</span></button><button id="pbC" data-ic="codigo"><span>Usar código</span></button></div></section>
+  <section class="folha" id="pbF" hidden>
+    <canvas id="pvPub" role="img" aria-label="Prévia da pista com a música escolhida"></canvas>
+    <form id="pbD" novalidate><div class="cab"><div id="pbCapa"></div><p id="pbInfo"></p></div>
+      <label for="pbT">Nome da música</label><input id="pbT" maxlength="60" autocomplete="off"><label for="pbA">Artista</label><input id="pbA" maxlength="40" placeholder="Anônimo">
+      <p class="rot">Instrumentos para jogar</p><div id="pbG"></div>
+      <p id="pbM" aria-live="polite"></p><button class="go" id="pbOk"></button><p class="nota">Aparece para todo mundo que abrir o jogo. Publique só músicas suas.</p></form>
+    <div id="pbR" hidden tabindex="-1"></div>
+  </section>
+</main>
+
 <main id="edi" hidden>
   <div class="barra">
     <button class="go" id="eP"></button><button id="eR"></button>
@@ -101,7 +113,6 @@
 
 <input type="file" id="iF" hidden accept=".musicxml,.mxl,.xml,.mid,.midi,audio/midi,application/vnd.recordare.musicxml,application/vnd.recordare.musicxml+xml" aria-label="Arquivo da partitura">
 <dialog id="dlgI" aria-labelledby="iT"><h2 id="iT"></h2><p id="iM"></p><div id="iL"></div><div id="iA"></div><p id="iE" role="alert"></p><div class="linha"><button class="go" id="iOk">Importar</button><button id="iX">Cancelar</button></div></dialog>
-<dialog id="dlgP" aria-labelledby="pT"><h2 id="pT">Publicar no catálogo</h2><p id="pM"></p><div id="pL"></div><div class="linha"><button class="go" id="pC">Ir para o editor</button><button id="pX">Cancelar</button></div></dialog>
 <dialog id="dlg" aria-labelledby="dT"><h2 id="dT"></h2><p id="dM"></p><textarea id="dX" rows="5" spellcheck="false" aria-label="Código"></textarea><p id="dE" role="alert"></p><div class="linha" id="dB"></div></dialog>
 
 <dialog id="dlgC" aria-labelledby="kT"><h2 id="kT">Tipo de compasso</h2><div id="kL"></div>

@@ -40,7 +40,7 @@ const b64=u=>{let s='';for(const b of u)s+=String.fromCharCode(b);return btoa(s)
 async function empacota(pre,o){const st=new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('deflate-raw'));return pre+'.'+b64(new Uint8Array(await new Response(st).arrayBuffer()))}
 async function desempacota(pre,s){s=s.replace(/\s/g,'');if(!s.startsWith(pre+'.'))throw Error('Este código não é do tipo certo. Ele deve começar com '+pre+'.');
   try{const bin=atob(s.slice(pre.length+1).replace(/-/g,'+').replace(/_/g,'/')),u=Uint8Array.from(bin,c=>c.charCodeAt(0)),rd=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
-    let tot=0;const ps=[];for(;;){const{done,value}=await rd.read();if(done)break;tot+=value.length;if(tot>1e6)throw 0;ps.push(value)}
+    let tot=0;const ps=[];for(;;){const{done,value}=await rd.read();if(done)break;tot+=value.length;if(tot>4e6)throw 0;ps.push(value)}
     return JSON.parse(await new Blob(ps).text())}catch{throw Error('O código está incompleto ou estragado. Copie de novo, do começo ao fim.')}}
 
 /* Setas a partir do som. Junta as notas de uma ou mais faixas em toques, dá a cada toque um peso musical

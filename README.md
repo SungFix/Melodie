@@ -27,12 +27,14 @@ Depois abra http://localhost:8000.
 
 ## Catálogo
 
-Quando o jogo está aberto no Claude, o catálogo usa o banco de dados de lá. Fora dele, usa um projeto do Supabase:
+No Claude, o catálogo usa o banco de dados de lá. No site, cada música publicada é uma issue deste repositório com o título começando em `[música]` e o código no texto: qualquer pessoa joga sem conta, e quem publica precisa de uma conta do GitHub. Para tirar uma música, feche a issue. Para pôr uma em destaque, dê a ela a etiqueta `destaque`.
+
+Dá para trocar isso por um projeto do Supabase, em que ninguém precisa de conta:
 
 1. Crie um projeto e rode `servidor/banco.sql` no SQL Editor.
 2. Em `nuvem.js`, preencha `REDE` com o endereço do projeto e a chave **pública** (publishable). Nunca use a chave secreta.
 
-Enquanto `REDE` estiver vazio, o catálogo aparece desligado, as músicas ficam salvas no navegador e o botão "Copiar código" serve para mandar uma música para outra pessoa.
+Enquanto `REDE` estiver vazio, vale o catálogo pelas issues.
 
 ## Arquivos
 

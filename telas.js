@@ -4,13 +4,14 @@ let tela='menu',aba='minhas',sel=null,iFaixa=0,df=guarda.get('df','normal'),ouve
 const pvB=new Previa($('pvBib')),pvA=new Previa($('pvApa'));
 /* as quatro telas do menu, cada uma com a sua seta: [nome, tela, lado] */
 const TELAS={jogar:['Jogar','bib'],catalogo:['Catálogo','bib'],editor:['Editor','edi'],opcoes:['Opções','apa']},ORDEM=Object.keys(TELAS);
-function ir(k){const T=TELAS[k];tela=T?T[1]:'menu';pararOuvir();menuB(false);if(tela!=='edi')Ed.para();for(const z of['menu','bib','edi','apa'])$(z).hidden=z!==tela;$('topo').hidden=!T;$('tempo').hidden=tela!=='edi';
-  if(T){const l=ORDEM.indexOf(k),c=el('canvas'),d=nitidez(),g=c.getContext('2d');c.width=c.height=34*d;c.setAttribute('aria-hidden','true');g.scale(d,d);nota(g,{...ap,forma:Array(4).fill('seta')},l,17,17,26);$('tN').replaceChildren(c,T[0])}
+TELAS.publicar=['Publicar música','pub']; // abre a partir do catálogo, por isso não tem coluna no menu
+function ir(k){const T=TELAS[k];tela=T?T[1]:'menu';pararOuvir();menuB(false);if(tela!=='edi')Ed.para();for(const z of['menu','bib','pub','edi','apa'])$(z).hidden=z!==tela;$('topo').hidden=!T;$('tempo').hidden=tela!=='edi';
+  if(T){const l=k==='publicar'?1:ORDEM.indexOf(k),c=el('canvas'),d=nitidez(),g=c.getContext('2d');c.width=c.height=34*d;c.setAttribute('aria-hidden','true');g.scale(d,d);nota(g,{...ap,forma:Array(4).fill('seta')},l,17,17,26);$('tN').replaceChildren(c,T[0])}
   scrollTo(0,0);
   if(tela==='bib'){aba=k==='catalogo'?'geral':'minhas';$('bib').className=aba==='geral'?'cat':'';$('busca').value='';sel=null;lista()}
-  if(tela==='edi')Ed.campos();if(tela==='apa'){pvA.musica(DEMO,0,'normal');controles()}if(tela==='menu')Menu.abre()}
-$('volta0').onclick=()=>ir('menu');
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&tela!=='menu'&&tela!=='edi'&&Jogo.modo==='fora'&&!document.querySelector('dialog[open]')&&$('fB').hidden&&!e.target.matches?.('input[type=search]'))ir('menu')});
+  if(tela==='pub')Publica.abre();if(tela==='edi')Ed.campos();if(tela==='apa'){pvA.musica(DEMO,0,'normal');controles()}if(tela==='menu')Menu.abre()}
+const sobeTela=()=>ir(tela==='pub'?'catalogo':'menu');$('volta0').onclick=sobeTela;
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented&&tela!=='menu'&&tela!=='edi'&&Jogo.modo==='fora'&&!document.querySelector('dialog[open]')&&$('fB').hidden&&!e.target.matches?.('input'))sobeTela()});
 
 const nomeC=s=>{const l=[...new Set((s.c||[[0,4,4]]).map(k=>k[1]+'/'+k[2]))];return l.length>3?'variado':l.join(' e ')};
 const chaveDe=x=>x.tipo+(x.chave||x.s.id);
@@ -30,7 +31,7 @@ const vazio=(t,p,...b)=>el('div',{className:'vazio'},el('h2',{textContent:t}),el
 function lista(){
   const cat=aba==='geral',web=Nuvem.web,q=$('busca').value.trim().toLowerCase(),P=Nuvem.ped,T=todas();let V=T;
   if(!cat||!web){V=T.filter(x=>(x.s.t+' '+x.s.a).toLowerCase().includes(q));if(cat){if(P.fam)V=V.filter(x=>naFase(x.s).some(i=>familia(x.s.tr[i].i)===P.fam));if(P.ordem==='curtidas')V=[...V].sort((a,b)=>(Nuvem.curt.get(b.chave)||0)-(Nuvem.curt.get(a.chave)||0))}}
-  $('filtros').hidden=!cat;$('bPub').hidden=!cat||Nuvem.estado!=='ok';$('bImp2').hidden=$('colar').hidden=cat;document.querySelectorAll('[data-ord]').forEach(b=>{b.hidden=b.dataset.ord==='jogadas'&&!web;b.setAttribute('aria-pressed',b.dataset.ord===P.ordem)});
+  $('filtros').hidden=!cat;$('bPub').hidden=!cat;$('bImp2').hidden=$('colar').hidden=cat;document.querySelectorAll('[data-ord]').forEach(b=>{b.hidden=b.dataset.ord==='jogadas'&&!web;b.setAttribute('aria-pressed',b.dataset.ord===P.ordem)});
   if(sel){const n=T.find(x=>chaveDe(x)===chaveDe(sel));sel=n||(cat&&web?sel:null)}
   if(!sel&&V.length&&innerWidth>820){sel=V[0];iFaixa=0}
   const E=Nuvem.estado;$('estado').textContent=cat&&E==='espera'?'Procurando músicas…':T.length&&!V.length?'Nenhuma música com esse nome.':'';
@@ -39,7 +40,7 @@ function lista(){
     const b=el('button',{className:cat?'cd':'it'},capa(x.s,cat?168:52),el('b',{textContent:x.s.t}),el('small',{textContent:x.s.a}),L);if(cat&&ehPrin(x))b.append(el('em',{textContent:'Destaque'}));b.setAttribute('aria-pressed',!!sel&&chaveDe(x)===chaveDe(sel));b.onclick=()=>{sel=x;iFaixa=0;pararOuvir();lista();rolaFicha()};const r=g&&g!==ug?[el('h3',{textContent:g}),b]:[b];ug=g;return r});
   if(!T.length&&!(cat&&E==='espera')){const criar=['editar','Criar uma música',()=>ir('editor'),1];
     if(!cat)itens.push(vazio('Sua lista está vazia','Crie uma música, traga um arquivo MIDI ou guarde alguma do catálogo.',criar,['importar','Importar',()=>$('bImp2').click()],['lupa','Ver o catálogo',()=>ir('catalogo')]));
-    else if(E==='fora')itens.push(web?vazio('O catálogo não respondeu','Confira a sua internet e tente de novo.',['denovo','Tentar de novo',()=>Nuvem.procura(),1]):vazio('O catálogo ainda não está ligado aqui','Enquanto isso, dá para trocar músicas por código com qualquer pessoa.',['codigo','Usar um código',()=>$('colar').click(),1]));
+    else if(E==='fora')itens.push(web||Nuvem.git?vazio('O catálogo não respondeu','Confira a sua internet e tente de novo.',['denovo','Tentar de novo',()=>web?Nuvem.procura():Nuvem.leGit(),1]):vazio('O catálogo ainda não está ligado aqui','Enquanto isso, dá para trocar músicas por código com qualquer pessoa.',['codigo','Usar um código',()=>$('colar').click(),1]));
     else if(P.busca||P.fam)itens.push(vazio('Nada encontrado','Nenhuma música combina com essa busca.',['denovo','Limpar a busca',()=>{$('busca').value='';$('fam').value='';Nuvem.ped={...P,busca:'',fam:''};web?Nuvem.procura():lista()},1]));
     else itens.push(vazio('O catálogo está esperando a primeira música','Publique a sua e ela aparece aqui para todo mundo.',['cima','Publicar uma música',()=>$('bPub').click(),1],criar.slice(0,3)))}
   if(cat&&web&&Nuvem.mais)itens.push(el('button',{className:'mais',textContent:'Mostrar mais',onclick:async e=>{e.target.disabled=true;try{await Nuvem.procura(true)}catch(x){avisa('Não deu certo',x.message)}}}));
@@ -48,7 +49,7 @@ function lista(){
 const melhor=s=>{const l=Object.entries(recs).filter(([k])=>k.startsWith(s.id+'_')).map(([,v])=>v.a);return l.length?letra(Math.max(...l)):''};
 const menuB=v=>{$('fB').hidden=!v;$('maisB').setAttribute('aria-expanded',v)};
 function ficha(){if(!sel)return;
-  const s=sel.s,fs=naFase(s);if(!fs.includes(iFaixa))iFaixa=fs[0];const marca=(b,v)=>{b.setAttribute('aria-pressed',v);return b},info=(i,t)=>el('span',{},ico(i),t);
+  const s=sel.s,fs=naFase(s);if(!fs.includes(iFaixa))iFaixa=fs[0];const marca=(b,v)=>{b.setAttribute('aria-pressed',v);return b};
   $('fT').textContent=s.t;$('fC').replaceChildren(capa(s,64));$('fA').replaceChildren(el('span',{textContent:s.a}),info('tempo',tempo(fase(s,iFaixa,df))),info('metro',textoBpm(fase(s,iFaixa,df))+' BPM'),el('span',{textContent:nomeC(s)}));
   $('fI').replaceChildren(...fs.map(i=>{const g=grupo(s,i),b=el('button',{onclick:()=>{iFaixa=i;ficha()}},desIns(s.tr[i].i),el('span',{textContent:nomeFaixa(s,i)}),...(g.length>1?[el('small',{textContent:g.length+' juntos'})]:[]));if(g.length>1)b.title=[...new Set(g.map(k=>INSM[s.tr[k].i].n))].join(', ');return marca(b,i===iFaixa)}));
   $('fD').replaceChildren(...Object.entries(DIF).map(([k,d])=>{const n=partitura(s,iFaixa,k).length;return marca(el('button',{onclick:()=>{if(ouve)pararOuvir();df=k;guarda.set('df',k);ficha()}},el('b',{textContent:d.n}),el('small',{textContent:n+(n===1?' nota':' notas')})),k===df)}));
@@ -56,11 +57,11 @@ function ficha(){if(!sel)return;
   $('recorde').replaceChildren(...(!n?['Este instrumento não tem notas para jogar.']:r?[el('i',{className:'nt',textContent:letra(r.a)}),el('span',{textContent:'Seu recorde'}),el('b',{textContent:r.p.toLocaleString('pt-BR')}),el('span',{textContent:r.a+'% de precisão'})]:['Você ainda não tem recorde aqui.']));
   const B=[],bt=(i,n,f)=>B.push(el('button',{onclick:async()=>{menuB(false);try{await f()}catch(e){avisa('Não deu certo',e.message)}}},ico(i),el('span',{textContent:n})));
   if(sel.tipo==='minha'){bt('editar','Editar',()=>editar(s));bt('cima',Nuvem.publicada(s.id)?'Atualizar no catálogo':'Publicar no catálogo',()=>publicar(s));bt('estrela',fixas.includes(s.id)?'Tirar das principais':'Pôr nas principais',()=>{fixas=fixas.includes(s.id)?fixas.filter(k=>k!==s.id):[s.id,...fixas];guarda.set('fixas',fixas);lista()})}else bt('editar','Fazer minha versão',()=>editar({...structuredClone(s),id:novoId(),t:(s.t+' (minha versão)').slice(0,60),a:guarda.get('artista','')||'Anônimo'}));
-  const cu=$('curte');cu.hidden=sel.tipo!=='geral';if(!cu.hidden){const am=Nuvem.minhaCurt.includes(sel.chave),ch=sel.chave;cu.replaceChildren(ico(am?'amei':'coracao'));cu.title=am?'Descurtir':'Curtir';cu.setAttribute('aria-label',cu.title);cu.classList.toggle('amou',am);cu.onclick=async()=>{try{await Nuvem.curte(ch)}catch(e){avisa('Não deu certo',e.message)}}}
+  const cu=$('curte');cu.hidden=sel.tipo!=='geral'||Nuvem.git;if(!cu.hidden){const am=Nuvem.minhaCurt.includes(sel.chave),ch=sel.chave;cu.replaceChildren(ico(am?'amei':'coracao'));cu.title=am?'Descurtir':'Curtir';cu.setAttribute('aria-label',cu.title);cu.classList.toggle('amou',am);cu.onclick=async()=>{try{await Nuvem.curte(ch)}catch(e){avisa('Não deu certo',e.message)}}}
   const gu=$('guardaB'),x0=sel,tem=x0.chave&&salvas[x0.chave];gu.hidden=!(x0.tipo==='geral'||x0.tipo==='salva');if(!gu.hidden){gu.replaceChildren(ico(tem?'marcou':'marca'));gu.title=tem?'Tirar da minha lista':'Guardar na minha lista';gu.setAttribute('aria-label',gu.title);gu.setAttribute('aria-pressed',!!tem);gu.onclick=()=>{try{guardaSalva(x0);if(x0.tipo==='salva'){sel=null;lista()}else ficha()}catch(e){avisa('Não deu certo',e.message)}}}
   if(sel.tipo==='geral'){if(Nuvem.dono){const ch=sel.chave;bt('estrela',Nuvem.prin.has(ch)?'Tirar das principais':'Pôr nas principais',()=>Nuvem.destaca(ch))}}
   bt('codigo','Copiar código',()=>codigo(s));
-  if(sel.tipo==='geral'){const it=sel;if(Nuvem.ehMinha(it)||Nuvem.dono)bt('lixo','Tirar do catálogo',async()=>{if(await pergunta('Tirar do catálogo?','“'+s.t+'” some do catálogo para todo mundo.','Tirar')){await Nuvem.retira(it);sel=null;lista()}});
+  if(sel.tipo==='geral'){const it=sel;if(Nuvem.git)bt('olho','Abrir no GitHub',()=>Nuvem.abreGit(it));else if(Nuvem.ehMinha(it)||Nuvem.dono)bt('lixo','Tirar do catálogo',async()=>{if(await pergunta('Tirar do catálogo?','“'+s.t+'” some do catálogo para todo mundo.','Tirar')){await Nuvem.retira(it);sel=null;lista()}});
     else if(Nuvem.web)bt('alerta','Denunciar',async()=>{if(await pergunta('Denunciar esta música?','Use se ela tiver algo ofensivo ou for cópia de alguém. Com denúncias suficientes, ela sai do catálogo até ser conferida.','Denunciar')){await Nuvem.denuncia(it);avisa('Obrigado','A denúncia foi enviada.')}})}
   if(sel.tipo==='minha')bt('lixo','Apagar',async()=>{if(await pergunta('Apagar a música?','“'+s.t+'” será apagada das suas músicas e não dá para desfazer.'+(Nuvem.publicada(s.id)?' A versão publicada continua no catálogo.':''),'Apagar')){await Nuvem.apaga(s.id);sel=null;lista()}});
   $('fB').replaceChildren(...B)}
@@ -70,13 +71,35 @@ let tmB=0;const buscaWeb=()=>{Nuvem.ped.busca=$('busca').value.trim();sel=null;N
 $('busca').oninput=()=>{if(aba==='geral'&&Nuvem.web){clearTimeout(tmB);tmB=setTimeout(buscaWeb,350)}else lista()};
 document.querySelectorAll('[data-ord]').forEach(b=>b.onclick=()=>{Nuvem.ped.ordem=b.dataset.ord;sel=null;Nuvem.web?Nuvem.procura():lista()});
 $('fam').append(...Object.entries(FAM).filter(([k])=>k!=='efeito').map(([k,n])=>el('option',{value:k,textContent:n})));$('fam').onchange=()=>{Nuvem.ped.fam=$('fam').value;sel=null;Nuvem.web?Nuvem.procura():lista()};
-/* publicar pelo catálogo: escolhe uma das minhas músicas */
-$('bPub').onclick=()=>{const l=Object.values(Nuvem.minhas).sort((a,b)=>b.em-a.em),D=$('dlgP');$('pM').textContent=l.length?'Escolha qual das suas músicas vai para o catálogo.':'Você ainda não tem músicas salvas. Crie ou importe uma primeiro.';
-  $('pL').replaceChildren(...l.map(m=>el('button',{className:'it',onclick:()=>{D.close();tenta(()=>publicar(m.s))()}},capa(m.s,52),el('b',{textContent:m.s.t}),el('small',{textContent:m.s.a}),el('span',{className:'lado'},...(Nuvem.publicada(m.s.id)?[el('span',{textContent:'Já publicada'})]:[]),el('span',{textContent:tempo(m.s)})))));$('pC').hidden=!!l.length;D.showModal()};
-$('pX').onclick=()=>$('dlgP').close();$('pC').onclick=()=>{$('dlgP').close();ir('editor')};
+$('bPub').onclick=()=>ir('publicar');
 const codigo=async s=>mostraCodigo('Código da música','Mande para qualquer pessoa. Ela abre o jogo, toca em Usar código e cola.',await empacota('NOTAS1',limpa(s)));
-$('colar').onclick=async()=>{const s=await janela({t:'Usar código',m:'Cole aqui o código de uma música.',x:'',edita:1,b:[['Adicionar',async v=>{const s=limpa(await desempacota('NOTAS1',v));if(Nuvem.minhas[s.id])s.id=novoId();await Nuvem.salva(s);return s},1],['Cancelar',null]]});if(s){ir('jogar');sel={s,tipo:'minha'};iFaixa=0;lista()}};
-async function publicar(s){s=limpa(s);if(!await pergunta('Publicar no catálogo?','“'+s.t+'”, assinada como '+s.a+', vai aparecer para todo mundo que abrir este jogo. Publique só músicas suas.','Publicar'))return;await Nuvem.publica(s);await Nuvem.salva(s);avisa('Publicada!','“'+s.t+'” já está no catálogo.')}
+$('colar').onclick=async()=>{const s=await janela({t:'Usar código',m:'Cole aqui o código de uma música.',x:'',edita:1,b:[['Adicionar',async v=>{const s=limpa(await desempacota('NOTAS1',v));if(Nuvem.minhas[s.id])s.id=novoId();await Nuvem.salva(s);return s},1],['Cancelar',null]]});if(s){if(tela==='pub')return Publica.escolhe(s);ir('jogar');sel={s,tipo:'minha'};iFaixa=0;lista()}};
+/* abre a tela de publicar já com a música escolhida */
+async function publicar(s){Publica.quer=limpa(s);ir('publicar')}
+const info=(i,t)=>el('span',{},ico(i),t);
+const pvC=new Previa($('pvPub'));
+const Publica={s:null,quer:null,oc:false,
+  abre(){this.s=null;const q=this.quer;this.quer=null;this.lista();if(q)this.escolhe(q);else if(innerWidth>820){const m=this.minhas()[0];m?this.escolhe(m.s):this.vazio()}else $('pbF').hidden=true},
+  minhas(){return Object.values(Nuvem.minhas).sort((a,b)=>b.em-a.em)},
+  vazio(){$('pbF').hidden=true},
+  lista(){const l=this.minhas(),q=this.s&&!l.some(m=>m.s.id===this.s.id)?[{s:this.s},...l]:l;$('pbL').replaceChildren(...(q.length?q.map(m=>{const b=el('button',{className:'it',onclick:()=>{this.escolhe(m.s);if(innerWidth<821)$('pbF').scrollIntoView({behavior:CALMO?'auto':'smooth'})}},capa(m.s,52),el('b',{textContent:m.s.t}),el('small',{textContent:m.s.a}),el('span',{className:'lado'},...(Nuvem.publicada(m.s.id)?[el('span',{textContent:'No catálogo'})]:[]),el('span',{textContent:tempo(m.s)})));b.setAttribute('aria-pressed',this.s?.id===m.s.id);return b}):[el('p',{className:'nada',textContent:'Você ainda não tem músicas salvas. Crie uma no editor ou importe um arquivo MIDI.'})]))},
+  escolhe(s){this.s=structuredClone(s);this.lista();$('pbF').hidden=false;$('pbD').hidden=false;$('pbR').hidden=true;$('pbT').value=s.t;$('pbA').value=s.a==='Anônimo'?guarda.get('artista','')||'':s.a;this.mostra()},
+  sons(){return this.s.tr.reduce((a,x)=>a+x.ev.length,0)},
+  mostra(){const s=this.s,fs=naFase(s);$('pbCapa').replaceChildren(capa(s,72));$('pbInfo').replaceChildren(info('tempo',tempo(s)),info('metro',textoBpm(s)+' BPM'),el('span',{textContent:nomeC(s)}));$('pbG').replaceChildren(...fs.map(i=>el('span',{},desIns(s.tr[i].i),nomeFaixa(s,i))));pvC.musica(s,fs[0],'normal');
+    const p=Nuvem.publicada(s.id),fora=Nuvem.estado==='fora',semConta=!Nuvem.git&&!Nuvem.web&&!Nuvem.uid,b=$('pbOk');b.replaceChildren(ico('cima'),el('span',{textContent:this.oc?'Publicando…':Nuvem.git?'Publicar pelo GitHub':p?'Atualizar no catálogo':'Publicar no catálogo'}));
+    this.aviso(Nuvem.estado==='espera'?'':this.sons()<8?'A música ainda está quase vazia. Ponha pelo menos 8 sons antes de publicar.':fora?'O catálogo não respondeu agora. Você pode tentar mesmo assim.':semConta?'Entre na sua conta do Claude para publicar.':p&&!Nuvem.git?'Esta música já está no catálogo. Publicar de novo troca a versão antiga por esta.':'')},
+  aviso(t,mal){const m=$('pbM');m.textContent=t;m.classList.toggle('mal',!!mal);m.hidden=!t},
+  async manda(){if(this.oc||!this.s)return;const s=limpa({...this.s,t:$('pbT').value,a:$('pbA').value});if(!$('pbT').value.trim()){this.aviso('Dê um nome para a música.',1);return $('pbT').focus()}if(this.sons()<8)return this.aviso('A música ainda está quase vazia. Ponha pelo menos 8 sons antes de publicar.',1);
+    if($('pbA').value.trim())guarda.set('artista',s.a);this.oc=true;this.mostra();
+    try{if(Nuvem.git){const k=await Nuvem.linkGit(s);if(k.cola)await navigator.clipboard.writeText(k.cola).catch(()=>{});open(k.url,'_blank','noopener');await Nuvem.salva(s).catch(()=>{});this.passos(s,k)}
+      else{await Nuvem.publica(s);await Nuvem.salva(s).catch(()=>{});this.feito(s)}this.s=s}catch(e){this.oc=false;this.mostra();return this.aviso(e.message,1)}this.oc=false;this.lista()},
+  troca(...f){const R=$('pbR');$('pbD').hidden=true;R.hidden=false;R.replaceChildren(...f);R.focus({preventScroll:true})},
+  bt(i,n,f,go){return el('button',{className:go?'go':'',onclick:f},ico(i),el('span',{textContent:n}))},
+  feito(s){this.troca(el('div',{className:'ok'},ico('certo')),el('h2',{textContent:'Publicada!'}),el('p',{textContent:'“'+s.t+'” já está no catálogo.'}),el('div',{className:'opc'},this.bt('lupa','Ver no catálogo',()=>{ir('catalogo');const x=Nuvem.geral.find(g=>g.s.id===s.id);if(x){sel=x;iFaixa=0;lista()}},1),this.bt('cima','Publicar outra',()=>{$('pbF').hidden=true;this.s=null;this.lista()})))},
+  passos(s,k){const m=el('p',{className:'nota'}),q=el('button',{className:'go'},el('span',{textContent:'Já enviei'}));q.onclick=async()=>{q.disabled=true;m.textContent='Procurando a sua música…';for(let i=0;i<3;i++){await Nuvem.leGit();if(Nuvem.geral.some(g=>g.s.id===s.id))return this.feito(s);await new Promise(r=>setTimeout(r,2500))}q.disabled=false;m.textContent='Ela ainda não apareceu. Confira se você clicou em Create na página do GitHub e tente de novo daqui a um minuto.'};
+    this.troca(el('h2',{textContent:'Falta enviar na página do GitHub'}),el('ol',{},...['Entre na sua conta do GitHub, se ela pedir.',...(k.cola?['Cole o código da música na caixa de texto maior. Ele já foi copiado.']:[]),'Clique no botão verde Create.'].map(x=>el('li',{textContent:x}))),el('p',{className:'nota',textContent:'Seu nome de usuário do GitHub fica visível na página da música.'}),el('div',{className:'opc'},q,...(k.cola?[this.bt('copiar','Copiar o código',async()=>{try{await navigator.clipboard.writeText(k.cola);m.textContent='Copiado.'}catch{mostraCodigo('Código da música','Copie e cole na página do GitHub.',k.cola)}})]:[]),this.bt('cima','Abrir a página de novo',()=>open(k.url,'_blank','noopener'))),m)}
+};
+$('pbD').onsubmit=e=>{e.preventDefault();Publica.manda()};$('pbT').oninput=()=>Publica.aviso('');$('pbN').onclick=()=>ir('editor');$('pbI').onclick=()=>$('bImp2').click();$('pbC').onclick=()=>$('colar').click();
 function pararOuvir(){ouve?.parar();ouve=null;pvB.relogio=null;pvB.q=null;rotOuvir('Ouvir')}
 function rotOuvir(t){$('ouvir').replaceChildren(ico(t==='Parar'?'parar':'fone'),el('span',{textContent:t}))}
 $('ouvir').onclick=async()=>{if(ouve){pararOuvir();return ficha()}const s0=sel.s,s=fase(s0,iFaixa,df),b=$('ouvir');b.disabled=true;try{await Som.ligar();await Som.aquecer(s,p=>rotOuvir(p+'%'))}finally{b.disabled=false}if(sel.s!==s0||tela!=='bib'){rotOuvir('Ouvir');return}ouve=new Tocador(s,0,.3);rotOuvir('Parar');pvB.q=null;ficha();const o=ouve;pvB.relogio=()=>{const t=o.agora();if(t>dura(s)+.5&&ouve===o)setTimeout(()=>{if(ouve===o){pararOuvir();ficha()}});return t}};
