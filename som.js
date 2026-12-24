@@ -110,15 +110,15 @@ const REVF=1.15;
 /* Amplificador de guitarra. Recebe todas as notas da faixa já somadas, então os acordes distorcem juntos, como numa guitarra de verdade.
    an: filtros antes, g: saturação, de: filtros depois (o alto-falante), n: nível na saída */
 const AMPS={/* no baixo, o grave passa limpo por fora (lp: até que frequência, e quanto) e só os médios saturam */
-  baixo:{an:[['highpass',95],['peaking',950,6,.5],['peaking',2400,7,.7]],g:[10],de:[['highpass',85],['peaking',700,-2,.8],['peaking',1900,4,.8],['lowpass',4000]],n:.17,lp:[190,1.1]},
-  baixop:{an:[['highpass',110],['peaking',1200,10,.6],['peaking',2800,8,.7]],g:[34],de:[['highpass',100],['peaking',500,-2,.8],['peaking',2300,7,.7],['lowpass',5000]],n:.16,lp:[180,1.05]},
+  baixo:{an:[['highpass',160],['peaking',900,4,.5],['peaking',2200,5,.7]],g:[4],de:[['highpass',150],['peaking',800,2,.7],['lowpass',3200]],n:.24,lp:[260,1.55]},
+  baixop:{an:[['highpass',110],['peaking',1200,10,.6],['peaking',2800,8,.7]],g:[34],de:[['highpass',100],['peaking',500,-2,.8],['peaking',2300,7,.7],['lowpass',5000]],n:.15,lp:[220,1.45]},
   limpa:{an:[['highpass',80],['peaking',300,-2,.8],['peaking',3000,3.5,.6]],g:[1.7],de:[['highpass',80],['peaking',480,-2,.9],['peaking',2700,3,.7],['lowpass',6500]],n:.62},
   drive:{an:[['highpass',130],['peaking',900,5,.7],['peaking',3000,5,.7]],g:[26],de:[['highpass',95],['peaking',450,-3,.9],['peaking',2500,5,.8],['lowpass',5400],['lowpass',6800]],n:.17},
   pesada:{an:[['highpass',105],['peaking',850,7,.6],['lowpass',7500]],g:[55,2.2],de:[['highpass',78],['peaking',115,4,1],['peaking',430,-6,.8],['peaking',2700,6,.9],['lowpass',5000],['lowpass',6200]],n:.15,du:1}};
 const _curva={};
 const curva=g=>_curva[g]??=Float32Array.from({length:8193},(_,i)=>{const x=(i-4096)/4096*g;return Math.tanh(x+.18)-Math.tanh(.18)});
 function criaAmp(ac,tipo,saida){const A=AMPS[tipo],lado=pan=>{const e=ac.createGain();let u=e;const poe=n=>{u.connect(n);u=n},fil=l=>l.forEach(([t,f,g=0,q=.707])=>{const b=ac.createBiquadFilter();b.type=t;b.frequency.value=f;b.gain.value=g;b.Q.value=t==='peaking'?q:-3.01;poe(b)});
-    fil(A.an);A.g.forEach((g,k)=>{if(k){const h=ac.createBiquadFilter();h.type='highpass';h.frequency.value=90;poe(h)}const w=ac.createWaveShaper();w.curve=curva(g);w.oversample='4x';poe(w)});fil(A.de);const v=ac.createGain();v.gain.value=A.n;poe(v);if(pan){const p=ac.createStereoPanner();p.pan.value=pan;poe(p)}u.connect(saida);if(A.lp){const b=ac.createBiquadFilter(),h=ac.createBiquadFilter(),c=ac.createDynamicsCompressor(),k=ac.createGain();b.type='lowpass';b.frequency.value=A.lp[0];h.type='highpass';h.frequency.value=34;b.Q.value=h.Q.value=-3.01;c.threshold.value=-26;c.ratio.value=3;c.attack.value=.012;c.release.value=.15;k.gain.value=A.lp[1];e.connect(h).connect(b).connect(c).connect(k).connect(saida)}return e};
+    fil(A.an);A.g.forEach((g,k)=>{if(k){const h=ac.createBiquadFilter();h.type='highpass';h.frequency.value=90;poe(h)}const w=ac.createWaveShaper();w.curve=curva(g);w.oversample='4x';poe(w)});fil(A.de);const v=ac.createGain();v.gain.value=A.n;poe(v);if(pan){const p=ac.createStereoPanner();p.pan.value=pan;poe(p)}u.connect(saida);if(A.lp){const b=ac.createBiquadFilter(),h=ac.createBiquadFilter(),k=ac.createGain();b.type='lowpass';b.frequency.value=A.lp[0];h.type='highpass';h.frequency.value=30;b.Q.value=h.Q.value=-3.01;k.gain.value=A.lp[1];e.connect(h).connect(b).connect(k).connect(saida)}return e};
   if(!A.du)return lado(0);const e=lado(-.65);e.outro=lado(.65);return e}
 /* eco em colcheia pontuada; em música lenta cai para colcheia, para não virar outra nota */
 const tempoEco=st=>{let t=st*3;while(t>.46)t/=1.5;while(t<.16)t*=2;return t};
