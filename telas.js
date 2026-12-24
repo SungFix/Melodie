@@ -124,6 +124,8 @@ function skins(){
   pinta=(l,f,e,z)=>{const c=el('canvas'),d=Math.max(2,devicePixelRatio||1);c.width=c.height=z*d;c.style.cssText='width:'+z+'px;height:'+z+'px';c.setAttribute('aria-hidden','true');const g=c.getContext('2d');g.scale(d,d);const F=[...ap.forma],E=[...ap.estilo];if(f)F[l]=f;if(e)E[l]=e;nota(g,{...ap,forma:F,estilo:E},l,z/2,z/2,z*(F[l]==='barra'?.62:.74));return c},
   /* amostra de uma nota comprida */
   pintaL=(l,t)=>{const c=el('canvas'),d=Math.max(2,devicePixelRatio||1),W=64,H=104,z=ap.forma[l]==='barra'?34:38;c.width=W*d;c.height=H*d;c.style.cssText='width:'+W+'px;height:'+H+'px';c.setAttribute('aria-hidden','true');const g=c.getContext('2d'),A={...ap,longa:Array(4).fill(t),ori:'baixo'};g.scale(d,d);comprida(g,A,l,(u,d)=>[W/2+u,H-26-d,1],0,0,70,z,z/.74,false,0);nota(g,A,l,W/2,H-26,z);return c},
+  /* amostra do toque ao lado, preso a um pedaço da comprida da coluna vizinha */
+  pintaJ=(l,t)=>{const c=el('canvas'),d=Math.max(2,devicePixelRatio||1),W=88,H=72,z=40,b=l?l-1:1,x=l?65:23,x0=l?17:71;c.width=W*d;c.height=H*d;c.style.cssText='width:'+W+'px;height:'+H+'px';c.setAttribute('aria-hidden','true');const g=c.getContext('2d'),A={...ap,junta:Array(4).fill(t),longa:Array(4).fill('capsula'),forma:ap.forma.map((f,i)=>i===b?'circulo':f)};g.scale(d,d);aoLado(g,A,l,[x,H/2,1],[x0,H/2,1],z,true,true,0);comprida(g,A,b,(u,d)=>[x0+u,H+20-d,1],0,0,130,36,48,false,0);return c},
   poe=(k,v)=>{ap[k]=lado<0?Array(4).fill(v):ap[k].map((x,i)=>i===lado?v:x);guarda.set('ap',ap);monta(k+v)},
   tem=(k,v)=>lado<0?ap[k].every(x=>x===v):ap[k][lado]===v,
   bt=(ch,n,on,f,...x)=>{const b=el('button',{onclick:f},...x,el('span',{textContent:n}));b.dataset.k=ch;b.setAttribute('aria-pressed',on);return b},
@@ -131,7 +133,8 @@ function skins(){
       el('div',{className:'quem'},bt('q-1','Todas',lado<0,()=>{lado=-1;monta('q-1')},el('i',{},...[0,1,2,3].map(i=>pinta(i,0,0,20)))),...[0,1,2,3].map(i=>bt('q'+i,ND[i],lado===i,()=>{lado=i;monta('q'+i)},pinta(i,0,0,40)))),
       el('h3',{textContent:'Formato'}),el('div',{className:'grade'},...Object.keys(FORMAS).map(f=>bt('forma'+f,FORMAS[f],tem('forma',f),()=>poe('forma',f),pinta(l,f,0,52)))),
       el('h3',{textContent:'Acabamento'}),el('div',{className:'grade'},...Object.keys(ESTILOS).map(e=>bt('estilo'+e,ESTILOS[e],tem('estilo',e),()=>poe('estilo',e),pinta(l,0,e,52)))),
-      el('h3',{textContent:'Nota comprida'}),el('div',{className:'grade'},...Object.keys(LONGAS).map(t=>bt('longa'+t,LONGAS[t],tem('longa',t),()=>poe('longa',t),pintaL(l,t)))));
+      el('h3',{textContent:'Nota comprida'}),el('div',{className:'grade'},...Object.keys(LONGAS).map(t=>bt('longa'+t,LONGAS[t],tem('longa',t),()=>poe('longa',t),pintaL(l,t)))),
+      el('h3',{textContent:'Toque junto da comprida'}),el('div',{className:'grade'},...Object.keys(JUNTAS).map(t=>bt('junta'+t,JUNTAS[t],tem('junta',t),()=>poe('junta',t),pintaJ(l,t)))));
     if(foco)C.querySelector('[data-k="'+foco+'"]')?.focus({preventScroll:true})};
   monta();return C}
 function controles(){
