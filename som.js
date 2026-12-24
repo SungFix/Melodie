@@ -147,6 +147,9 @@ function mapa(s){let m=_mapa.get(s);if(m&&m.v===s.tp&&m.b===s.bpm&&m.l===LENTO)r
 const _acha=(l,v)=>{let a=0,z=l.length-1;while(a<z){const h=(a+z+1)>>1;l[h]<=v?a=h:z=h-1}return a};
 const tempoDe=(s,p)=>{const m=mapa(s),i=_acha(m.p,p);return m.t[i]+(p-m.p[i])*m.st[i]},passoDe=(s,t)=>{const m=mapa(s),i=_acha(m.t,t);return m.p[i]+(t-m.t[i])/m.st[i]};
 const fatorEm=(s,p)=>{const m=mapa(s);return m.f[_acha(m.p,p+1e-6)]},bpmEm=(s,p)=>s.bpm*fatorEm(s,p);
+/* quando a velocidade muda no meio da música, a pista corre junto: cada tempo ocupa quase sempre a mesma distância,
+   então as notas vêm devagar na parte lenta e disparam quando acelera. A média continua a velocidade que a pessoa escolheu. */
+const rolagem=s=>{if(!s.tp?.length)return null;const m=dura(s)/comp(s).tot;return t=>.88*passoDe(s,t)*m+.12*t};
 const linhas=s=>comp(s).lin.map(([p,f])=>[tempoDe(s,p),f]);
 /* quanto dura uma nota; com velocidade variável, arredonda de leve para reaproveitar os sons já preparados */
 const duraNota=(s,e,x)=>{const f=fimPedal(x,e),pd=f>e[0]+e[2],d=Math.min(pd?8:1e9,(tempoDe(s,f)-tempoDe(s,e[0]))*.95);return(pd||s.tp?.length)&&d>.2?1.06**Math.round(Math.log(d)/Math.log(1.06)):d};

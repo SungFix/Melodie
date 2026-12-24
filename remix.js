@@ -19,7 +19,7 @@ function harmonia(s){const C=comp(s),tot=Array(12).fill(0),ME=[],N=[];for(let b=
     /* acorde de duas notas, sem terça na música: não inventa a terça */
     const T=[...q[1]];if(h[T[1]]<.01&&!esc.has(T[1]))q[1].delete(T[1]);return ult=q[1]});
   return{esc,N,ac,em(p){const b=C.bar(p+.001);return ac[b*2+(p-C.ini[b]>=C.inf[b].tam/2-.01?1:0)]}}}
-function remix(s,i){if(s.rx)return s;const g0=grupo(s,i),chave=i+'|'+g0.map(k=>k+'.'+s.tr[k].ev.length+'.'+s.tr[k].ch.length+'.'+s.tr[k].i).join()+'|'+s.bpm+'|'+s.bars+'|'+(s.sj||0);
+function remix(s,i){if(s.rx)return s;const g0=grupo(s,i),chave=i+'|'+g0.map(k=>k+'.'+s.tr[k].ev.length+'.'+s.tr[k].ch.length+'.'+s.tr[k].ch.filter(e=>e[3]).length+'.'+s.tr[k].i).join()+'|'+s.bpm+'|'+s.bars+'|'+(s.sj||0);
   let M=RX._c.get(s);if(!M)RX._c.set(s,M=new Map());if(M.has(chave))return M.get(chave);
   const C=comp(s),H=harmonia(s),g=g0.filter(k=>s.tr[k].ev.length),L=g.length?toques(s,g):[],novas=new Map(),R=sorte(s.t+s.bars+familia(s.tr[i].i));
   const poe=(k,p,m,d)=>{(novas.get(k)||novas.set(k,[]).get(k)).push([p,m,d])};
