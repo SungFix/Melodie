@@ -156,7 +156,7 @@ function skins(){
       el('div',{className:'quem'},bt('q-1','Todas',lado<0,()=>{lado=-1;monta('q-1')},el('i',{},...[0,1,2,3].map(i=>pinta(i,0,0,20)))),...[0,1,2,3].map(i=>bt('q'+i,ND[i],lado===i,()=>{lado=i;monta('q'+i)},pinta(i,0,0,40)))),
       el('div',{className:'partes',role:'group'},...Object.keys(PARTES).map(k=>{const b=el('button',{textContent:PARTES[k][0],onclick:()=>{parte=k;monta('parte'+k)}});b.dataset.k='parte'+k;b.setAttribute('aria-pressed',k===parte);return b})),
       ...(PARTES[parte][2]?[el('p',{className:'dica',textContent:PARTES[parte][2]})]:[]),
-      ...(parte==='forma'?[['Setas',0,SETAS_ATE],['Também apontam para o lado',SETAS_ATE,APONTA],['Outras formas',APONTA]]:[['',0]]).flatMap(([tt,i0,i1])=>[...(tt?[el('h3',{textContent:tt})]:[]),el('div',{className:'grade g-'+parte},...Object.entries(PARTES[parte][1]).slice(i0,i1).map(([o,n])=>bt(parte+o,n,tem(parte,o),()=>poe(parte,o),parte==='forma'?pinta(l,o,0,56):parte==='estilo'?pinta(l,0,o,64):parte==='longa'?pintaL(l,o):pintaJ(l,o))))]));
+      el('div',{className:'grade g-'+parte},...Object.entries(PARTES[parte][1]).map(([o,n])=>bt(parte+o,n,tem(parte,o),()=>poe(parte,o),parte==='forma'?pinta(l,o,0,56):parte==='estilo'?pinta(l,0,o,64):parte==='longa'?pintaL(l,o):pintaJ(l,o)))));
     if(foco)C.querySelector('[data-k="'+foco+'"]')?.focus({preventScroll:true})};
   monta();return C}
 function controles(){

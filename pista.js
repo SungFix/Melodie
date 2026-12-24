@@ -22,8 +22,6 @@ const INFOS={musica:'Música',pontos:'Pontos',mult:'Multiplicador',energia:'Ener
 const FORMAS={seta:'Seta',seta2:'Seta cheia',setaclas:'Seta clássica',setafina:'Seta fina',setared:'Seta redonda',setacurta:'Seta curta',setalonga:'Seta longa',setafiada:'Seta afiada',setacauda:'Seta com cauda',setapart:'Seta partida',setapixel:'Seta pixel',divisa:'Divisa',dupla:'Divisa dupla',triangulo:'Triângulo',dardo:'Dardo',placa:'Placa',gota:'Gota',disco:'Disco com seta',botao:'Botão com seta',
   circulo:'Círculo',losango:'Losango',quadrado:'Quadrado',hexagono:'Hexágono',barra:'Barra',cruz:'Cruz',rosca:'Rosca',vinil:'Vinil',musica:'Nota musical',palheta:'Palheta',
   estrela:'Estrela',coracao:'Coração',flor:'Flor',trevo:'Trevo',lua:'Lua',nuvem:'Nuvem',raio:'Raio',gema:'Gema',engrenagem:'Engrenagem',dado:'Dado',carinha:'Carinha',fantasma:'Fantasma'};
-/* onde termina cada grupo: setas, e outras que também apontam para o lado da tecla */
-const SETAS_ATE=11,APONTA=19;
 const LONGAS={capsula:'Cápsula',fita:'Fita',linha:'Linha',trilho:'Trilho',blocos:'Blocos',divisas:'Divisas',contas:'Contas',eco:'Repetida',onda:'Onda',feixe:'Feixe de luz',corrente:'Corrente',zigzag:'Zigue-zague',tubo:'Tubo',tracejado:'Tracejado'};
 const JUNTAS={circulo:'Círculo',anel:'Anel duplo',orbita:'Órbita',moldura:'Moldura',losango:'Losango',hexagono:'Hexágono',estouro:'Estouro',pingente:'Pingente',bolha:'Bolha',braco:'Braço',estrela:'Estrela',coracao:'Coração',flor:'Flor',simples:'Sem moldura'};
 const ESTILOS={relevo:'Com relevo',brilho:'Brilhante',lisa:'Lisa',vazada:'Vazada',neon:'Neon',metal:'Metal',vidro:'Vidro',listras:'Listras',pontos:'Pontos',adesivo:'Adesivo'};
